@@ -20,7 +20,7 @@ Wins use a shared presentation (WIN, BIG WIN, SUPER WIN, MEGA WIN, JACKPOT) with
 ## Features
 
 - **Mobile first.** The page never scrolls or zooms, game screens fit a phone without scrolling, and inputs stay at 16 px so iOS does not zoom.
-- **Procedural audio.** All sound effects and music are generated with the Web Audio API. Five music styles: Smoky jazz, Velvet lounge, Neon synthwave, Ragtime bounce, Night ambient.
+- **Audio.** Most sound effects and music are generated with the Web Audio API. The optional admin-triggered cinematic sequence also references two MP3 files; see [THIRD_PARTY_ASSETS.md](THIRD_PARTY_ASSETS.md) for their origin and rights notes.
 - **Backgrounds.** Emerald felt, Midnight blue, Burgundy velvet, Sunset lounge, Noir and gold, Neon grid, Starry night.
 - **Haptics.** Vibration on taps, spins, reel stops, wins, big wins and shakes (Android and other browsers with `navigator.vibrate`; iPhone Safari does not support it). Can be turned off in Settings, Play.
 - **Progress.** Daily bonus, levels, missions and stats are saved in `localStorage`.
@@ -75,8 +75,9 @@ src/admin_pub.json         public key used to verify admin commands
 src/build.py               assembles everything into one file
 database.rules.json        secure Realtime Database rules
 tests/                     rules simulator, rules tests and a local Auth+database mock
-LICENSE                    proprietary license
-xcool.mp3, lightning.mp3   audio used by cinematic effects
+LICENSE                    proprietary license for project-owned material
+THIRD_PARTY_ASSETS.md      notes on externally sourced/generated audio
+xcool.mp3, lightning.mp3   audio referenced by cinematic effects
 ARCHITECTURE.md            how it fits together
 AGENTS.md                  rules for AI coding agents working on this repo
 ```
@@ -85,4 +86,4 @@ See [ARCHITECTURE.md](ARCHITECTURE.md) for design details and [AGENTS.md](AGENTS
 
 ## License
 
-Copyright (c) 2026 Kuba9284. All rights reserved. This is **not** open source. You may play the game and read the code for personal study. Copying, mirroring, republishing, hosting or building derivative versions is not permitted, and the owner may have any such copy taken down. See [LICENSE](LICENSE).
+Copyright (c) 2026 Kuba9284. All rights reserved. This is **not** an open-source project. The proprietary license applies only to project-owned material; third-party assets have separate rights and permissions. You may play the game and read the code for personal study, subject to GitHub's platform terms. See [LICENSE](LICENSE) and [THIRD_PARTY_ASSETS.md](THIRD_PARTY_ASSETS.md).
