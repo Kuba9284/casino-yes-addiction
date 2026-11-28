@@ -1,45 +1,74 @@
-99G1C / 99Gamblers1Claude: PROPRIETARY SOURCE-AVAILABLE LICENSE
+99G1C / 99Gamblers1Claude
+PROPRIETARY SOURCE-AVAILABLE LICENSE
 
-Copyright (c) 2026 Kuba9284 (GitHub: Kuba9284). All rights reserved.
+Copyright (c) 2026 Kuba9284. All rights reserved.
 
-This software, including its source code, graphics, sounds, text, design and
-documentation (the "Work"), is the exclusive property of the copyright holder.
-It is made available only so that you can view the source and play the game at
-the official address published by the copyright holder.
+IMPORTANT: This license covers only material in this project that the
+copyright holder owns or is authorized to license. Third-party materials are
+excluded; see THIRD_PARTY_ASSETS.md. In particular, this license does not
+grant permission to use, copy, redistribute, publicly perform, or otherwise
+exploit xcool.mp3. Its presence in this repository and the notice describing
+it do not establish that permission has been obtained.
 
-1. PERMITTED. You may play the game at the official address, and you may read
-   the source code for personal, non-commercial study.
+1. OWNED PROJECT MATERIALS
 
-2. NOT PERMITTED without prior written permission of the copyright holder:
-   a. copying, reproducing or mirroring the Work, in whole or in part;
-   b. publishing, hosting, distributing or sharing the Work or any copy of it
-      (including forks used to host or distribute it, re-uploads, mirrors,
-      clones, packages, or copies on other sites or repositories);
-   c. creating or publishing derivative works, adaptations, remakes or
-      "inspired by" versions that reuse the code, structure, assets, sounds,
-      graphics, text or distinctive design of the Work;
-   d. removing or altering copyright notices or this license;
-   e. using the Work to train or build commercial products or services;
-   f. selling, sublicensing or renting the Work.
+Subject to the exclusions above and the GitHub platform terms in section 4,
+you may view the source code and play the game at its official published
+address. You may read the source for personal, non-commercial study.
 
-3. TAKEDOWN. The copyright holder may at any time, without notice, require the
-   removal of any copy or derivative made in breach of this license, and may
-   submit takedown notices (for example under the DMCA or equivalent laws) to
-   any host, platform or registry, and pursue any other remedy the law allows.
-   By publishing a copy or derivative you agree that such removal is
-   legitimate and that you will remove it promptly on request.
+2. RESTRICTIONS
 
-4. GITHUB. Where the Work is hosted on GitHub, the rights that the GitHub
-   Terms of Service grant to other users (viewing the repository and forking it
-   within GitHub) apply only to the extent those Terms require. They do not
-   permit hosting, publishing or distributing the Work elsewhere, and they do
-   not permit publishing a fork or copy that is used to distribute or run a
-   competing or duplicate version of the game.
+Unless the copyright holder gives prior written permission, you may not,
+outside rights that cannot lawfully be restricted:
+a. reproduce, redistribute, mirror, publish, or host owned portions of the
+   Work, including copies on other websites, repositories, or services;
+b. modify, adapt, or distribute derivative works that incorporate protected
+   portions of the Work;
+c. remove or alter copyright notices or this license;
+d. sell, sublicense, rent, or commercially exploit owned portions of the Work.
 
-5. NO WARRANTY. The Work is provided "as is", without warranty of any kind. The
-   game uses play money only and has no cash value.
+This license does not claim ownership of general ideas, game mechanics,
+methods, facts, independently created code, or material belonging to others.
 
-6. TERMINATION. Any breach ends the permissions in section 1 immediately.
+3. THIRD-PARTY MATERIALS AND AUDIO
 
-Contact the copyright holder through the GitHub profile Kuba9284 to ask for
-permission.
+Third-party assets remain subject to their own copyright and license terms.
+No permission to use them is granted by this license. The project currently
+includes xcool.mp3, a third-party YouTube-sourced song whose copyright and
+permissions have not been established by this notice. It is used only in an
+optional cinematic sequence deliberately triggered by an admin; it is not
+played during ordinary gameplay and players do not activate it themselves.
+This limited in-game use description is informational, not a licence or
+permission from the rights holder.
+
+lightning.mp3 was generated with assistance from Claude. This statement
+records the reported origin only; rights and permitted use depend on the
+applicable service terms and any other relevant rights. No claim of exclusive
+ownership is made here.
+
+See THIRD_PARTY_ASSETS.md for the current asset notes. If an asset's rights
+holder or license requires removal or replacement, that asset must be handled
+separately from the license for the project's original materials.
+
+4. GITHUB
+
+If this repository is hosted on GitHub, GitHub's Terms of Service and
+applicable platform policies govern GitHub's hosting, display, and user
+forking features. This license does not attempt to remove rights GitHub
+requires the repository owner to grant to GitHub or other users under those
+terms. A GitHub fork or platform permission does not, by itself, grant a
+separate license to republish the Work on unrelated services or to use
+third-party assets beyond their own permissions.
+
+5. NO WARRANTY
+
+The owned portions of the Work are provided "as is", without warranty of any
+kind, to the maximum extent permitted by law. The game uses play money only;
+it has no cash value and cannot be redeemed.
+
+6. PERMISSIONS AND CONTACT
+
+For permission to use owned portions of the Work beyond the limited
+permissions above, contact the copyright holder through the GitHub profile
+Kuba9284. Permission for third-party assets must be obtained from their
+respective rights holders, not from the project copyright holder.
