@@ -66,27 +66,35 @@ Mobile behaviour is handled by the `mobileLock` block in `v3.js`: it fixes `html
 
 ## Online layer
 
-All online features are optional and use the Realtime Database REST API with Server-Sent Events; there is no SDK.
+All online features are optional and use the Realtime Database REST API (Server-Sent Events for streams) and the Firebase Authentication REST API. There is no SDK.
 
-| Path | Content |
-| --- | --- |
-| `/players/<pid>` | Leaderboard row (nickname, balance, stats) |
-| `/feed` | Recent big wins |
-| `/live/<pid>` | Heartbeat and state mirror used for spectating (`off:1` when the page closes) |
-| `/cmd/<pid>` | Signed remote commands for that player |
-| `/logins` | Login events with the game mode entered |
-| `/acct/<hash>` | Email account: password hash, timestamp, last device, save copy |
-| `/cfg` | Shared custom icon set for the slots |
+| Path | Content | Access (see `database.rules.json`) |
+| --- | --- | --- |
+| `/players/<uid>` | Leaderboard row | read: signed in; write: owner, validated |
+| `/feed/<id>` | Big wins | read: signed in; create only, validated |
+| `/live/<uid>` | Heartbeat and state mirror | write: owner; read: admin |
+| `/cmd/<uid>/<id>` | Signed remote commands | write: admin; read: owner and admin; owner may delete |
+| `/logins/<id>` | Login events | create: signed in, validated; read: admin |
+| `/cfg` | Shared icon pack | write: admin; read: signed in |
+| `/private/<uid>` | Email account save copy | owner only |
+| `/admins/<uid>` | Admin list | console only |
+| `/acct/<hash>` | Legacy accounts (transitional) | read by exact key, never listable, never writable |
 
-### Email accounts
+### Authentication
 
-The email is hashed (`SHA-256`, first 32 hex chars) to form the key, the password is stretched with PBKDF2 (100k iterations). Logging in on a second device downloads the save and keeps that device's own player id and database URL. Devices push after saves while visible and pull when they become visible again, so the newest play wins. Open database rules make the stored hash readable; this is a play-money design.
+`faTok()` returns a Firebase ID token, refreshing it or creating an anonymous account when needed. `olRest()` and `fbStream()` append it as `?auth=`. After sign-in `ui.pid` is set to the user id, so every path above is keyed by uid and the rules compare `auth.uid` to the key. Without `FB_KEY` (or without a database URL) the code falls back to the old open behaviour.
+
+### Email accounts and migration
+
+An email login is a Firebase email/password user; the password is the PBKDF2 output `acPw(email, password)` (64 hex characters), so existing passwords keep working unchanged. `acMigrate()` converts a device that was logged in under the old system silently (sign in or sign up with its stored email and derived secret, copy the save to `/private/<uid>`, then discard the stored secret). `faLogin()` handles manual logins: it tries Firebase, falls back to the legacy `/acct` record to verify the old hash, and creates the Firebase user on success. Devices of one account share one uid, so a separate per-device id (`ui.dev`) decides whether a remote save is newer than "this device".
 
 ### Remote control
 
-Commands in `/cmd/<pid>` carry an ECDSA P-256 signature checked against the public key compiled into `admin.js`; the private key is never in this repository. Commands older than 60 seconds wait for the next user gesture, may be queued up to 14 days, and are protected from replay by a signature log in `localStorage`. The handler `admHandle` supports messages, forced results, balance edits, cinematics, screen effects and luck tuning. Debug tooling is hidden from online play unless the owner's nickname is used (`olLocked`).
+Commands in `/cmd/<uid>` can only be written by an admin (rules) and are also signed with ECDSA P-256 against the public key in `admin.js`; the private key is never in this repository. Commands older than 60 seconds wait for the next user gesture, may be queued up to 14 days, and are protected from replay by a signature log. Debug tooling is hidden from online play unless the owner's nickname is used (`olLocked`); that check is only a UI convenience, the rules and signatures are the security boundary.
 
 ## Testing
+
+`tests/rules_test.js` runs 50+ access checks against `database.rules.json` using `tests/rules_sim.js`, a small rules simulator (the official emulator could not be downloaded in the build sandbox, so treat it as a close approximation and re-check in the Firebase Rules Playground). `tests/mock2.js` is a local Auth + database mock that enforces the same rules for browser tests.
 
 There is no test runner in the repository. Changes are verified with Playwright against a locally served build and a small in-memory mock of the Firebase REST API: forced results through `window.GMF` (roulette number, cat order), screenshots at phone sizes (390x844, 375x667) and checks that no `pageerror` fires. Pure functions (`rlResolve`, odds, Harville probabilities) are worth testing in Node with an extracted copy.
 
@@ -94,4 +102,4 @@ There is no test runner in the repository. Changes are verified with Playwright 
 
 - The RNG is client side, so none of this is secure against a determined player; it is a toy.
 - Cat races are private to each player. A shared table would conflict with per-player forcing.
-- Open database rules mean any client can write any path.
+- Values reported by clients (balances, wins) cannot be verified.

@@ -7,9 +7,11 @@ Instructions for AI coding agents working on this repository. Read [ARCHITECTURE
 1. **Never edit `index.html` by hand.** It is generated. Change files in `src/`, then run `python3 src/build.py`.
 2. **One file, no dependencies.** Do not add npm packages, CDNs, web fonts or image files. Graphics are CSS, inline SVG and canvas; audio is generated with Web Audio.
 3. **Everything shares one script scope.** Do not wrap modules in IIFEs that hide names other modules use, and do not redeclare existing names (`$`, `$$`, `fmt`, `state`, `ui`, `S`, `cfg`, `game`, `Snd`, `toast`, `burst`, `shake`, ...). Search for a name before adding it.
-4. **Never commit secrets.** The admin private key lives outside the repo. `admin_pub.json` is public and intentional. Do not paste database URLs of other people or passwords into code.
-5. **Money is integer play money.** Debit with `state.bal -= x` before an animation, credit after, set `state.balShown`, then `renderHUD()`, `lobbyStats()` and `save()`.
-6. **The result decides first, the animation follows.** Draw the outcome before animating, and make the animation land on it. Never compute payouts from what is on screen.
+4. **Never commit secrets.** Never weaken `database.rules.json` or reintroduce open rules; add paths with explicit read/write/validate rules and tests in `tests/rules_test.js`.
+5. **Respect the license.** The project is proprietary (see LICENSE). Keep the copyright headers.
+6. **Never commit secrets (continued).** The admin private key lives outside the repo. `admin_pub.json` is public and intentional. Do not paste database URLs of other people or passwords into code.
+7. **Money is integer play money.** Debit with `state.bal -= x` before an animation, credit after, set `state.balShown`, then `renderHUD()`, `lobbyStats()` and `save()`.
+8. **The result decides first, the animation follows.** Draw the outcome before animating, and make the animation land on it. Never compute payouts from what is on screen.
 
 ## Workflow
 

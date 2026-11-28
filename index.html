@@ -1,3 +1,4 @@
+<!-- 99G1C / 99Gamblers1Claude. Copyright (c) 2026 Kuba9284. All rights reserved. Proprietary, see LICENSE. Copies and derivatives are not permitted. -->
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><style>:root{color-scheme:light}html,body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
 <title>99Gamblers1Claude</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -225,6 +226,7 @@ body.dbg #debug{transform:none}
 }
 @media (max-height:700px){ header .jps{display:none} }
 @media (prefers-reduced-motion:reduce){ .bulbs,.spin.idle::after,#shine::before{animation:none} }
+/* 99G1C / 99Gamblers1Claude. Copyright (c) 2026 Kuba9284. All rights reserved. Proprietary: see LICENSE. Copying, republishing or deriving from this code is not permitted. */
 
 /* ===================== v3: 99G1C ===================== */
 #stage{position:relative; z-index:2; grid-template-rows:auto minmax(0,1fr) auto auto}
@@ -862,7 +864,6 @@ html.ui-open body::before{animation-play-state:paused}
 @media (prefers-reduced-motion:reduce){body::before{animation:none}}
 /* glass look: panels translucent so the animated background shows through */
 .gm,#welcome{background:none!important}
-html:has(#welcome:not(.gone)) #stage,html:has(#welcome:not(.gone)) #bj{visibility:hidden}
 #panel,.gmf,#bjpanel{background:linear-gradient(rgba(30,22,6,.5),rgba(8,5,1,.55))!important}
 .gtile,.crCard{background:linear-gradient(160deg,rgba(23,80,58,.5),rgba(9,32,26,.5))!important}
 #ticker,#qstrip{background:rgba(0,0,0,.28)!important}
@@ -879,7 +880,6 @@ html[data-bg="neon"]{--bgA:rgba(0,255,220,.55);--bgB:rgba(255,0,200,.5)}
 html[data-bg="stars"]{--bgA:rgba(120,200,255,.45);--bgB:rgba(190,150,255,.42)}
 .gart:has(.mc){overflow:visible; height:clamp(52px,14vw,72px); margin-bottom:2px} .gart:has(.mc) .mc{box-shadow:0 3px 8px rgba(0,0,0,.5)}
 body:not([data-game="slots"]) #qback,html:has(#welcome:not(.gone)) #qback{display:none!important}
-html:has(#welcome:not(.gone)) .gm{visibility:hidden}
 @media (max-width:700px){ header .jps{display:none!important} }
 /* theme-adaptive accents: brass colours, buttons and panels follow the chosen background */
 html[data-bg="midnight"]{--brass:#9fb4ff;--brass-hi:#e4ebff;--brass-lo:#44509a;--tintD:#0c1238;--tintM:#2a3a8a}
@@ -906,6 +906,38 @@ html[data-bg] #modal .card{border-color:var(--brass-lo)}
 #rl:has(.rlspin)::before{opacity:1}
 #cr:has(#crCount.on)::before{content:''; position:absolute; inset:0; pointer-events:none; z-index:1; background:radial-gradient(circle at 50% 20%,rgba(255,240,200,.14),transparent 60%)}
 @media (prefers-reduced-motion:reduce){ .gm:not([hidden]),#bj:not([hidden]){animation:none} }
+/* menus: consistent action row (Close always first on the left, actions to its right, equal widths) */
+#modalCard>.row{display:flex!important; flex-wrap:wrap; gap:8px; justify-content:stretch}
+#modalCard>.row button{flex:1 1 120px; min-width:0; margin:0!important}
+#modalCard>.row #mclose{order:-1}
+#modalCard>.row [id^="act_ca"],#modalCard>.row [id^="act_no"]{order:-1}
+/* animations: lobby and game entrance/exit, tab switching */
+#welcome:not(.gone){animation:lobIn .55s cubic-bezier(.2,.8,.3,1) both}
+@keyframes lobIn{from{opacity:0; transform:scale(.96); filter:blur(4px)} to{opacity:1; transform:none; filter:none}}
+html:has(#welcome.gone) #stage{animation:gmIn .7s cubic-bezier(.2,.8,.3,1) both}
+html:has(#welcome:not(.gone)) .gm,html:has(#welcome:not(.gone)) #bj,html:has(#welcome:not(.gone)) #stage{animation:gmOut .35s ease-in both}
+@keyframes gmOut{from{opacity:1; visibility:visible; transform:none} to{opacity:0; visibility:hidden; transform:scale(1.05)}}
+.dpane.on,.sPane:not([hidden]),.admpane.on,.crTabsPane{animation:tabIn .32s cubic-bezier(.2,.8,.3,1) both}
+@keyframes tabIn{from{opacity:0; transform:translateY(8px)} to{opacity:1; transform:none}}
+.dtabs button,.admtabs button{transition:background-color .25s,color .25s,border-color .25s,transform .15s}
+.dtabs button.act,.admtabs button.act{transform:translateY(-1px)}
+#olList,#olBody{animation:tabIn .3s both}
+#modal.open #modalCard{animation:modalIn .35s cubic-bezier(.2,.9,.3,1.1) both}
+@keyframes modalIn{from{opacity:0; transform:translateY(14px) scale(.96)} to{opacity:1; transform:none}}
+@media (prefers-reduced-motion:reduce){ .dpane.on,.sPane,.admpane.on,#welcome,#modal.open #modalCard,html:has(#welcome.gone) #stage{animation:none!important} }
+/* everything more transparent: panels, tables and cards are glass; chips, cards and wheel stay solid for readability */
+.rlT{background:rgba(8,48,34,.38)!important}
+.rlT .o{background:rgba(14,74,44,.55)} .rlT .r{background:rgba(179,18,42,.78)} .rlT .b{background:rgba(21,21,26,.78)} .rlT .g{background:rgba(10,122,58,.78)}
+#bjtable{background:linear-gradient(rgba(14,70,48,.40),rgba(6,32,22,.45))!important}
+#crCv{background:rgba(29,74,42,.55)}
+#crRes .box,#modalCard,#modal .card{background:linear-gradient(rgba(28,20,5,.80),rgba(11,8,2,.84))!important; backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px)}
+#crRes,#modal{background:rgba(0,0,0,.45)!important}
+#panel,.gmf,#bjpanel{background:linear-gradient(rgba(30,22,6,.32),rgba(8,5,1,.38))!important}
+html[data-bg]:not([data-bg="emerald"]) #panel,html[data-bg]:not([data-bg="emerald"]) .gmf,html[data-bg]:not([data-bg="emerald"]) #bjpanel{background:linear-gradient(color-mix(in srgb,var(--tintM) 35%,transparent),color-mix(in srgb,var(--tintD) 40%,transparent))!important}
+.gtile,.crCard{background:linear-gradient(160deg,rgba(23,80,58,.34),rgba(9,32,26,.36))!important}
+html[data-bg]:not([data-bg="emerald"]) .gtile,html[data-bg]:not([data-bg="emerald"]) .crCard{background:linear-gradient(160deg,color-mix(in srgb,var(--tintM) 36%,transparent),color-mix(in srgb,var(--tintD) 38%,transparent))!important}
+html[data-bg] .ibtn{background:linear-gradient(color-mix(in srgb,var(--tintM,#2c2208) 55%,transparent),color-mix(in srgb,var(--tintD,#120c02) 60%,transparent))}
+.jp{background-color:rgba(10,6,0,.28)!important}
 
 </style>
 
@@ -1181,6 +1213,7 @@ html[data-bg] #modal .card{border-color:var(--brass-lo)}
 </aside>
 
 <script>
+/* 99G1C / 99Gamblers1Claude. Copyright (c) 2026 Kuba9284. All rights reserved. Proprietary: see LICENSE. Copying, republishing or deriving from this code is not permitted. */
 (function(){
 'use strict';
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>Array.from(r.querySelectorAll(s));
@@ -2083,7 +2116,7 @@ function openSettings(){
     <div class="field"><div><label for="sRc">Reality check</label><small>Reminder with your real session numbers</small></div>${sel('sRc',[[0,'Off'],[10,'Every 10 min'],[20,'Every 20 min'],[30,'Every 30 min'],[60,'Every hour']],ui.rc)}</div>`)+
   pane('Account',`<div class="field"><div><label>Email login</label><small>Optional. Use the same account on two devices</small></div><button class="btn" id="sAcct" type="button">${ui.acct?'Manage':'Log in'}</button></div>
     <div class="field"><div><label>Delete account</label><small>Remove your username, scores and saved progress</small></div><button class="btn" id="sDel" type="button">Delete</button></div>`)+
-  (adm?pane('Admin',`<div class="field"><div><label>Debug menu</label><small>Stats, tuning, forcing and player control</small></div><button class="btn" id="sDbg" type="button">Open</button></div>`):''),
+  (adm?pane('Admin',`<div class="field"><div><label>Debug menu</label><small>Stats, tuning, forcing and player control</small></div><button class="btn" id="sDbg" type="button">Open</button></div><div class="field"><div><label>Your user ID</label><small id="sUid" style="word-break:break-all;user-select:all">${(ui.fa&&ui.fa.uid)||'not signed in'}</small></div></div>`):''),
   wire:c=>{ $$('.sTabs button',c).forEach(b=>b.onclick=()=>{ setTab=b.dataset.t; $$('.sTabs button',c).forEach(x=>x.classList.toggle('act',x===b)); $$('.sPane',c).forEach(p=>p.hidden=p.dataset.t!==setTab); });
     $('#sSfx',c).oninput=e=>{ ui.sfx=e.target.value/100; Snd.setVol(ui.sfx); }; $('#sMus',c).oninput=e=>{ ui.mus=e.target.value/100; Snd.setMusicVol(ui.mus); }; $('#sMst',c).onchange=e=>{ ui.mstyle=e.target.value; Snd.setStyle(ui.mstyle); wake(); save(); };
     $('#sBg',c).onchange=e=>{ ui.bg=e.target.value; applyBg(ui.bg); save(); }; $('#sGfx',c).onchange=e=>{ ui.gfx=e.target.value; applyGfx(); save(); }; $('#sShk',c).oninput=e=>{ ui.shake=e.target.value/100; };
@@ -2919,10 +2952,30 @@ async function olPubSend(obj){
   try{ const day=new Date().toISOString().slice(0,10); let c={d:day,n:0}; try{ c=JSON.parse(localStorage.getItem('g1c-sent')||'')||c; }catch(e){} if(c.d!==day) c={d:day,n:0}; if(c.n>=220) return false; c.n++; try{ localStorage.setItem('g1c-sent',JSON.stringify(c)); }catch(e){}
     const r=await fetch(OL_NTFY+OL_TOPIC,{method:'POST',body:JSON.stringify(obj)}); return r.ok; }catch(e){ return false; }
 }
-const olRest=(p,o)=>fetch(ui.fb.replace(/\/+$/,'')+p,o);
+/* ---------- Firebase Authentication over REST (no SDK) ----------
+   Every player gets an anonymous Firebase account in the background; email accounts are real Firebase email/password
+   accounts whose password is the existing PBKDF2 output, so nobody retypes or changes anything. The security rules
+   (database.rules.json) enforce who may read or write what; the client never decides that. Without FB_KEY the game
+   keeps the old open-rules behaviour. */
+const FB_KEY=(typeof window!=='undefined'&&window.__FA_KEY)||'AIzaSyCVSSFi8ivqO0Ij5Ol-W5uL--rJBmLpCOQ';  // public Web API key of project g1c-4b741 (not a secret)
+const FA_ID=(typeof window!=='undefined'&&window.__FA_ID)||'https://identitytoolkit.googleapis.com/v1/', FA_TK=(typeof window!=='undefined'&&window.__FA_TK)||'https://securetoken.googleapis.com/v1/token';
+const faOn=()=>!!FB_KEY&&!!ui.fb;
+const FA={tok:'',exp:0,p:null};
+const faRand=()=>Math.random().toString(36).slice(2,12);
+async function faCall(ep,body){ const r=await fetch(FA_ID+ep+'?key='+FB_KEY,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}); const j=await r.json().catch(()=>({})); if(!r.ok){ const e=new Error((j.error&&j.error.message)||'auth'); e.code=(j.error&&j.error.message)||''; throw e; } return j; }
+function faSet(j){ FA.tok=j.idToken; FA.exp=Date.now()+(+j.expiresIn||3600)*1000; const uid=j.localId; ui.fa={rt:j.refreshToken||(ui.fa&&ui.fa.rt)||'',uid}; if(uid&&ui.pid!==uid){ if(ui.pid&&!ui.pid0) ui.pid0=ui.pid; ui.pid=uid; } save(); }
+async function faTok(){
+  if(!faOn()) return ''; if(FA.tok&&Date.now()<FA.exp-60000) return FA.tok; if(FA.p) return FA.p;
+  FA.p=(async()=>{ try{
+    if(ui.fa&&ui.fa.rt){ const r=await fetch(FA_TK+'?key='+FB_KEY,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'grant_type=refresh_token&refresh_token='+encodeURIComponent(ui.fa.rt)}); const j=await r.json().catch(()=>({}));
+      if(r.ok&&j.id_token){ faSet({idToken:j.id_token,refreshToken:j.refresh_token,localId:j.user_id,expiresIn:j.expires_in}); return FA.tok; } if(r.status<500) ui.fa=null; else return ''; }
+    if(!ui.fa) faSet(await faCall('accounts:signUp',{returnSecureToken:true})); return FA.tok; }catch(e){ return ''; } finally{ FA.p=null; } })();
+  return FA.p;
+}
+const olRest=async(p,o)=>{ const t=faOn()?await faTok():''; let u=ui.fb.replace(/\/+$/,'')+p; if(t) u+=(u.includes('?')?'&':'?')+'auth='+encodeURIComponent(t); return fetch(u,o); };
 async function olRestPull(){
   if(OL.mode!=='rest') return;
-  try{ const [a,b]=await Promise.all([olRest('/players.json').then(r=>r.json()),olRest('/feed.json?orderBy=%22$key%22&limitToLast=30').then(r=>r.json())]);
+  try{ if(faOn()){ await faTok(); acMigrate(); } const [a,b]=await Promise.all([olRest('/players.json').then(r=>r.json()),olRest('/feed.json?orderBy=%22$key%22&limitToLast=30').then(r=>r.json())]);
     OL.rows=Object.entries(a||{}).map(([id,v])=>({id,...v})); olRest('/cfg.json').then(r=>r.json()).then(c=>{ if(c&&c.json) icReceive(c.v,c.json); }).catch(()=>{}); OL.feed=Object.values(b||{}).sort((x,y)=>y.t-x.t); OL.err=''; }
   catch(e){ OL.err='Could not reach the backend URL'; } olRender();
 }
@@ -2935,7 +2988,7 @@ async function olPush(){
   try{
     if(OL.mode==='artifact') await OL.db.doc('players/'+OL.uid).set(me);
     else if(OL.mode==='pub'){ const id=ui.pid||(ui.pid=Math.random().toString(36).slice(2,12)); OL.pm.set(id,{id,...me,t:Date.now()}); OL.rows=[...OL.pm.values()]; if(!await olPubSend({k:'p',id,s:me})) throw new Error('send'); }
-    else await olRest('/players/'+(ui.pid||(ui.pid=Math.random().toString(36).slice(2,12)))+'.json',{method:'PUT',body:JSON.stringify(me)});
+    else { if(faOn()) await faTok(); await olRest('/players/'+(ui.pid||(ui.pid=faRand()))+'.json',{method:'PUT',body:JSON.stringify(me)}); }
     OL.err='';
   }catch(e){ OL.err=(e&&e.code==='not_granted')?'Read-only: you need interact access to appear on the board':'Could not submit your score'; }
   olRender();
@@ -2948,8 +3001,9 @@ function acctConfirm(){
 async function acctDelete(){
   window.__g1cDeleted=true; try{ closeModal(); toast('Deleting your account…'); }catch(e){}
   try{ await olRetire(); }catch(e){}
-  try{ if(ui.acct&&ui.fb) await olRest('/acct/'+ui.acct.h+'.json',{method:'DELETE'}); }catch(e){}
+  try{ if(faOn()){ await faTok(); await olRest('/private/'+ui.pid+'.json',{method:'DELETE'}); } else if(ui.acct&&ui.fb) await olRest('/acct/'+ui.acct.h+'.json',{method:'DELETE'}); }catch(e){}
   try{ if(OL.mode==='rest'&&ui.fb&&ui.pid){ await Promise.all([olRest('/live/'+ui.pid+'.json',{method:'DELETE'}),olRest('/cmd/'+ui.pid+'.json',{method:'DELETE'})]); } }catch(e){}
+  try{ if(faOn()&&FA.tok) await faCall('accounts:delete',{idToken:FA.tok}); }catch(e){}
   try{ const keep=localStorage.getItem('g1c-akey'); localStorage.clear(); sessionStorage.clear(); if(keep) localStorage.setItem('g1c-akey',keep); }catch(e){}
   setTimeout(()=>location.reload(),400);
 }
@@ -3100,23 +3154,49 @@ setTimeout(()=>{ if(olAdmin()&&CFG.icons.length&&OL.mode==='pub'&&Date.now()-(+l
 const AC_E=new TextEncoder(), acHex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
 const acHash=async e=>acHex(await crypto.subtle.digest('SHA-256',AC_E.encode('g1c|'+e))).slice(0,32);
 async function acPw(e,pw){ const k=await crypto.subtle.importKey('raw',AC_E.encode(pw),'PBKDF2',false,['deriveBits']); return acHex(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:AC_E.encode('g1c-salt|'+e),iterations:100000},k,256)); }
-function acBlob(){ try{ const d=JSON.parse(localStorage.getItem(SAVE)||'null'); if(!d) return null; d.ui=Object.assign({},d.ui); delete d.ui.pid; delete d.ui.acct; delete d.ui.fb; return d; }catch(e){ return null; } }
+function acBlob(){ try{ const d=JSON.parse(localStorage.getItem(SAVE)||'null'); if(!d) return null; d.ui=Object.assign({},d.ui); delete d.ui.pid; delete d.ui.pid0; delete d.ui.acct; delete d.ui.fb; delete d.ui.fa; delete d.ui.dev; return d; }catch(e){ return null; } }
 let acTm=0, acDirty=false;
 function acctSchedule(){ if(!ui.acct||window.__g1cDeleted) return; acDirty=true; clearTimeout(acTm); acTm=setTimeout(()=>acPush(false),6000); }
-async function acPush(keep){ if(!ui.acct||!ui.fb||!acDirty||window.__g1cDeleted||(document.hidden&&!keep)) return; acDirty=false; const blob=acBlob(); if(!blob) return; const t=Date.now();
-  try{ const r=await olRest('/acct/'+ui.acct.h+'.json',{method:'PATCH',keepalive:!!keep,body:JSON.stringify({t,d:ui.pid||'',save:blob})}); if(r.ok) ui.acct.t=t; else acDirty=true; }catch(e){ acDirty=true; } }
-function acApply(sv,t){ window.__g1cDeleted=true; const u=Object.assign({},sv.ui||{}); u.pid=ui.pid||(ui.pid=Math.random().toString(36).slice(2,12)); u.fb=ui.fb; u.acct=Object.assign({},ui.acct,{t}); sv.ui=u; try{ localStorage.setItem(SAVE,JSON.stringify(sv)); }catch(e){} setTimeout(()=>location.reload(),150); }
-async function acPull(){ if(!ui.acct||!ui.fb||window.__g1cDeleted||document.hidden) return; try{ const r=await olRest('/acct/'+ui.acct.h+'.json').then(r=>r.ok?r.json():{error:1}); if(r&&r.error) return; if(!r||r.ph!==ui.acct.ph){ if(r) { ui.acct=null; save(); toast('Account password changed. Logged out.'); } return; } if((+r.t||0)>(+ui.acct.t||0)&&r.d!==ui.pid&&r.save){ if(state.busy){ setTimeout(acPull,4000); return; } toast('Loading your progress from your other device…'); acApply(r.save,r.t); } }catch(e){} }
+const acDev=()=>ui.dev||(ui.dev=faRand());
+const acPath=()=>faOn()?'/private/'+ui.pid:'/acct/'+ui.acct.h;
+/* devices that were logged in before the Firebase Authentication upgrade convert silently: same email, same password-derived secret */
+async function acMigrate(){
+  const a=ui.acct; if(!faOn()||!a||a.fa||!a.e||!a.ph||FA.mig) return; FA.mig=1;
+  try{ let j, existed=true; try{ j=await faCall('accounts:signInWithPassword',{email:a.e,password:a.ph,returnSecureToken:true}); }catch(x){ existed=false; j=await faCall('accounts:signUp',{email:a.e,password:a.ph,returnSecureToken:true}); }
+    faSet(j); if(!existed){ const t=Date.now(); save(); const w=await olRest('/private/'+ui.pid+'.json',{method:'PUT',body:JSON.stringify({t,d:acDev(),save:acBlob()})}); if(!w.ok) throw new Error('w'); a.t=t; }
+    delete a.ph; a.fa=1; save(); if(existed) acPull(); }catch(e){} finally{ FA.mig=0; } }
+async function acPush(keep){ if(!ui.acct||!ui.fb||!acDirty||window.__g1cDeleted||(document.hidden&&!keep)) return; if(faOn()&&!ui.acct.fa){ await acMigrate(); if(!ui.acct||!ui.acct.fa) return; } acDirty=false; const blob=acBlob(); if(!blob) return; const t=Date.now();
+  try{ const r=await olRest(acPath()+'.json',{method:'PATCH',keepalive:!!keep,body:JSON.stringify({t,d:faOn()?acDev():(ui.pid||''),save:blob})}); if(r.ok) ui.acct.t=t; else acDirty=true; }catch(e){ acDirty=true; } }
+function acApply(sv,t){ window.__g1cDeleted=true; const u=Object.assign({},sv.ui||{}); u.pid=ui.pid||(ui.pid=faRand()); u.fb=ui.fb; u.fa=ui.fa; u.pid0=ui.pid0; u.dev=ui.dev; u.acct=Object.assign({},ui.acct,{t}); sv.ui=u; try{ localStorage.setItem(SAVE,JSON.stringify(sv)); }catch(e){} setTimeout(()=>location.reload(),150); }
+async function acPull(){ if(!ui.acct||!ui.fb||window.__g1cDeleted||document.hidden) return; if(faOn()&&!ui.acct.fa){ await acMigrate(); if(!ui.acct||!ui.acct.fa) return; } try{ const fa=faOn(); const r=await olRest(acPath()+'.json').then(r=>r.ok?r.json():{error:1}); if(r&&r.error) return; if(!fa&&(!r||r.ph!==ui.acct.ph)){ if(r) { ui.acct=null; save(); toast('Account password changed. Logged out.'); } return; } if(!r) return; if((+r.t||0)>(+ui.acct.t||0)&&r.d!==(fa?acDev():ui.pid)&&r.save){ if(state.busy){ setTimeout(acPull,4000); return; } toast('Loading your progress from your other device…'); acApply(r.save,r.t); } }catch(e){} }
 document.addEventListener('visibilitychange',()=>{ if(document.hidden){ if(acDirty) acPush(true); } else setTimeout(acPull,400); });
 setTimeout(acPull,2500);
+async function faLogin(e,h,ph,er){
+  const done=(t,msg)=>{ ui.acct={h,e,t,fa:1}; save(); Snd.chest(); closeModal(); toast(msg); };
+  const create=async()=>{ const j=await faCall('accounts:signUp',{email:e,password:ph,returnSecureToken:true}); faSet(j); return j; };
+  let j=null; try{ j=await faCall('accounts:signInWithPassword',{email:e,password:ph,returnSecureToken:true}); }catch(x){ if(/TOO_MANY|QUOTA/.test(x.code||'')){ Snd.err(); er.textContent='Too many attempts. Try again in a few minutes.'; return; } }
+  if(j){ faSet(j); const r=await olRest('/private/'+ui.pid+'.json').then(x=>x.ok?x.json():null).catch(()=>null);
+    if(r&&r.save){ ui.acct={h,e,t:r.t,fa:1}; closeModal(); toast('Logged in. Loading your progress…'); acApply(r.save,r.t); return; }
+    const leg=await olRest('/acct/'+h+'.json').then(x=>x.ok?x.json():null).catch(()=>null);
+    if(leg&&leg.ph===ph&&leg.save){ await olRest('/private/'+ui.pid+'.json',{method:'PUT',body:JSON.stringify({t:leg.t||Date.now(),d:acDev(),save:leg.save})}); ui.acct={h,e,t:leg.t||0,fa:1}; closeModal(); toast('Logged in. Loading your progress…'); acApply(leg.save,leg.t||0); return; }
+    const t=Date.now(); save(); await olRest('/private/'+ui.pid+'.json',{method:'PUT',body:JSON.stringify({t,d:acDev(),save:acBlob()})}); done(t,'Logged in'); return; }
+  const leg=await olRest('/acct/'+h+'.json').then(x=>x.ok?x.json():null).catch(()=>null);
+  if(leg&&leg.ph){ if(leg.ph!==ph){ Snd.err(); er.textContent='Wrong password for that email.'; return; }
+    try{ await create(); }catch(x){ Snd.err(); er.textContent=/EMAIL_EXISTS/.test(x.code||'')?'Wrong password for that email.':'Could not reach the server. Try again.'; return; }
+    const t=leg.t||Date.now(); await olRest('/private/'+ui.pid+'.json',{method:'PUT',body:JSON.stringify({t,d:acDev(),save:leg.save||acBlob()})}); ui.acct={h,e,t,fa:1}; closeModal(); toast('Logged in. Loading your progress…'); if(leg.save) acApply(leg.save,t); else save(); return; }
+  try{ await create(); }catch(x){ Snd.err(); er.textContent=/EMAIL_EXISTS/.test(x.code||'')?'Wrong password for that email.':'Could not create the account. Try again.'; return; }
+  const t=Date.now(); save(); const w=await olRest('/private/'+ui.pid+'.json',{method:'PUT',body:JSON.stringify({t,d:acDev(),save:acBlob()})}); if(!w.ok) throw new Error('w'); done(t,'Account created');
+}
 function acctLogin(){
   const on=ui.acct;
   openModal({title:on?'Email account':'Log in with email',html:on?`<p class="olnote">Logged in as <b>${escHtml(ui.acct.e||'')}</b>. Your progress is saved to this account and follows you to every device you log in on. Switching back to a device loads the latest progress.</p>`:`<p class="olnote">Optional. Log in on a second device to continue with the same balance, level and stats. New email? An account is created from this device's progress. Existing email? This device loads the account's progress instead. Play-money game: do not reuse a real password.</p>
   <div class="field"><div><label for="acE">Email</label></div><input id="acE" type="email" autocomplete="email" autocapitalize="off" spellcheck="false"></div>
   <div class="field"><div><label for="acP">Password</label><small>6+ characters</small></div><input id="acP" type="password" autocomplete="current-password"></div><div id="acErr" class="olnote warn"></div>`,
-  actions:on?[{id:'aclo',label:'Log out of this device',cls:'btn',fn:()=>{ ui.acct=null; save(); closeModal(); toast('Logged out. Progress stays on this device.'); }}]:[{id:'acgo',label:'Log in / create',cls:'btn',fn:async()=>{
+  actions:on?[{id:'aclo',label:'Log out of this device',cls:'btn',fn:()=>{ ui.acct=null; if(faOn()){ ui.fa=null; FA.tok=''; ui.pid=ui.pid0||''; } save(); closeModal(); toast('Logged out. Progress stays on this device.'); }}]:[{id:'acgo',label:'Log in / create',cls:'btn',fn:async()=>{
     const e=($('#acE').value||'').trim().toLowerCase(), p=$('#acP').value||'', er=$('#acErr'); if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)){ Snd.err(); er.textContent='Enter a valid email address.'; return; } if(p.length<6){ Snd.err(); er.textContent='Password needs 6 or more characters.'; return; } if(!ui.fb){ Snd.err(); er.textContent='Online server is not set up.'; return; }
-    er.textContent='Working…'; try{ const h=await acHash(e), ph=await acPw(e,p), r=await olRest('/acct/'+h+'.json').then(async x=>{ const j=await x.json().catch(()=>null); if(!x.ok||(j&&j.error)){ const e=new Error('rules'); e.rules=1; throw e; } return j; }); ui.pid=ui.pid||Math.random().toString(36).slice(2,12);
+    er.textContent='Working…'; try{ const h=await acHash(e), ph=await acPw(e,p);
+      if(faOn()){ await faLogin(e,h,ph,er); return; }
+      const r=await olRest('/acct/'+h+'.json').then(async x=>{ const j=await x.json().catch(()=>null); if(!x.ok||(j&&j.error)){ const e=new Error('rules'); e.rules=1; throw e; } return j; }); ui.pid=ui.pid||faRand();
       if(!r){ const t=Date.now(); save(); const blob=acBlob(); const w=await olRest('/acct/'+h+'.json',{method:'PUT',body:JSON.stringify({ph,t,d:ui.pid,save:blob})}); if(!w.ok) throw new Error('w'); ui.acct={h,ph,t,e}; save(); Snd.chest(); closeModal(); toast('Account created'); }
       else if(r.ph!==ph){ Snd.err(); er.textContent='Wrong password for that email.'; }
       else if(r.save){ ui.acct={h,ph,t:r.t,e}; closeModal(); toast('Logged in. Loading your progress…'); acApply(r.save,r.t); }
@@ -3155,14 +3235,15 @@ function livePush(force){
   if(LIVE.mode==='room'){ OL.room.presence(st).catch(()=>{}); }
   else if(LIVE.mode==='fb'){ fbPutLive(st); }
 }
-function fbPutLive(st){ const pid=ui.pid||(ui.pid=Math.random().toString(36).slice(2,12)); olRest('/live/'+pid+'.json',{method:'PUT',body:JSON.stringify(st)}).catch(()=>{}); }
-function liveStop(){ if(window.__g1cDeleted) return; if(LIVE.mode==='fb'&&ui.pid){ try{ fetch(ui.fb.replace(/\/+$/,'')+'/live/'+ui.pid+'.json',{method:'PATCH',body:JSON.stringify({off:1,ts:Date.now()}),keepalive:true}); }catch(e){} } }
+async function fbPutLive(st){ try{ if(faOn()) await faTok(); const pid=ui.pid||(ui.pid=faRand()); await olRest('/live/'+pid+'.json',{method:'PUT',body:JSON.stringify(st)}); }catch(e){} }
+function liveStop(){ if(window.__g1cDeleted) return; if(LIVE.mode==='fb'&&ui.pid){ try{ fetch(ui.fb.replace(/\/+$/,'')+'/live/'+ui.pid+'.json'+(FA.tok?'?auth='+encodeURIComponent(FA.tok):''),{method:'PATCH',body:JSON.stringify({off:1,ts:Date.now()}),keepalive:true}); }catch(e){} } }
 /* ---------- minimal Firebase RTDB streaming client ---------- */
 function fbStream(path,cb,qs){
   let es=null, tree=null, dead=false;
   const setPath=(p,data,merge)=>{ if(p==='/'||p===''){ if(merge&&tree&&typeof data==='object'&&data) Object.assign(tree,data); else tree=data; return; }
     if(!tree||typeof tree!=='object') tree={}; const parts=p.split('/').filter(Boolean); let o=tree; parts.forEach((k,i)=>{ if(i===parts.length-1){ if(data===null) delete o[k]; else if(merge&&typeof data==='object'&&typeof o[k]==='object'&&o[k]) Object.assign(o[k],data); else o[k]=data; } else { if(!o[k]||typeof o[k]!=='object') o[k]={}; o=o[k]; } }); };
-  const open=()=>{ if(dead) return; es=new EventSource(ui.fb.replace(/\/+$/,'')+path+'.json'+(qs||''));
+  const open=async()=>{ if(dead) return; const t=faOn()?await faTok():''; if(dead) return; const pp=typeof path==='function'?path():path; es=new EventSource(ui.fb.replace(/\/+$/,'')+pp+'.json'+(qs||'')+(t?(qs?'&':'?')+'auth='+encodeURIComponent(t):''));
+    es.addEventListener('auth_revoked',()=>{ try{ es.close(); }catch(x){} FA.tok=''; if(!dead) setTimeout(open,800); });
     es.addEventListener('put',e=>{ try{ const d=JSON.parse(e.data); setPath(d.path,d.data,false); cb(tree); }catch(x){} });
     es.addEventListener('patch',e=>{ try{ const d=JSON.parse(e.data); setPath(d.path,d.data,true); cb(tree); }catch(x){} });
     es.onerror=()=>{ try{ es.close(); }catch(x){} if(!dead) setTimeout(open,4000); }; };
@@ -3175,8 +3256,8 @@ function liveInit(){
     try{ OL.room.onPeers(ch=>{ const me=ch.peers.find(p=>p.isMe&&p.sameTab); if(me) ADM.peer=me.peer; admIngestRoom(ch.peers); }); }catch(e){}
     try{ OL.room.on('g1c-cmd',m=>{ const d=m&&m.data; if(!d||typeof d!=='object'||!d.c) return; if(d.to&&d.to!==ADM.peer&&d.to!=='*') return; admHandle(d.c,d.id); }); }catch(e){}
   } else if(OL.mode==='rest'&&ui.fb){
-    LIVE.mode='fb'; if(!ui.pid) ui.pid=Math.random().toString(36).slice(2,12);
-    fbStream('/cmd/'+ui.pid,async tree=>{ try{ if(!tree||typeof tree!=='object') return;
+    LIVE.mode='fb'; if(!ui.pid) ui.pid=faRand();
+    fbStream(()=>'/cmd/'+ui.pid,async tree=>{ try{ if(!tree||typeof tree!=='object') return;
       for(const id of Object.keys(tree)){ const m=tree[id]; if(!m||typeof m!=='object') continue; if(ADM.seen.has(id)) continue; ADM.seen.add(id);
         olRest('/cmd/'+ui.pid+'/'+id+'.json',{method:'DELETE'}).catch(()=>{});
         const d=await admVerify(m); const age=d?Date.now()-d.ts:0; if(!d||d.to!==ui.pid||age<-90000||age>(d.q?14*864e5:90000)||admReplayed(m.sig)){ console.error('cmd rejected',!!d); continue; } if(age>60000) admDefer(d.c,id); else admHandle(d.c,id); } }catch(e){ console.error('cmd err',e&&e.message); } });

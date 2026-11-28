@@ -186,7 +186,6 @@ html.ui-open body::before{animation-play-state:paused}
 @media (prefers-reduced-motion:reduce){body::before{animation:none}}
 /* glass look: panels translucent so the animated background shows through */
 .gm,#welcome{background:none!important}
-html:has(#welcome:not(.gone)) #stage,html:has(#welcome:not(.gone)) #bj{visibility:hidden}
 #panel,.gmf,#bjpanel{background:linear-gradient(rgba(30,22,6,.5),rgba(8,5,1,.55))!important}
 .gtile,.crCard{background:linear-gradient(160deg,rgba(23,80,58,.5),rgba(9,32,26,.5))!important}
 #ticker,#qstrip{background:rgba(0,0,0,.28)!important}
@@ -203,7 +202,6 @@ html[data-bg="neon"]{--bgA:rgba(0,255,220,.55);--bgB:rgba(255,0,200,.5)}
 html[data-bg="stars"]{--bgA:rgba(120,200,255,.45);--bgB:rgba(190,150,255,.42)}
 .gart:has(.mc){overflow:visible; height:clamp(52px,14vw,72px); margin-bottom:2px} .gart:has(.mc) .mc{box-shadow:0 3px 8px rgba(0,0,0,.5)}
 body:not([data-game="slots"]) #qback,html:has(#welcome:not(.gone)) #qback{display:none!important}
-html:has(#welcome:not(.gone)) .gm{visibility:hidden}
 @media (max-width:700px){ header .jps{display:none!important} }
 /* theme-adaptive accents: brass colours, buttons and panels follow the chosen background */
 html[data-bg="midnight"]{--brass:#9fb4ff;--brass-hi:#e4ebff;--brass-lo:#44509a;--tintD:#0c1238;--tintM:#2a3a8a}
@@ -230,3 +228,35 @@ html[data-bg] #modal .card{border-color:var(--brass-lo)}
 #rl:has(.rlspin)::before{opacity:1}
 #cr:has(#crCount.on)::before{content:''; position:absolute; inset:0; pointer-events:none; z-index:1; background:radial-gradient(circle at 50% 20%,rgba(255,240,200,.14),transparent 60%)}
 @media (prefers-reduced-motion:reduce){ .gm:not([hidden]),#bj:not([hidden]){animation:none} }
+/* menus: consistent action row (Close always first on the left, actions to its right, equal widths) */
+#modalCard>.row{display:flex!important; flex-wrap:wrap; gap:8px; justify-content:stretch}
+#modalCard>.row button{flex:1 1 120px; min-width:0; margin:0!important}
+#modalCard>.row #mclose{order:-1}
+#modalCard>.row [id^="act_ca"],#modalCard>.row [id^="act_no"]{order:-1}
+/* animations: lobby and game entrance/exit, tab switching */
+#welcome:not(.gone){animation:lobIn .55s cubic-bezier(.2,.8,.3,1) both}
+@keyframes lobIn{from{opacity:0; transform:scale(.96); filter:blur(4px)} to{opacity:1; transform:none; filter:none}}
+html:has(#welcome.gone) #stage{animation:gmIn .7s cubic-bezier(.2,.8,.3,1) both}
+html:has(#welcome:not(.gone)) .gm,html:has(#welcome:not(.gone)) #bj,html:has(#welcome:not(.gone)) #stage{animation:gmOut .35s ease-in both}
+@keyframes gmOut{from{opacity:1; visibility:visible; transform:none} to{opacity:0; visibility:hidden; transform:scale(1.05)}}
+.dpane.on,.sPane:not([hidden]),.admpane.on,.crTabsPane{animation:tabIn .32s cubic-bezier(.2,.8,.3,1) both}
+@keyframes tabIn{from{opacity:0; transform:translateY(8px)} to{opacity:1; transform:none}}
+.dtabs button,.admtabs button{transition:background-color .25s,color .25s,border-color .25s,transform .15s}
+.dtabs button.act,.admtabs button.act{transform:translateY(-1px)}
+#olList,#olBody{animation:tabIn .3s both}
+#modal.open #modalCard{animation:modalIn .35s cubic-bezier(.2,.9,.3,1.1) both}
+@keyframes modalIn{from{opacity:0; transform:translateY(14px) scale(.96)} to{opacity:1; transform:none}}
+@media (prefers-reduced-motion:reduce){ .dpane.on,.sPane,.admpane.on,#welcome,#modal.open #modalCard,html:has(#welcome.gone) #stage{animation:none!important} }
+/* everything more transparent: panels, tables and cards are glass; chips, cards and wheel stay solid for readability */
+.rlT{background:rgba(8,48,34,.38)!important}
+.rlT .o{background:rgba(14,74,44,.55)} .rlT .r{background:rgba(179,18,42,.78)} .rlT .b{background:rgba(21,21,26,.78)} .rlT .g{background:rgba(10,122,58,.78)}
+#bjtable{background:linear-gradient(rgba(14,70,48,.40),rgba(6,32,22,.45))!important}
+#crCv{background:rgba(29,74,42,.55)}
+#crRes .box,#modalCard,#modal .card{background:linear-gradient(rgba(28,20,5,.80),rgba(11,8,2,.84))!important; backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px)}
+#crRes,#modal{background:rgba(0,0,0,.45)!important}
+#panel,.gmf,#bjpanel{background:linear-gradient(rgba(30,22,6,.32),rgba(8,5,1,.38))!important}
+html[data-bg]:not([data-bg="emerald"]) #panel,html[data-bg]:not([data-bg="emerald"]) .gmf,html[data-bg]:not([data-bg="emerald"]) #bjpanel{background:linear-gradient(color-mix(in srgb,var(--tintM) 35%,transparent),color-mix(in srgb,var(--tintD) 40%,transparent))!important}
+.gtile,.crCard{background:linear-gradient(160deg,rgba(23,80,58,.34),rgba(9,32,26,.36))!important}
+html[data-bg]:not([data-bg="emerald"]) .gtile,html[data-bg]:not([data-bg="emerald"]) .crCard{background:linear-gradient(160deg,color-mix(in srgb,var(--tintM) 36%,transparent),color-mix(in srgb,var(--tintD) 38%,transparent))!important}
+html[data-bg] .ibtn{background:linear-gradient(color-mix(in srgb,var(--tintM,#2c2208) 55%,transparent),color-mix(in srgb,var(--tintD,#120c02) 60%,transparent))}
+.jp{background-color:rgba(10,6,0,.28)!important}

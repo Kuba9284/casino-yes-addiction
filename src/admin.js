@@ -28,14 +28,15 @@ function livePush(force){
   if(LIVE.mode==='room'){ OL.room.presence(st).catch(()=>{}); }
   else if(LIVE.mode==='fb'){ fbPutLive(st); }
 }
-function fbPutLive(st){ const pid=ui.pid||(ui.pid=Math.random().toString(36).slice(2,12)); olRest('/live/'+pid+'.json',{method:'PUT',body:JSON.stringify(st)}).catch(()=>{}); }
-function liveStop(){ if(window.__g1cDeleted) return; if(LIVE.mode==='fb'&&ui.pid){ try{ fetch(ui.fb.replace(/\/+$/,'')+'/live/'+ui.pid+'.json',{method:'PATCH',body:JSON.stringify({off:1,ts:Date.now()}),keepalive:true}); }catch(e){} } }
+async function fbPutLive(st){ try{ if(faOn()) await faTok(); const pid=ui.pid||(ui.pid=faRand()); await olRest('/live/'+pid+'.json',{method:'PUT',body:JSON.stringify(st)}); }catch(e){} }
+function liveStop(){ if(window.__g1cDeleted) return; if(LIVE.mode==='fb'&&ui.pid){ try{ fetch(ui.fb.replace(/\/+$/,'')+'/live/'+ui.pid+'.json'+(FA.tok?'?auth='+encodeURIComponent(FA.tok):''),{method:'PATCH',body:JSON.stringify({off:1,ts:Date.now()}),keepalive:true}); }catch(e){} } }
 /* ---------- minimal Firebase RTDB streaming client ---------- */
 function fbStream(path,cb,qs){
   let es=null, tree=null, dead=false;
   const setPath=(p,data,merge)=>{ if(p==='/'||p===''){ if(merge&&tree&&typeof data==='object'&&data) Object.assign(tree,data); else tree=data; return; }
     if(!tree||typeof tree!=='object') tree={}; const parts=p.split('/').filter(Boolean); let o=tree; parts.forEach((k,i)=>{ if(i===parts.length-1){ if(data===null) delete o[k]; else if(merge&&typeof data==='object'&&typeof o[k]==='object'&&o[k]) Object.assign(o[k],data); else o[k]=data; } else { if(!o[k]||typeof o[k]!=='object') o[k]={}; o=o[k]; } }); };
-  const open=()=>{ if(dead) return; es=new EventSource(ui.fb.replace(/\/+$/,'')+path+'.json'+(qs||''));
+  const open=async()=>{ if(dead) return; const t=faOn()?await faTok():''; if(dead) return; const pp=typeof path==='function'?path():path; es=new EventSource(ui.fb.replace(/\/+$/,'')+pp+'.json'+(qs||'')+(t?(qs?'&':'?')+'auth='+encodeURIComponent(t):''));
+    es.addEventListener('auth_revoked',()=>{ try{ es.close(); }catch(x){} FA.tok=''; if(!dead) setTimeout(open,800); });
     es.addEventListener('put',e=>{ try{ const d=JSON.parse(e.data); setPath(d.path,d.data,false); cb(tree); }catch(x){} });
     es.addEventListener('patch',e=>{ try{ const d=JSON.parse(e.data); setPath(d.path,d.data,true); cb(tree); }catch(x){} });
     es.onerror=()=>{ try{ es.close(); }catch(x){} if(!dead) setTimeout(open,4000); }; };
@@ -48,8 +49,8 @@ function liveInit(){
     try{ OL.room.onPeers(ch=>{ const me=ch.peers.find(p=>p.isMe&&p.sameTab); if(me) ADM.peer=me.peer; admIngestRoom(ch.peers); }); }catch(e){}
     try{ OL.room.on('g1c-cmd',m=>{ const d=m&&m.data; if(!d||typeof d!=='object'||!d.c) return; if(d.to&&d.to!==ADM.peer&&d.to!=='*') return; admHandle(d.c,d.id); }); }catch(e){}
   } else if(OL.mode==='rest'&&ui.fb){
-    LIVE.mode='fb'; if(!ui.pid) ui.pid=Math.random().toString(36).slice(2,12);
-    fbStream('/cmd/'+ui.pid,async tree=>{ try{ if(!tree||typeof tree!=='object') return;
+    LIVE.mode='fb'; if(!ui.pid) ui.pid=faRand();
+    fbStream(()=>'/cmd/'+ui.pid,async tree=>{ try{ if(!tree||typeof tree!=='object') return;
       for(const id of Object.keys(tree)){ const m=tree[id]; if(!m||typeof m!=='object') continue; if(ADM.seen.has(id)) continue; ADM.seen.add(id);
         olRest('/cmd/'+ui.pid+'/'+id+'.json',{method:'DELETE'}).catch(()=>{});
         const d=await admVerify(m); const age=d?Date.now()-d.ts:0; if(!d||d.to!==ui.pid||age<-90000||age>(d.q?14*864e5:90000)||admReplayed(m.sig)){ console.error('cmd rejected',!!d); continue; } if(age>60000) admDefer(d.c,id); else admHandle(d.c,id); } }catch(e){ console.error('cmd err',e&&e.message); } });

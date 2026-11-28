@@ -64,10 +64,30 @@ async function olPubSend(obj){
   try{ const day=new Date().toISOString().slice(0,10); let c={d:day,n:0}; try{ c=JSON.parse(localStorage.getItem('g1c-sent')||'')||c; }catch(e){} if(c.d!==day) c={d:day,n:0}; if(c.n>=220) return false; c.n++; try{ localStorage.setItem('g1c-sent',JSON.stringify(c)); }catch(e){}
     const r=await fetch(OL_NTFY+OL_TOPIC,{method:'POST',body:JSON.stringify(obj)}); return r.ok; }catch(e){ return false; }
 }
-const olRest=(p,o)=>fetch(ui.fb.replace(/\/+$/,'')+p,o);
+/* ---------- Firebase Authentication over REST (no SDK) ----------
+   Every player gets an anonymous Firebase account in the background; email accounts are real Firebase email/password
+   accounts whose password is the existing PBKDF2 output, so nobody retypes or changes anything. The security rules
+   (database.rules.json) enforce who may read or write what; the client never decides that. Without FB_KEY the game
+   keeps the old open-rules behaviour. */
+const FB_KEY=(typeof window!=='undefined'&&window.__FA_KEY)||'AIzaSyCVSSFi8ivqO0Ij5Ol-W5uL--rJBmLpCOQ';  // public Web API key of project g1c-4b741 (not a secret)
+const FA_ID=(typeof window!=='undefined'&&window.__FA_ID)||'https://identitytoolkit.googleapis.com/v1/', FA_TK=(typeof window!=='undefined'&&window.__FA_TK)||'https://securetoken.googleapis.com/v1/token';
+const faOn=()=>!!FB_KEY&&!!ui.fb;
+const FA={tok:'',exp:0,p:null};
+const faRand=()=>Math.random().toString(36).slice(2,12);
+async function faCall(ep,body){ const r=await fetch(FA_ID+ep+'?key='+FB_KEY,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}); const j=await r.json().catch(()=>({})); if(!r.ok){ const e=new Error((j.error&&j.error.message)||'auth'); e.code=(j.error&&j.error.message)||''; throw e; } return j; }
+function faSet(j){ FA.tok=j.idToken; FA.exp=Date.now()+(+j.expiresIn||3600)*1000; const uid=j.localId; ui.fa={rt:j.refreshToken||(ui.fa&&ui.fa.rt)||'',uid}; if(uid&&ui.pid!==uid){ if(ui.pid&&!ui.pid0) ui.pid0=ui.pid; ui.pid=uid; } save(); }
+async function faTok(){
+  if(!faOn()) return ''; if(FA.tok&&Date.now()<FA.exp-60000) return FA.tok; if(FA.p) return FA.p;
+  FA.p=(async()=>{ try{
+    if(ui.fa&&ui.fa.rt){ const r=await fetch(FA_TK+'?key='+FB_KEY,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'grant_type=refresh_token&refresh_token='+encodeURIComponent(ui.fa.rt)}); const j=await r.json().catch(()=>({}));
+      if(r.ok&&j.id_token){ faSet({idToken:j.id_token,refreshToken:j.refresh_token,localId:j.user_id,expiresIn:j.expires_in}); return FA.tok; } if(r.status<500) ui.fa=null; else return ''; }
+    if(!ui.fa) faSet(await faCall('accounts:signUp',{returnSecureToken:true})); return FA.tok; }catch(e){ return ''; } finally{ FA.p=null; } })();
+  return FA.p;
+}
+const olRest=async(p,o)=>{ const t=faOn()?await faTok():''; let u=ui.fb.replace(/\/+$/,'')+p; if(t) u+=(u.includes('?')?'&':'?')+'auth='+encodeURIComponent(t); return fetch(u,o); };
 async function olRestPull(){
   if(OL.mode!=='rest') return;
-  try{ const [a,b]=await Promise.all([olRest('/players.json').then(r=>r.json()),olRest('/feed.json?orderBy=%22$key%22&limitToLast=30').then(r=>r.json())]);
+  try{ if(faOn()){ await faTok(); acMigrate(); } const [a,b]=await Promise.all([olRest('/players.json').then(r=>r.json()),olRest('/feed.json?orderBy=%22$key%22&limitToLast=30').then(r=>r.json())]);
     OL.rows=Object.entries(a||{}).map(([id,v])=>({id,...v})); olRest('/cfg.json').then(r=>r.json()).then(c=>{ if(c&&c.json) icReceive(c.v,c.json); }).catch(()=>{}); OL.feed=Object.values(b||{}).sort((x,y)=>y.t-x.t); OL.err=''; }
   catch(e){ OL.err='Could not reach the backend URL'; } olRender();
 }
@@ -80,7 +100,7 @@ async function olPush(){
   try{
     if(OL.mode==='artifact') await OL.db.doc('players/'+OL.uid).set(me);
     else if(OL.mode==='pub'){ const id=ui.pid||(ui.pid=Math.random().toString(36).slice(2,12)); OL.pm.set(id,{id,...me,t:Date.now()}); OL.rows=[...OL.pm.values()]; if(!await olPubSend({k:'p',id,s:me})) throw new Error('send'); }
-    else await olRest('/players/'+(ui.pid||(ui.pid=Math.random().toString(36).slice(2,12)))+'.json',{method:'PUT',body:JSON.stringify(me)});
+    else { if(faOn()) await faTok(); await olRest('/players/'+(ui.pid||(ui.pid=faRand()))+'.json',{method:'PUT',body:JSON.stringify(me)}); }
     OL.err='';
   }catch(e){ OL.err=(e&&e.code==='not_granted')?'Read-only: you need interact access to appear on the board':'Could not submit your score'; }
   olRender();
@@ -93,8 +113,9 @@ function acctConfirm(){
 async function acctDelete(){
   window.__g1cDeleted=true; try{ closeModal(); toast('Deleting your account…'); }catch(e){}
   try{ await olRetire(); }catch(e){}
-  try{ if(ui.acct&&ui.fb) await olRest('/acct/'+ui.acct.h+'.json',{method:'DELETE'}); }catch(e){}
+  try{ if(faOn()){ await faTok(); await olRest('/private/'+ui.pid+'.json',{method:'DELETE'}); } else if(ui.acct&&ui.fb) await olRest('/acct/'+ui.acct.h+'.json',{method:'DELETE'}); }catch(e){}
   try{ if(OL.mode==='rest'&&ui.fb&&ui.pid){ await Promise.all([olRest('/live/'+ui.pid+'.json',{method:'DELETE'}),olRest('/cmd/'+ui.pid+'.json',{method:'DELETE'})]); } }catch(e){}
+  try{ if(faOn()&&FA.tok) await faCall('accounts:delete',{idToken:FA.tok}); }catch(e){}
   try{ const keep=localStorage.getItem('g1c-akey'); localStorage.clear(); sessionStorage.clear(); if(keep) localStorage.setItem('g1c-akey',keep); }catch(e){}
   setTimeout(()=>location.reload(),400);
 }
@@ -245,23 +266,49 @@ setTimeout(()=>{ if(olAdmin()&&CFG.icons.length&&OL.mode==='pub'&&Date.now()-(+l
 const AC_E=new TextEncoder(), acHex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
 const acHash=async e=>acHex(await crypto.subtle.digest('SHA-256',AC_E.encode('g1c|'+e))).slice(0,32);
 async function acPw(e,pw){ const k=await crypto.subtle.importKey('raw',AC_E.encode(pw),'PBKDF2',false,['deriveBits']); return acHex(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:AC_E.encode('g1c-salt|'+e),iterations:100000},k,256)); }
-function acBlob(){ try{ const d=JSON.parse(localStorage.getItem(SAVE)||'null'); if(!d) return null; d.ui=Object.assign({},d.ui); delete d.ui.pid; delete d.ui.acct; delete d.ui.fb; return d; }catch(e){ return null; } }
+function acBlob(){ try{ const d=JSON.parse(localStorage.getItem(SAVE)||'null'); if(!d) return null; d.ui=Object.assign({},d.ui); delete d.ui.pid; delete d.ui.pid0; delete d.ui.acct; delete d.ui.fb; delete d.ui.fa; delete d.ui.dev; return d; }catch(e){ return null; } }
 let acTm=0, acDirty=false;
 function acctSchedule(){ if(!ui.acct||window.__g1cDeleted) return; acDirty=true; clearTimeout(acTm); acTm=setTimeout(()=>acPush(false),6000); }
-async function acPush(keep){ if(!ui.acct||!ui.fb||!acDirty||window.__g1cDeleted||(document.hidden&&!keep)) return; acDirty=false; const blob=acBlob(); if(!blob) return; const t=Date.now();
-  try{ const r=await olRest('/acct/'+ui.acct.h+'.json',{method:'PATCH',keepalive:!!keep,body:JSON.stringify({t,d:ui.pid||'',save:blob})}); if(r.ok) ui.acct.t=t; else acDirty=true; }catch(e){ acDirty=true; } }
-function acApply(sv,t){ window.__g1cDeleted=true; const u=Object.assign({},sv.ui||{}); u.pid=ui.pid||(ui.pid=Math.random().toString(36).slice(2,12)); u.fb=ui.fb; u.acct=Object.assign({},ui.acct,{t}); sv.ui=u; try{ localStorage.setItem(SAVE,JSON.stringify(sv)); }catch(e){} setTimeout(()=>location.reload(),150); }
-async function acPull(){ if(!ui.acct||!ui.fb||window.__g1cDeleted||document.hidden) return; try{ const r=await olRest('/acct/'+ui.acct.h+'.json').then(r=>r.ok?r.json():{error:1}); if(r&&r.error) return; if(!r||r.ph!==ui.acct.ph){ if(r) { ui.acct=null; save(); toast('Account password changed. Logged out.'); } return; } if((+r.t||0)>(+ui.acct.t||0)&&r.d!==ui.pid&&r.save){ if(state.busy){ setTimeout(acPull,4000); return; } toast('Loading your progress from your other device…'); acApply(r.save,r.t); } }catch(e){} }
+const acDev=()=>ui.dev||(ui.dev=faRand());
+const acPath=()=>faOn()?'/private/'+ui.pid:'/acct/'+ui.acct.h;
+/* devices that were logged in before the Firebase Authentication upgrade convert silently: same email, same password-derived secret */
+async function acMigrate(){
+  const a=ui.acct; if(!faOn()||!a||a.fa||!a.e||!a.ph||FA.mig) return; FA.mig=1;
+  try{ let j, existed=true; try{ j=await faCall('accounts:signInWithPassword',{email:a.e,password:a.ph,returnSecureToken:true}); }catch(x){ existed=false; j=await faCall('accounts:signUp',{email:a.e,password:a.ph,returnSecureToken:true}); }
+    faSet(j); if(!existed){ const t=Date.now(); save(); const w=await olRest('/private/'+ui.pid+'.json',{method:'PUT',body:JSON.stringify({t,d:acDev(),save:acBlob()})}); if(!w.ok) throw new Error('w'); a.t=t; }
+    delete a.ph; a.fa=1; save(); if(existed) acPull(); }catch(e){} finally{ FA.mig=0; } }
+async function acPush(keep){ if(!ui.acct||!ui.fb||!acDirty||window.__g1cDeleted||(document.hidden&&!keep)) return; if(faOn()&&!ui.acct.fa){ await acMigrate(); if(!ui.acct||!ui.acct.fa) return; } acDirty=false; const blob=acBlob(); if(!blob) return; const t=Date.now();
+  try{ const r=await olRest(acPath()+'.json',{method:'PATCH',keepalive:!!keep,body:JSON.stringify({t,d:faOn()?acDev():(ui.pid||''),save:blob})}); if(r.ok) ui.acct.t=t; else acDirty=true; }catch(e){ acDirty=true; } }
+function acApply(sv,t){ window.__g1cDeleted=true; const u=Object.assign({},sv.ui||{}); u.pid=ui.pid||(ui.pid=faRand()); u.fb=ui.fb; u.fa=ui.fa; u.pid0=ui.pid0; u.dev=ui.dev; u.acct=Object.assign({},ui.acct,{t}); sv.ui=u; try{ localStorage.setItem(SAVE,JSON.stringify(sv)); }catch(e){} setTimeout(()=>location.reload(),150); }
+async function acPull(){ if(!ui.acct||!ui.fb||window.__g1cDeleted||document.hidden) return; if(faOn()&&!ui.acct.fa){ await acMigrate(); if(!ui.acct||!ui.acct.fa) return; } try{ const fa=faOn(); const r=await olRest(acPath()+'.json').then(r=>r.ok?r.json():{error:1}); if(r&&r.error) return; if(!fa&&(!r||r.ph!==ui.acct.ph)){ if(r) { ui.acct=null; save(); toast('Account password changed. Logged out.'); } return; } if(!r) return; if((+r.t||0)>(+ui.acct.t||0)&&r.d!==(fa?acDev():ui.pid)&&r.save){ if(state.busy){ setTimeout(acPull,4000); return; } toast('Loading your progress from your other device…'); acApply(r.save,r.t); } }catch(e){} }
 document.addEventListener('visibilitychange',()=>{ if(document.hidden){ if(acDirty) acPush(true); } else setTimeout(acPull,400); });
 setTimeout(acPull,2500);
+async function faLogin(e,h,ph,er){
+  const done=(t,msg)=>{ ui.acct={h,e,t,fa:1}; save(); Snd.chest(); closeModal(); toast(msg); };
+  const create=async()=>{ const j=await faCall('accounts:signUp',{email:e,password:ph,returnSecureToken:true}); faSet(j); return j; };
+  let j=null; try{ j=await faCall('accounts:signInWithPassword',{email:e,password:ph,returnSecureToken:true}); }catch(x){ if(/TOO_MANY|QUOTA/.test(x.code||'')){ Snd.err(); er.textContent='Too many attempts. Try again in a few minutes.'; return; } }
+  if(j){ faSet(j); const r=await olRest('/private/'+ui.pid+'.json').then(x=>x.ok?x.json():null).catch(()=>null);
+    if(r&&r.save){ ui.acct={h,e,t:r.t,fa:1}; closeModal(); toast('Logged in. Loading your progress…'); acApply(r.save,r.t); return; }
+    const leg=await olRest('/acct/'+h+'.json').then(x=>x.ok?x.json():null).catch(()=>null);
+    if(leg&&leg.ph===ph&&leg.save){ await olRest('/private/'+ui.pid+'.json',{method:'PUT',body:JSON.stringify({t:leg.t||Date.now(),d:acDev(),save:leg.save})}); ui.acct={h,e,t:leg.t||0,fa:1}; closeModal(); toast('Logged in. Loading your progress…'); acApply(leg.save,leg.t||0); return; }
+    const t=Date.now(); save(); await olRest('/private/'+ui.pid+'.json',{method:'PUT',body:JSON.stringify({t,d:acDev(),save:acBlob()})}); done(t,'Logged in'); return; }
+  const leg=await olRest('/acct/'+h+'.json').then(x=>x.ok?x.json():null).catch(()=>null);
+  if(leg&&leg.ph){ if(leg.ph!==ph){ Snd.err(); er.textContent='Wrong password for that email.'; return; }
+    try{ await create(); }catch(x){ Snd.err(); er.textContent=/EMAIL_EXISTS/.test(x.code||'')?'Wrong password for that email.':'Could not reach the server. Try again.'; return; }
+    const t=leg.t||Date.now(); await olRest('/private/'+ui.pid+'.json',{method:'PUT',body:JSON.stringify({t,d:acDev(),save:leg.save||acBlob()})}); ui.acct={h,e,t,fa:1}; closeModal(); toast('Logged in. Loading your progress…'); if(leg.save) acApply(leg.save,t); else save(); return; }
+  try{ await create(); }catch(x){ Snd.err(); er.textContent=/EMAIL_EXISTS/.test(x.code||'')?'Wrong password for that email.':'Could not create the account. Try again.'; return; }
+  const t=Date.now(); save(); const w=await olRest('/private/'+ui.pid+'.json',{method:'PUT',body:JSON.stringify({t,d:acDev(),save:acBlob()})}); if(!w.ok) throw new Error('w'); done(t,'Account created');
+}
 function acctLogin(){
   const on=ui.acct;
   openModal({title:on?'Email account':'Log in with email',html:on?`<p class="olnote">Logged in as <b>${escHtml(ui.acct.e||'')}</b>. Your progress is saved to this account and follows you to every device you log in on. Switching back to a device loads the latest progress.</p>`:`<p class="olnote">Optional. Log in on a second device to continue with the same balance, level and stats. New email? An account is created from this device's progress. Existing email? This device loads the account's progress instead. Play-money game: do not reuse a real password.</p>
   <div class="field"><div><label for="acE">Email</label></div><input id="acE" type="email" autocomplete="email" autocapitalize="off" spellcheck="false"></div>
   <div class="field"><div><label for="acP">Password</label><small>6+ characters</small></div><input id="acP" type="password" autocomplete="current-password"></div><div id="acErr" class="olnote warn"></div>`,
-  actions:on?[{id:'aclo',label:'Log out of this device',cls:'btn',fn:()=>{ ui.acct=null; save(); closeModal(); toast('Logged out. Progress stays on this device.'); }}]:[{id:'acgo',label:'Log in / create',cls:'btn',fn:async()=>{
+  actions:on?[{id:'aclo',label:'Log out of this device',cls:'btn',fn:()=>{ ui.acct=null; if(faOn()){ ui.fa=null; FA.tok=''; ui.pid=ui.pid0||''; } save(); closeModal(); toast('Logged out. Progress stays on this device.'); }}]:[{id:'acgo',label:'Log in / create',cls:'btn',fn:async()=>{
     const e=($('#acE').value||'').trim().toLowerCase(), p=$('#acP').value||'', er=$('#acErr'); if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)){ Snd.err(); er.textContent='Enter a valid email address.'; return; } if(p.length<6){ Snd.err(); er.textContent='Password needs 6 or more characters.'; return; } if(!ui.fb){ Snd.err(); er.textContent='Online server is not set up.'; return; }
-    er.textContent='Working…'; try{ const h=await acHash(e), ph=await acPw(e,p), r=await olRest('/acct/'+h+'.json').then(async x=>{ const j=await x.json().catch(()=>null); if(!x.ok||(j&&j.error)){ const e=new Error('rules'); e.rules=1; throw e; } return j; }); ui.pid=ui.pid||Math.random().toString(36).slice(2,12);
+    er.textContent='Working…'; try{ const h=await acHash(e), ph=await acPw(e,p);
+      if(faOn()){ await faLogin(e,h,ph,er); return; }
+      const r=await olRest('/acct/'+h+'.json').then(async x=>{ const j=await x.json().catch(()=>null); if(!x.ok||(j&&j.error)){ const e=new Error('rules'); e.rules=1; throw e; } return j; }); ui.pid=ui.pid||faRand();
       if(!r){ const t=Date.now(); save(); const blob=acBlob(); const w=await olRest('/acct/'+h+'.json',{method:'PUT',body:JSON.stringify({ph,t,d:ui.pid,save:blob})}); if(!w.ok) throw new Error('w'); ui.acct={h,ph,t,e}; save(); Snd.chest(); closeModal(); toast('Account created'); }
       else if(r.ph!==ph){ Snd.err(); er.textContent='Wrong password for that email.'; }
       else if(r.save){ ui.acct={h,ph,t:r.t,e}; closeModal(); toast('Logged in. Loading your progress…'); acApply(r.save,r.t); }

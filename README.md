@@ -28,29 +28,25 @@ Wins use a shared presentation (WIN, BIG WIN, SUPER WIN, MEGA WIN, JACKPOT) with
 
 Settings (menu button) are split into Sound, Display, Play and Account tabs, plus an Admin tab with the debug menu button for the owner. Backgrounds are animated.
 
-## Online mode
+## Online mode and security
 
-Online features use a Firebase Realtime Database that you own. Without one the game works fully offline.
+Online features use a Firebase Realtime Database plus Firebase Authentication (project `g1c-4b741`). Without them the game works fully offline.
 
-1. Create a Realtime Database and copy its URL (`https://<name>-default-rtdb.<region>.firebasedatabase.app`).
-2. In the game open **Online leaderboards** and paste the URL.
-3. Allow the paths the game uses. For a play-money game open rules are fine:
+- Every player is signed in **anonymously** in the background. Their leaderboard row, live state and commands live under their own user id.
+- **Email accounts** are real Firebase email/password accounts. The Firebase password is the existing PBKDF2 output of the player's password, so nobody has to change or retype anything. Saves of email accounts live in `/private/<uid>`, readable and writable only by that user.
+- Old accounts in `/acct` stay readable (by exact key only, never listable, never writable) until each is converted, which happens silently on a logged-in device or at the next login.
+- **Admin rights** are a list in the database, `/admins/<uid>: true`, that can only be edited in the Firebase console. Remote commands are additionally signed (ECDSA), so a stolen database login alone is not enough to control a player.
+- Rules enforce who may read or write what and validate types and sizes. See `database.rules.json`. The Web API key in the code is public by design.
 
-```json
-{
-  "rules": {
-    "players": { ".read": true, ".write": true },
-    "feed":    { ".read": true, ".write": true },
-    "live":    { ".read": true, ".write": true },
-    "cmd":     { ".read": true, ".write": true },
-    "cfg":     { ".read": true, ".write": true },
-    "logins":  { ".read": true, ".write": true },
-    "acct":    { ".read": true, ".write": true }
-  }
-}
-```
+### One-time Firebase setup
 
-Email accounts store a salted PBKDF2 hash of the password and a copy of the save in `/acct`. With open rules anyone can read that hash, so never reuse a real password.
+1. Authentication, Sign-in method: enable **Email/Password** and **Anonymous**.
+2. Realtime Database, Rules: paste the contents of `database.rules.json` and publish. Do this **after** players have opened the updated game once, because players running an older version are refused by the strict rules.
+3. Sign in once with your own email in the game (Settings, Account). Open Settings, Admin, copy "Your user ID", then in the console add `admins/<that id>` with the value `true`.
+4. Optional hardening: in Google Cloud Console, Credentials, restrict the Web API key to the website `https://kuba9284.github.io/*` and to the Identity Toolkit API.
+5. When every friend has converted, delete the old `/acct` node.
+
+Known limits: leaderboard and feed values are reported by each player's browser and cannot be proven; rules only bound them. Rules cannot rate-limit, so someone with an account can still post many valid feed items.
 
 ## Build from source
 
@@ -76,9 +72,16 @@ src/online.js              leaderboards, feed, accounts
 src/admin.js               live control and debug tooling
 src/admin_pub.json         public key used to verify admin commands
 src/build.py               assembles everything into one file
+database.rules.json        secure Realtime Database rules
+tests/                     rules simulator, rules tests and a local Auth+database mock
+LICENSE                    proprietary license
 xcool.mp3, lightning.mp3   audio used by cinematic effects
 ARCHITECTURE.md            how it fits together
 AGENTS.md                  rules for AI coding agents working on this repo
 ```
 
 See [ARCHITECTURE.md](ARCHITECTURE.md) for design details and [AGENTS.md](AGENTS.md) before changing code with an AI agent.
+
+## License
+
+Copyright (c) 2026 Kuba9284. All rights reserved. This is **not** open source. You may play the game and read the code for personal study. Copying, mirroring, republishing, hosting or building derivative versions is not permitted, and the owner may have any such copy taken down. See [LICENSE](LICENSE).

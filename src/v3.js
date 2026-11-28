@@ -1,3 +1,4 @@
+/* 99G1C / 99Gamblers1Claude. Copyright (c) 2026 Kuba9284. All rights reserved. Proprietary: see LICENSE. Copying, republishing or deriving from this code is not permitted. */
 (function(){
 'use strict';
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>Array.from(r.querySelectorAll(s));
@@ -900,7 +901,7 @@ function openSettings(){
     <div class="field"><div><label for="sRc">Reality check</label><small>Reminder with your real session numbers</small></div>${sel('sRc',[[0,'Off'],[10,'Every 10 min'],[20,'Every 20 min'],[30,'Every 30 min'],[60,'Every hour']],ui.rc)}</div>`)+
   pane('Account',`<div class="field"><div><label>Email login</label><small>Optional. Use the same account on two devices</small></div><button class="btn" id="sAcct" type="button">${ui.acct?'Manage':'Log in'}</button></div>
     <div class="field"><div><label>Delete account</label><small>Remove your username, scores and saved progress</small></div><button class="btn" id="sDel" type="button">Delete</button></div>`)+
-  (adm?pane('Admin',`<div class="field"><div><label>Debug menu</label><small>Stats, tuning, forcing and player control</small></div><button class="btn" id="sDbg" type="button">Open</button></div>`):''),
+  (adm?pane('Admin',`<div class="field"><div><label>Debug menu</label><small>Stats, tuning, forcing and player control</small></div><button class="btn" id="sDbg" type="button">Open</button></div><div class="field"><div><label>Your user ID</label><small id="sUid" style="word-break:break-all;user-select:all">${(ui.fa&&ui.fa.uid)||'not signed in'}</small></div></div>`):''),
   wire:c=>{ $$('.sTabs button',c).forEach(b=>b.onclick=()=>{ setTab=b.dataset.t; $$('.sTabs button',c).forEach(x=>x.classList.toggle('act',x===b)); $$('.sPane',c).forEach(p=>p.hidden=p.dataset.t!==setTab); });
     $('#sSfx',c).oninput=e=>{ ui.sfx=e.target.value/100; Snd.setVol(ui.sfx); }; $('#sMus',c).oninput=e=>{ ui.mus=e.target.value/100; Snd.setMusicVol(ui.mus); }; $('#sMst',c).onchange=e=>{ ui.mstyle=e.target.value; Snd.setStyle(ui.mstyle); wake(); save(); };
     $('#sBg',c).onchange=e=>{ ui.bg=e.target.value; applyBg(ui.bg); save(); }; $('#sGfx',c).onchange=e=>{ ui.gfx=e.target.value; applyGfx(); save(); }; $('#sShk',c).oninput=e=>{ ui.shake=e.target.value/100; };
