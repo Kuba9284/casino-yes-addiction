@@ -7,9 +7,10 @@ retain whatever rights they have in their respective works.
 ## xcool.mp3
 
 - **Status:** Third-party music; not created by the project owner.
-- **Source as currently known:** A song obtained from YouTube. The original
-  creator, exact source URL, copyright owner, and applicable licence have not
-  been verified in this note.
+- **Source video:** https://youtu.be/wkyuiTZAEAc
+- **Source as currently known:** The project owner identified the linked YouTube
+  video as the source. The creator/rightsholder and applicable licence have
+  not been independently verified in this note.
 - **Use in this project:** Referenced only by an optional cinematic sequence
   deliberately triggered by an admin. It is not played during ordinary
   gameplay, and ordinary players do not activate it themselves.
@@ -17,9 +18,9 @@ retain whatever rights they have in their respective works.
   The fact that the file is included in this repository, and the fact that its
   use is optional/admin-triggered, do not establish permission to copy,
   distribute, publicly perform, or otherwise use the recording.
-- **Action:** Keep this entry accurate and obtain permission or verify a
-  licence that covers this project's use and distribution. If that cannot be
-  established, remove or replace the file before distributing the project.
+- **Action:** Obtain permission or verify a licence that covers this project's
+  use and distribution. If that cannot be established, remove or replace the
+  file before distributing the project.
 
 ## lightning.mp3
 
