@@ -413,6 +413,20 @@ const Snd=(()=>{
   };
   return api;
 })();
+/* ---------- haptics: vibration patterns on top of the sound effects (Android and other browsers that support navigator.vibrate; iOS Safari does not) ---------- */
+const Hap=(()=>{ let last=0; const ok=()=>typeof navigator!=='undefined'&&typeof navigator.vibrate==='function';
+  const go=p=>{ if(!ok()||ui.vib===false||document.hidden) return; const n=performance.now(); if(n-last<22&&!(Array.isArray(p)&&p.length>3)) return; last=n; try{ navigator.vibrate(p); }catch(e){} };
+  const heart=d=>{ const a=[]; let t=0; while(t<d*1000&&a.length<40){ a.push(28,90,22,480); t+=620; } return a; };
+  const winP=t=>({win:[18,30,18],nice:[24,30,24,30,40],big:[40,40,40,40,80,40,120],super:[60,40,60,40,120,40,160,40,200],mega:[80,40,80,40,160,40,220,40,300,60,300],jackpot:[100,50,100,50,200,50,300,50,400,80,500,80,600]}[t]||[20,30,20]);
+  return {go,heart,winP,stop:()=>{ if(ok()) try{ navigator.vibrate(0); }catch(e){} }}; })();
+(()=>{ const M={click:[7],boing:[14,30,10],bet:[5],spinStart:[22,40,32,40,22],reelStop:[22],scatter:[30,40,30,40,50],wildLand:[12,20,12],lightning:[70,30,110,30,60],wildExpand:[40,30,40,30,60,30,90],coin:[3],tick:[3],wheelTick:[6],fsStart:[40,40,40,40,120],levelUp:[40,60,40,60,140],ach:[30,50,60],chest:[20,40,20,40,90],err:[90],deny:[40,40,40],lever:[30,25,60],card:[9],flip:[12],chip:[8],bust:[90,50,70]};
+  Object.keys(M).forEach(k=>{ const f=Snd[k]; if(typeof f==='function') Snd[k]=function(...a){ Hap.go(M[k]); return f.apply(this,a); }; });
+  const w=Snd.win; Snd.win=function(t,...a){ Hap.go(Hap.winP(t)); return w.call(this,t,...a); };
+  const ts=Snd.tensionStart; Snd.tensionStart=function(d,s,...a){ const r=ts.call(this,d,s,...a); Hap.go(Hap.heart(d||2)); return r; };
+  const tp=Snd.tensionStop; Snd.tensionStop=function(...a){ Hap.stop(); return tp.apply(this,a); };
+  const ss=Snd.spinStart; Snd.spinStart=function(...a){ const f=document.querySelector('#frame'),r=document.querySelector('#reels'); if(f) f.classList.add('spinfx'); if(r) r.classList.add('spinfx'); return ss.apply(this,a); };
+  const wh=Snd.whirrStop; Snd.whirrStop=function(...a){ const f=document.querySelector('#frame'),r=document.querySelector('#reels'); if(f) f.classList.remove('spinfx'); if(r) r.classList.remove('spinfx'); return wh.apply(this,a); };
+})();
 
 const welcomeOpen=()=>!$('#welcome').classList.contains('gone');
 /* ============================== STATE ============================== */
@@ -423,7 +437,7 @@ const state={bal:START,balShown:START,bet:5000,betIdx:2,busy:false,auto:false,au
 state.grid=randGrid();
 const freshS=()=>({spins:0,wagered:0,paid:0,wins:0,ldw:0,near:0,best:0,lost:0,log:[],wilds:0,fsCount:0,wheels:0,sevens:0,jps:0,maxBet:0,bestX:0,bonus:0,gambles:0,bjHands:0,bjWins:0,bjBJ:0,bjSplits:0,bjDoubles:0,bjPush:0,bjBest:0,dbgUsed:0});
 const S=freshS();
-const ui={mstyle:'jazz',bg:'emerald',shake:1,anticip:true,reveal:false,sfx:.6,mus:.5,alarm:'siren',alarmVol:1,rc:20,lossLimit:0,gfx:'auto'};
+const ui={mstyle:'jazz',vib:true,bg:'emerald',shake:1,anticip:true,reveal:false,sfx:.6,mus:.5,alarm:'siren',alarmVol:1,rc:20,lossLimit:0,gfx:'auto'};
 let LITE=false, BAL=false, game='lobby';
 const lite0=/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)||matchMedia('(pointer:coarse)').matches;
 function applyGfx(){ let m=ui.gfx||'auto'; if(m==='auto') m=lite0?'balanced':'high'; LITE=m==='lite'; BAL=m==='balanced'||LITE; document.body.classList.toggle('lite',LITE); document.body.classList.toggle('bal',BAL); try{ sizeFx(); }catch(e){} }
@@ -648,7 +662,7 @@ function fxFrame(now){
   if(parts.length||bolts.length||now<rain||now<fount) requestAnimationFrame(fxFrame); else { fxOn=false; fc.clearRect(0,0,innerWidth,innerHeight); }
 }
 let shakeId=0;
-function shake(level){ const k=level*ui.shake*(reduced?.25:1); if(k<=0) return; const el=$(game==='bj'?'#bj':game==='rl'?'#rl':game==='cr'?'#cr':'#stage'), id=++shakeId, amp=9*k, dur=420+620*level, t0=performance.now(), rod=$('#arm .ar-rod'), ball=$('#arm .ar-ball');
+function shake(level){ const k=level*ui.shake*(reduced?.25:1); if(k<=0) return; Hap.go([Math.round(16+level*34),20,Math.round(10+level*24)]); const el=$(game==='bj'?'#bj':game==='rl'?'#rl':game==='cr'?'#cr':'#stage'), id=++shakeId, amp=9*k, dur=420+620*level, t0=performance.now(), rod=$('#arm .ar-rod'), ball=$('#arm .ar-ball');
   (function s(now){ if(id!==shakeId) return; const u=(now-t0)/dur; if(u>=1){ el.style.transform=''; if(rod){ rod.style.rotate=''; ball.style.translate=''; } return; } const a=Math.pow(1-u,1.3)*amp;
     if(rod&&game==='slots'){ rod.style.rotate=((Math.random()*2-1)*a*.45)+'deg'; ball.style.translate=((Math.random()*2-1)*a*.7)+'px '+((Math.random()*2-1)*a*.5)+'px'; }
     el.style.transform=`translate(${(Math.random()*2-1)*a}px,${(Math.random()*2-1)*a}px) rotate(${(Math.random()*2-1)*a*.05}deg)`; requestAnimationFrame(s); })(t0); }
@@ -897,6 +911,7 @@ function openSettings(){
     <div class="field"><div><label for="sGfx">Graphics</label><small>Auto picks Balanced on phones: same look, lighter effects</small></div>${sel('sGfx',[['auto','Auto'],['high','High'],['balanced','Balanced'],['lite','Lite']],ui.gfx)}</div>
     <div class="field"><label>Screen shake</label><input type="range" id="sShk" min="0" max="200" value="${Math.round(ui.shake*100)}"></div>`)+
   pane('Play',`<div class="field"><div><label>Come-back alarm</label><small>When you switch tabs or move the cursor away</small></div><div class="seg" id="sAl">${[['off','Off'],['pause','Pause only'],['siren','Pause + siren']].map(a=>`<button data-v="${a[0]}" class="${ui.alarm===a[0]?'on':''}">${a[1]}</button>`).join('')}</div></div>
+    <div class="field"><div><label>Vibration</label><small>Haptic feedback on spins, wins and taps (Android and some other browsers; not iPhone Safari)</small></div><div class="seg" id="sVib">${[[true,'On'],[false,'Off']].map(a=>`<button data-v="${a[0]}" class="${(ui.vib!==false)===a[0]?'on':''}">${a[1]}</button>`).join('')}</div></div>
     <div class="field"><label>Alarm volume</label><input type="range" id="sAv" min="5" max="100" value="${Math.round(ui.alarmVol*100)}"></div>
     <div class="field"><div><label for="sRc">Reality check</label><small>Reminder with your real session numbers</small></div>${sel('sRc',[[0,'Off'],[10,'Every 10 min'],[20,'Every 20 min'],[30,'Every 30 min'],[60,'Every hour']],ui.rc)}</div>`)+
   pane('Account',`<div class="field"><div><label>Email login</label><small>Optional. Use the same account on two devices</small></div><button class="btn" id="sAcct" type="button">${ui.acct?'Manage':'Log in'}</button></div>
@@ -905,7 +920,7 @@ function openSettings(){
   wire:c=>{ $$('.sTabs button',c).forEach(b=>b.onclick=()=>{ setTab=b.dataset.t; $$('.sTabs button',c).forEach(x=>x.classList.toggle('act',x===b)); $$('.sPane',c).forEach(p=>p.hidden=p.dataset.t!==setTab); });
     $('#sSfx',c).oninput=e=>{ ui.sfx=e.target.value/100; Snd.setVol(ui.sfx); }; $('#sMus',c).oninput=e=>{ ui.mus=e.target.value/100; Snd.setMusicVol(ui.mus); }; $('#sMst',c).onchange=e=>{ ui.mstyle=e.target.value; Snd.setStyle(ui.mstyle); wake(); save(); };
     $('#sBg',c).onchange=e=>{ ui.bg=e.target.value; applyBg(ui.bg); save(); }; $('#sGfx',c).onchange=e=>{ ui.gfx=e.target.value; applyGfx(); save(); }; $('#sShk',c).oninput=e=>{ ui.shake=e.target.value/100; };
-    $$('#sAl button',c).forEach(b=>b.onclick=()=>{ ui.alarm=b.dataset.v; $$('#sAl button',c).forEach(x=>x.classList.toggle('on',x===b)); }); $('#sAv',c).oninput=e=>{ ui.alarmVol=e.target.value/100; Snd.setAlarmVol(ui.alarmVol); }; $('#sRc',c).onchange=e=>{ ui.rc=+e.target.value; state.lastRc=Date.now(); save(); };
+    $$('#sAl button',c).forEach(b=>b.onclick=()=>{ ui.alarm=b.dataset.v; $$('#sAl button',c).forEach(x=>x.classList.toggle('on',x===b)); }); $$('#sVib button',c).forEach(b=>b.onclick=()=>{ ui.vib=b.dataset.v==='true'; $$('#sVib button',c).forEach(x=>x.classList.toggle('on',x===b)); save(); if(ui.vib) Hap.go([30,40,30]); }); $('#sAv',c).oninput=e=>{ ui.alarmVol=e.target.value/100; Snd.setAlarmVol(ui.alarmVol); }; $('#sRc',c).onchange=e=>{ ui.rc=+e.target.value; state.lastRc=Date.now(); save(); };
     $('#sAcct',c).onclick=()=>acctLogin(); $('#sDel',c).onclick=()=>acctConfirm(); const d=$('#sDbg',c); if(d) d.onclick=()=>{ closeModal(); setTimeout(()=>{ if(!document.body.classList.contains('dbg')) toggleDebug(); },120); }; }}); }
 function openKeys(){ openModal({title:'Keyboard shortcuts',html:`<table class="tbl">${[['Space / Enter','Spin or stop the reels'],['Arrow up / down','Raise or lower bet'],['T','Toggle turbo'],['M','Toggle music'],['` or F2','Debug panel']].map(r=>`<tr><td><span class="hint">${r[0]}</span></td><td>${r[1]}</td></tr>`).join('')}</table>`}); }
 function sessionNumbers(){ const mins=Math.floor((Date.now()-state.sessionT0)/60000), net=state.bal-state.sessionStart;

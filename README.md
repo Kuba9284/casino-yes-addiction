@@ -22,6 +22,7 @@ Wins use a shared presentation (WIN, BIG WIN, SUPER WIN, MEGA WIN, JACKPOT) with
 - **Mobile first.** The page never scrolls or zooms, game screens fit a phone without scrolling, and inputs stay at 16 px so iOS does not zoom.
 - **Procedural audio.** All sound effects and music are generated with the Web Audio API. Five music styles: Smoky jazz, Velvet lounge, Neon synthwave, Ragtime bounce, Night ambient.
 - **Backgrounds.** Emerald felt, Midnight blue, Burgundy velvet, Sunset lounge, Noir and gold, Neon grid, Starry night.
+- **Haptics.** Vibration on taps, spins, reel stops, wins, big wins and shakes (Android and other browsers with `navigator.vibrate`; iPhone Safari does not support it). Can be turned off in Settings, Play.
 - **Progress.** Daily bonus, levels, missions and stats are saved in `localStorage`.
 - **Optional online mode.** Leaderboards, a live win feed and (optionally) an email account so the same progress follows you across two devices.
 - **Luck presets.** Slot odds can be tuned from the debug menu (default is the "Fun" preset, about 150% return).

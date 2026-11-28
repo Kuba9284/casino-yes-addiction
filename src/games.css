@@ -260,3 +260,23 @@ html[data-bg]:not([data-bg="emerald"]) #panel,html[data-bg]:not([data-bg="emeral
 html[data-bg]:not([data-bg="emerald"]) .gtile,html[data-bg]:not([data-bg="emerald"]) .crCard{background:linear-gradient(160deg,color-mix(in srgb,var(--tintM) 36%,transparent),color-mix(in srgb,var(--tintD) 38%,transparent))!important}
 html[data-bg] .ibtn{background:linear-gradient(color-mix(in srgb,var(--tintM,#2c2208) 55%,transparent),color-mix(in srgb,var(--tintD,#120c02) 60%,transparent))}
 .jp{background-color:rgba(10,6,0,.28)!important}
+/* spin immersion: humming frame glow and streaking reels while spinning */
+#frame.spinfx{animation:frameHum .45s ease-in-out infinite alternate}
+@keyframes frameHum{from{box-shadow:0 0 16px 2px rgba(255,200,90,.22)} to{box-shadow:0 0 46px 12px rgba(255,200,90,.6)}}
+#reels.spinfx{position:relative}
+#reels.spinfx::after{content:''; position:absolute; inset:0; pointer-events:none; z-index:3; background:repeating-linear-gradient(180deg,transparent 0 12px,rgba(255,255,255,.07) 12px 14px); background-size:100% 26px; animation:streak .16s linear infinite; mix-blend-mode:screen}
+@keyframes streak{to{background-position:0 26px}}
+/* longer, staged entrance into every game */
+.gm:not([hidden]),#bj:not([hidden]),html:has(#welcome.gone) #stage{animation-duration:1.3s!important}
+@keyframes gmIn{0%{opacity:0; transform:scale(1.07); filter:brightness(1.8) blur(6px)} 55%{opacity:1; filter:brightness(1.15) blur(0)} 100%{opacity:1; transform:none; filter:none}}
+.gm:not([hidden])>*{animation:riseIn .9s cubic-bezier(.2,.85,.3,1) both}
+.gm:not([hidden])>*:nth-child(1){animation-delay:.25s} .gm:not([hidden])>*:nth-child(2){animation-delay:.42s} .gm:not([hidden])>*:nth-child(3){animation-delay:.6s} .gm:not([hidden])>*:nth-child(4){animation-delay:.75s}
+#bj:not([hidden])>*{animation:riseIn .9s cubic-bezier(.2,.85,.3,1) both} #bj:not([hidden])>*:nth-child(2){animation-delay:.2s} #bj:not([hidden])>*:nth-child(3){animation-delay:.4s} #bj:not([hidden])>*:nth-child(4){animation-delay:.6s}
+@keyframes riseIn{from{opacity:0; transform:translateY(26px) scale(.97)} to{opacity:1; transform:none}}
+/* more motion everywhere: press squish, floating tiles, shimmer on gold buttons */
+button:not(:disabled):active,.chip:not(:disabled):active{scale:.93; transition:scale .07s}
+.gtile{animation:tileFloat 7s ease-in-out infinite} .gtile:nth-child(2){animation-delay:-1.7s} .gtile:nth-child(3){animation-delay:-3.4s} .gtile:nth-child(4){animation-delay:-5.1s}
+@keyframes tileFloat{0%,100%{translate:0 0} 50%{translate:0 -4px}}
+.chip.gold:not(:disabled){background-size:220% 100%; animation:goldSheen 3.4s linear infinite}
+@keyframes goldSheen{from{background-position:120% 0} to{background-position:-120% 0}}
+@media (prefers-reduced-motion:reduce){ .gtile,.chip.gold,#frame.spinfx,#reels.spinfx::after,.gm:not([hidden])>*,#bj:not([hidden])>*{animation:none!important} }
