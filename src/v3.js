@@ -3,7 +3,7 @@
 'use strict';
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>Array.from(r.querySelectorAll(s));
 const CFG0={nearMiss:.20,boost:0,jpShare:.1,assist:0,bonus:0,wildMult:1,scatMult:1,meterStep:.02};
-const cfg={...CFG0,disguise:true,gambleP:.5};
+const cfg={...CFG0,disguise:false,gambleP:.5};
 
 // ==ENGINE START==
 const SYMS=['SEVEN','DIAMOND','STAR','CROWN','DICE','CLOVER','HORSESHOE','BAR','BELL','MELON','PLUM','LEMON','CHERRY','WILD','SCATTER'];
@@ -664,7 +664,6 @@ function fxFrame(now){
 let shakeId=0;
 function shake(level){ const k=level*ui.shake*(reduced?.25:1); if(k<=0) return; Hap.go([Math.round(16+level*34),20,Math.round(10+level*24)]); const el=$(game==='bj'?'#bj':game==='rl'?'#rl':game==='cr'?'#cr':'#stage'), id=++shakeId, amp=9*k, dur=420+620*level, t0=performance.now(), rod=$('#arm .ar-rod'), ball=$('#arm .ar-ball');
   (function s(now){ if(id!==shakeId) return; const u=(now-t0)/dur; if(u>=1){ el.style.transform=''; if(rod){ rod.style.rotate=''; ball.style.translate=''; } return; } const a=Math.pow(1-u,1.3)*amp;
-    if(rod&&game==='slots'){ rod.style.rotate=((Math.random()*2-1)*a*.45)+'deg'; ball.style.translate=((Math.random()*2-1)*a*.7)+'px '+((Math.random()*2-1)*a*.5)+'px'; }
     el.style.transform=`translate(${(Math.random()*2-1)*a}px,${(Math.random()*2-1)*a}px) rotate(${(Math.random()*2-1)*a*.05}deg)`; requestAnimationFrame(s); })(t0); }
 function flash(){ const f=$('#flash'); f.classList.remove('go'); void f.offsetWidth; f.classList.add('go'); }
 function ring(){ const e=$('#ring'); e.classList.remove('go'); void e.offsetWidth; e.classList.add('go'); }
@@ -1057,7 +1056,7 @@ $('#dWheelSel').onchange=e=>{ dbg.wheel=e.target.value; };
 const bindSl=(id,out,fn,f)=>{ $(id).oninput=e=>{ const v=+e.target.value; $(out).textContent=f?f(v):v; fn(v); }; };
 bindSl('#dNear2','#oNear',v=>cfg.nearMiss=v/100); bindSl('#dBoost','#oBoost',v=>cfg.boost=v/100); bindSl('#dShake','#oShake',v=>ui.shake=v/100,v=>(v/100).toFixed(1));
 bindSl('#dVol','#oVol',v=>{ ui.sfx=v/100; Snd.setVol(ui.sfx); }); bindSl('#dGamb','#oGamb',v=>cfg.gambleP=v/100);
-$('#dDisg').onchange=e=>cfg.disguise=e.target.checked; $('#dAnt').onchange=e=>ui.anticip=e.target.checked; $('#dReveal').onchange=e=>{ ui.reveal=e.target.checked; renderHUD(); };
+$('#dDisg').checked=!!cfg.disguise; $('#dDisg').onchange=e=>cfg.disguise=e.target.checked; $('#dAnt').onchange=e=>ui.anticip=e.target.checked; $('#dReveal').onchange=e=>{ ui.reveal=e.target.checked; renderHUD(); };
 
 
 /* ---------- debug sub-menus ---------- */

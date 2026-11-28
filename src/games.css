@@ -280,3 +280,23 @@ button:not(:disabled):active,.chip:not(:disabled):active{scale:.93; transition:s
 .chip.gold:not(:disabled){background-size:220% 100%; animation:goldSheen 3.4s linear infinite}
 @keyframes goldSheen{from{background-position:120% 0} to{background-position:-120% 0}}
 @media (prefers-reduced-motion:reduce){ .gtile,.chip.gold,#frame.spinfx,#reels.spinfx::after,.gm:not([hidden])>*,#bj:not([hidden])>*{animation:none!important} }
+/* lever stays glued to the cabinet when squishing */
+#arm.jig,#arm.wob{transform-origin:0% 65%}
+/* transparent top buttons */
+html .ibtn,html[data-bg] .ibtn{background:transparent!important; box-shadow:none; -webkit-backdrop-filter:blur(2px); backdrop-filter:blur(2px)}
+/* more glow */
+.logo b{filter:drop-shadow(0 0 8px rgba(255,214,120,.55))}
+html[data-bg] .logo b{filter:drop-shadow(0 0 9px var(--brass))}
+.ibtn{box-shadow:0 0 10px rgba(255,214,120,.18)!important} .ibtn:active{box-shadow:0 0 18px rgba(255,214,120,.55)!important}
+#bal,.gbal,#won,#win,.gmi .val{text-shadow:0 0 10px rgba(255,214,120,.45)}
+#spin{box-shadow:0 0 26px rgba(255,200,90,.45),0 0 60px rgba(255,200,90,.18)!important; animation:spinGlow 2.6s ease-in-out infinite alternate}
+@keyframes spinGlow{from{filter:drop-shadow(0 0 4px rgba(255,200,90,.35))} to{filter:drop-shadow(0 0 16px rgba(255,200,90,.85))}}
+.gtile{box-shadow:0 0 22px rgba(255,214,120,.14),inset 0 0 18px rgba(255,214,120,.06)}
+.chip.gold{box-shadow:0 0 14px rgba(255,214,120,.5)}
+#frame{box-shadow:0 0 30px rgba(255,200,90,.22)}
+.jp i,.jp b{text-shadow:0 0 10px rgba(255,214,120,.5)}
+.rlT .bc,.chipst .c,.cbtn{filter:drop-shadow(0 0 5px rgba(255,214,120,.5))}
+#rlCv{filter:drop-shadow(0 0 16px rgba(255,200,90,.35))}
+#banner.show{text-shadow:0 0 28px rgba(255,214,120,.9),0 0 60px rgba(255,160,60,.6)}
+.ar-ball{box-shadow:0 0 18px rgba(255,60,80,.7)}
+@media (prefers-reduced-motion:reduce){ #spin{animation:none} }
