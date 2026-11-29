@@ -33,7 +33,7 @@ Deploy by committing to `main`; GitHub Pages builds from `.github/workflows/page
 
 ## Style
 
-- Plain JavaScript (ES2020), semicolons, no TypeScript, short functions named by area: `bj*` blackjack, `rl*` roulette, `cr*` cat racing, `gm*` shared game screens, `adm*` admin, `ol*` online, `ac*` accounts.
+- Plain JavaScript (ES2020), semicolons, no TypeScript, short functions named by area: `bj*` blackjack, `rl*` roulette, `cr*` cat racing, `pl*` plinko, `gm*` shared game screens, `adm*` admin, `ol*` online, `ac*` accounts.
 - Prefer compact, readable code over abstraction. Comment the reason, not the line.
 - UI text is English, sentence case, no em dashes.
 - CSS uses variables from the shell (`--brass`, `--brass-hi`, `--muted`, `--good`, `--bad`, `--ui`, `--display`). New screens must work at 360 px wide and 640 px tall **without scrolling** (the page itself must never scroll or zoom).
@@ -68,3 +68,5 @@ Deploy by committing to `main`; GitHub Pages builds from `.github/workflows/page
 ## Commit messages
 
 Short imperative subject, details in the body if needed. When an agent creates the commit, keep the attribution trailers requested by the tool or the repository owner.
+
+- The debug panel has no keyboard shortcut or menu button: it opens by double-clicking a logo. Add game debug tools as a tab filled through `window.DBG` in the game's own file.

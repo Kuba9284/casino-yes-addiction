@@ -267,7 +267,8 @@ html[data-bg] .ibtn{background:linear-gradient(color-mix(in srgb,var(--tintM,#2c
 #reels.spinfx::after{content:''; position:absolute; inset:0; pointer-events:none; z-index:3; background:repeating-linear-gradient(180deg,transparent 0 12px,rgba(255,255,255,.07) 12px 14px); background-size:100% 26px; animation:streak .16s linear infinite; mix-blend-mode:screen}
 @keyframes streak{to{background-position:0 26px}}
 /* longer, staged entrance into every game */
-.gm:not([hidden]),#bj:not([hidden]),html:has(#welcome.gone) #stage{animation-duration:1.3s!important}
+html:has(#welcome.gone) .gm:not([hidden]),html:has(#welcome.gone) #bj:not([hidden]),html:has(#welcome.gone) #stage{animation-duration:1.3s!important}
+html:has(#welcome:not(.gone)) .gm,html:has(#welcome:not(.gone)) #bj,html:has(#welcome:not(.gone)) #stage{animation-duration:.3s!important}
 @keyframes gmIn{0%{opacity:0; transform:scale(1.07); filter:brightness(1.8) blur(6px)} 55%{opacity:1; filter:brightness(1.15) blur(0)} 100%{opacity:1; transform:none; filter:none}}
 .gm:not([hidden])>*{animation:riseIn .9s cubic-bezier(.2,.85,.3,1) both}
 .gm:not([hidden])>*:nth-child(1){animation-delay:.25s} .gm:not([hidden])>*:nth-child(2){animation-delay:.42s} .gm:not([hidden])>*:nth-child(3){animation-delay:.6s} .gm:not([hidden])>*:nth-child(4){animation-delay:.75s}

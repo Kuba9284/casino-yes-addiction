@@ -13,6 +13,7 @@ A play-money casino that runs entirely in the browser: one HTML file, no framewo
 | **Slots** | 5 reels, 10 lines, wilds, scatters, free spins, a lucky wheel and a progressive jackpot ladder (mini, minor, major, mega, grand). |
 | **Blackjack** | 3 to 2 payout, dealer stands on 17, double, split (up to four hands), insurance, late surrender and a win streak bonus. |
 | **Roulette** | European wheel with a single zero. Straight, split, street, trio, corner, six line, column, dozen and even-money bets. Long-run return 97.3%. |
+| **Plinko** | Drop a glowing ball through 8 to 16 rows of pegs. Low, medium and high risk tables (about 97% return each), multi-ball, auto drop, 1x to 3x speed. The slot is decided at the drop and the animation follows that path. |
 | **Cat Racing** | Six cats per race from a stable of twelve, with moods and form. Win, place, show, quinella, exacta and trifecta at fixed odds. Photo finishes. |
 
 Wins use a shared presentation (WIN, BIG WIN, SUPER WIN, MEGA WIN, JACKPOT) with counting amounts, confetti and coin showers.
@@ -22,12 +23,12 @@ Wins use a shared presentation (WIN, BIG WIN, SUPER WIN, MEGA WIN, JACKPOT) with
 - **Mobile first.** The page never scrolls or zooms, game screens fit a phone without scrolling, and inputs stay at 16 px so iOS does not zoom.
 - **Audio.** Most sound effects and music are generated with the Web Audio API. The optional admin-triggered cinematic sequence also references two MP3 files; see [THIRD_PARTY_ASSETS.md](THIRD_PARTY_ASSETS.md) for their origin and rights notes.
 - **Backgrounds.** Emerald felt, Midnight blue, Burgundy velvet, Sunset lounge, Noir and gold, Neon grid, Starry night.
-- **Haptics.** Vibration on taps, spins, reel stops, wins, big wins and shakes (Android and other browsers with `navigator.vibrate`; iPhone Safari does not support it). Can be turned off in Settings, Play.
+- **Haptics.** Vibration on taps, spins, reel stops, wins, big wins and shakes (Android and other browsers with `navigator.vibrate`. iPhone Safari has no vibration API, so on iOS 17.4+ the game falls back to a hidden `<input type=checkbox switch>` toggle that gives a light haptic tick; it is lighter than Android vibration and depends on the iOS version). Can be turned off in Settings, Play.
 - **Progress.** Daily bonus, levels, missions and stats are saved in `localStorage`.
 - **Optional online mode.** Leaderboards, a live win feed and (optionally) an email account so the same progress follows you across two devices.
 - **Luck presets.** Slot odds can be tuned from the debug menu (default is the "Fun" preset, about 150% return).
 
-Settings (menu button) are split into Sound, Display, Play and Account tabs, plus an Admin tab with the debug menu button for the owner. Backgrounds are animated.
+Settings (menu button) are split into Sound, Display, Play and Account tabs, plus an Admin tab for the owner. The debug menu (owner only) opens by double-clicking or double-tapping any logo; it has Overview, Slots, Luck, Money, Blackjack, Roulette, Cats, Plinko, Icons and Admin tabs and jumps to the tab of the game you are in. Backgrounds are animated.
 
 ## Online mode and security
 
@@ -69,6 +70,7 @@ src/gilded-sevens.html     page shell and slot markup
 src/v3.js, v3.css          core: state, slots engine, sound, UI, settings
 src/bj.js, bj.css          blackjack
 src/games.js, games.css    roulette, cat racing, shared game screens, backgrounds
+src/plinko.js, plinko.css  plinko game and its debug tab
 src/online.js              leaderboards, feed, accounts
 src/admin.js               live control and debug tooling
 src/admin_pub.json         public key used to verify admin commands

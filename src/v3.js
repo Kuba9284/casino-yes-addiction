@@ -414,11 +414,16 @@ const Snd=(()=>{
   return api;
 })();
 /* ---------- haptics: vibration patterns on top of the sound effects (Android and other browsers that support navigator.vibrate; iOS Safari does not) ---------- */
-const Hap=(()=>{ let last=0; const ok=()=>typeof navigator!=='undefined'&&typeof navigator.vibrate==='function';
-  const go=p=>{ if(!ok()||ui.vib===false||document.hidden) return; const n=performance.now(); if(n-last<22&&!(Array.isArray(p)&&p.length>3)) return; last=n; try{ navigator.vibrate(p); }catch(e){} };
+const Hap=(()=>{ let last=0, lastT=0, tmr=[]; const nat=()=>typeof navigator!=='undefined'&&typeof navigator.vibrate==='function';
+  /* iPhone Safari has no navigator.vibrate. Safari 17.4+ ticks the Taptic Engine when a <input type=checkbox switch> is toggled, so we toggle a hidden one. */
+  let sw=null, lb=null; const ios=()=>{ if(sw) return true; try{ const ua=navigator.userAgent; if(!(/iP(hone|ad|od)/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1))) return false; sw=document.createElement('input'); sw.type='checkbox'; sw.setAttribute('switch',''); sw.id='hapSw'; sw.tabIndex=-1; lb=document.createElement('label'); lb.htmlFor='hapSw'; lb.setAttribute('aria-hidden','true'); const wrap=document.createElement('div'); wrap.setAttribute('aria-hidden','true'); wrap.style.cssText='position:fixed;left:0;top:0;width:1px;height:1px;opacity:.01;overflow:hidden;pointer-events:none;z-index:-1'; wrap.append(sw,lb); document.body.appendChild(wrap); return true; }catch(e){ sw=null; return false; } };
+  const ok=()=>nat()||ios();
+  const tick=()=>{ const n=performance.now(); if(n-lastT<24) return; lastT=n; try{ lb.click(); }catch(e){} };
+  const play=p=>{ const a=Array.isArray(p)?p:[p]; tmr.forEach(clearTimeout); tmr=[]; let t=0; a.forEach((d,i)=>{ if(i%2===0){ const k=Math.min(7,Math.max(1,Math.round(d/42))); for(let j=0;j<k;j++){ const at=t+j*Math.min(42,Math.max(26,d/k)); if(at===0) tick(); else tmr.push(setTimeout(tick,at)); } } t+=d; if(t>2600) return; }); };
+  const go=p=>{ if(ui.vib===false||document.hidden) return; const n=performance.now(); if(n-last<22&&!(Array.isArray(p)&&p.length>3)) return; last=n; if(nat()){ try{ navigator.vibrate(p); }catch(e){} } else if(ios()) play(p); };
   const heart=d=>{ const a=[]; let t=0; while(t<d*1000&&a.length<40){ a.push(28,90,22,480); t+=620; } return a; };
   const winP=t=>({win:[18,30,18],nice:[24,30,24,30,40],big:[40,40,40,40,80,40,120],super:[60,40,60,40,120,40,160,40,200],mega:[80,40,80,40,160,40,220,40,300,60,300],jackpot:[100,50,100,50,200,50,300,50,400,80,500,80,600]}[t]||[20,30,20]);
-  return {go,heart,winP,stop:()=>{ if(ok()) try{ navigator.vibrate(0); }catch(e){} }}; })();
+  return {go,heart,winP,ok,kind:()=>nat()?'native':ios()?'ios-switch':'none',stop:()=>{ tmr.forEach(clearTimeout); tmr=[]; if(nat()) try{ navigator.vibrate(0); }catch(e){} }}; })();
 (()=>{ const M={click:[7],boing:[14,30,10],bet:[5],spinStart:[22,40,32,40,22],reelStop:[22],scatter:[30,40,30,40,50],wildLand:[12,20,12],lightning:[70,30,110,30,60],wildExpand:[40,30,40,30,60,30,90],coin:[3],tick:[3],wheelTick:[6],fsStart:[40,40,40,40,120],levelUp:[40,60,40,60,140],ach:[30,50,60],chest:[20,40,20,40,90],err:[90],deny:[40,40,40],lever:[30,25,60],card:[9],flip:[12],chip:[8],bust:[90,50,70]};
   Object.keys(M).forEach(k=>{ const f=Snd[k]; if(typeof f==='function') Snd[k]=function(...a){ Hap.go(M[k]); return f.apply(this,a); }; });
   const w=Snd.win; Snd.win=function(t,...a){ Hap.go(Hap.winP(t)); return w.call(this,t,...a); };
@@ -662,13 +667,13 @@ function fxFrame(now){
   if(parts.length||bolts.length||now<rain||now<fount) requestAnimationFrame(fxFrame); else { fxOn=false; fc.clearRect(0,0,innerWidth,innerHeight); }
 }
 let shakeId=0;
-function shake(level){ const k=level*ui.shake*(reduced?.25:1); if(k<=0) return; Hap.go([Math.round(16+level*34),20,Math.round(10+level*24)]); const el=$(game==='bj'?'#bj':game==='rl'?'#rl':game==='cr'?'#cr':'#stage'), id=++shakeId, amp=9*k, dur=420+620*level, t0=performance.now(), rod=$('#arm .ar-rod'), ball=$('#arm .ar-ball');
+function shake(level){ const k=level*ui.shake*(reduced?.25:1); if(k<=0) return; Hap.go([Math.round(16+level*34),20,Math.round(10+level*24)]); const el=$(game==='bj'?'#bj':game==='rl'?'#rl':game==='cr'?'#cr':game==='pl'?'#pl':'#stage'), id=++shakeId, amp=9*k, dur=420+620*level, t0=performance.now(), rod=$('#arm .ar-rod'), ball=$('#arm .ar-ball');
   (function s(now){ if(id!==shakeId) return; const u=(now-t0)/dur; if(u>=1){ el.style.transform=''; if(rod){ rod.style.rotate=''; ball.style.translate=''; } return; } const a=Math.pow(1-u,1.3)*amp;
     el.style.transform=`translate(${(Math.random()*2-1)*a}px,${(Math.random()*2-1)*a}px) rotate(${(Math.random()*2-1)*a*.05}deg)`; requestAnimationFrame(s); })(t0); }
 function flash(){ const f=$('#flash'); f.classList.remove('go'); void f.offsetWidth; f.classList.add('go'); }
 function ring(){ const e=$('#ring'); e.classList.remove('go'); void e.offsetWidth; e.classList.add('go'); }
 function scrFlash(col,a){ const e=$('#scr'); e.style.background=col; e.style.setProperty('--a',a); e.classList.remove('go'); void e.offsetWidth; e.classList.add('go'); }
-function frameCenter(){ const r=(game==='bj'?$('#bjtable'):game==='rl'?$('#rlCv'):game==='cr'?$('#crCv'):$('#frame')).getBoundingClientRect(); return {x:r.left+r.width/2,y:r.top+r.height/2,w:r.width}; }
+function frameCenter(){ const r=(game==='bj'?$('#bjtable'):game==='rl'?$('#rlCv'):game==='cr'?$('#crCv'):game==='pl'?$('#plCv'):$('#frame')).getBoundingClientRect(); return {x:r.left+r.width/2,y:r.top+r.height/2,w:r.width}; }
 
 /* ambient background */
 let ambN=0; const amb=$('#amb'), ac=amb.getContext('2d'); let dust=Array.from({length:70},()=>({x:Math.random(),y:Math.random(),r:.6+Math.random()*2.2,s:.02+Math.random()*.06,ph:Math.random()*6.28,b:Math.random()<.18}));
@@ -873,8 +878,8 @@ function closeModal(){ $('#modal').classList.remove('open'); const f=modalClose;
 $('#modal').addEventListener('click',e=>{ if(e.target.id==='modal') closeModal(); });
 const ICON={rules:'<path d="M5 4h14v16H5z"/><path d="M8 9h8M8 13h8M8 17h5"/>',gift:'<path d="M4 9h16v4H4zM6 13v7h12v-7M12 9v11"/><path d="M12 9C9 9 8 5 10 5s2 4 2 4zM12 9c3 0 4-4 2-4s-2 4-2 4z"/>',board:'<path d="M7 20V10M12 20V4M17 20v-7"/>',hist:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',set:'<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/>',shield:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>',key:'<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10h.01M11 10h.01M15 10h.01M7 14h10"/>',full:'<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>'};
 const tile=(id,ic,label)=>`<button class="tile" data-go="${id}"><svg viewBox="0 0 24 24">${ICON[ic]}</svg>${label}</button>`;
-function openMenu(){ openModal({title:'99G1C menu',html:`<div class="tiles">${tile('rules','rules','Paytable & rules')}${tile('rewards','gift','Rewards & missions')}${tile('board','board','Leaderboard')}${tile('hist','hist','Game history')}${tile('set','set','Settings')}${olAdmin()?tile('dbg','key','Debug menu'):''}${tile('resp','shield','Responsible play')}${tile('keys','key','Shortcuts')}${tile('full','full','Fullscreen')}</div>`,
-  wire:c=>$$('[data-go]',c).forEach(b=>b.onclick=()=>{ const g=b.dataset.go; closeModal(); setTimeout(()=>({rules:()=>game==='bj'?openBjRules():openPaytable(),rewards:openRewards,board:openBoard,hist:openHistory,set:openSettings,dbg:()=>{ if(!document.body.classList.contains('dbg')) toggleDebug(); },resp:()=>openResponsible(),keys:openKeys,full:goFull})[g](),30); })}); }
+function openMenu(){ openModal({title:'99G1C menu',html:`<div class="tiles">${tile('rules','rules','Paytable & rules')}${tile('rewards','gift','Rewards & missions')}${tile('board','board','Leaderboard')}${tile('hist','hist','Game history')}${tile('set','set','Settings')}${tile('resp','shield','Responsible play')}${tile('keys','key','Shortcuts')}${tile('full','full','Fullscreen')}</div>`,
+  wire:c=>$$('[data-go]',c).forEach(b=>b.onclick=()=>{ const g=b.dataset.go; closeModal(); setTimeout(()=>({rules:()=>game==='bj'?openBjRules():openPaytable(),rewards:openRewards,board:openBoard,hist:openHistory,set:openSettings,resp:()=>openResponsible(),keys:openKeys,full:goFull})[g](),30); })}); }
 function goFull(){ try{ const p=document.documentElement.requestFullscreen?document.documentElement.requestFullscreen():null; if(p&&p.catch) p.catch(()=>toast('Fullscreen is not available here')); }catch(e){ toast('Fullscreen is not available here'); } }
 function openPaytable(){
   const lb=state.bet/10, sy=Object.keys(PAY);
@@ -910,18 +915,18 @@ function openSettings(){
     <div class="field"><div><label for="sGfx">Graphics</label><small>Auto picks Balanced on phones: same look, lighter effects</small></div>${sel('sGfx',[['auto','Auto'],['high','High'],['balanced','Balanced'],['lite','Lite']],ui.gfx)}</div>
     <div class="field"><label>Screen shake</label><input type="range" id="sShk" min="0" max="200" value="${Math.round(ui.shake*100)}"></div>`)+
   pane('Play',`<div class="field"><div><label>Come-back alarm</label><small>When you switch tabs or move the cursor away</small></div><div class="seg" id="sAl">${[['off','Off'],['pause','Pause only'],['siren','Pause + siren']].map(a=>`<button data-v="${a[0]}" class="${ui.alarm===a[0]?'on':''}">${a[1]}</button>`).join('')}</div></div>
-    <div class="field"><div><label>Vibration</label><small>Haptic feedback on spins, wins and taps (Android and some other browsers; not iPhone Safari)</small></div><div class="seg" id="sVib">${[[true,'On'],[false,'Off']].map(a=>`<button data-v="${a[0]}" class="${(ui.vib!==false)===a[0]?'on':''}">${a[1]}</button>`).join('')}</div></div>
+    <div class="field"><div><label>Vibration</label><small>Haptic feedback on spins, wins and taps (Android; iPhone needs iOS 17.4+ and is a lighter tick)</small></div><div class="seg" id="sVib">${[[true,'On'],[false,'Off']].map(a=>`<button data-v="${a[0]}" class="${(ui.vib!==false)===a[0]?'on':''}">${a[1]}</button>`).join('')}</div></div>
     <div class="field"><label>Alarm volume</label><input type="range" id="sAv" min="5" max="100" value="${Math.round(ui.alarmVol*100)}"></div>
     <div class="field"><div><label for="sRc">Reality check</label><small>Reminder with your real session numbers</small></div>${sel('sRc',[[0,'Off'],[10,'Every 10 min'],[20,'Every 20 min'],[30,'Every 30 min'],[60,'Every hour']],ui.rc)}</div>`)+
   pane('Account',`<div class="field"><div><label>Email login</label><small>Optional. Use the same account on two devices</small></div><button class="btn" id="sAcct" type="button">${ui.acct?'Manage':'Log in'}</button></div>
     <div class="field"><div><label>Delete account</label><small>Remove your username, scores and saved progress</small></div><button class="btn" id="sDel" type="button">Delete</button></div>`)+
-  (adm?pane('Admin',`<div class="field"><div><label>Debug menu</label><small>Stats, tuning, forcing and player control</small></div><button class="btn" id="sDbg" type="button">Open</button></div><div class="field"><div><label>Your user ID</label><small id="sUid" style="word-break:break-all;user-select:all">${(ui.fa&&ui.fa.uid)||'not signed in'}</small></div></div>`):''),
+  (adm?pane('Admin',`<div class="field"><div><label>Your user ID</label><small id="sUid" style="word-break:break-all;user-select:all">${(ui.fa&&ui.fa.uid)||'not signed in'}</small></div></div>`):''),
   wire:c=>{ $$('.sTabs button',c).forEach(b=>b.onclick=()=>{ setTab=b.dataset.t; $$('.sTabs button',c).forEach(x=>x.classList.toggle('act',x===b)); $$('.sPane',c).forEach(p=>p.hidden=p.dataset.t!==setTab); });
     $('#sSfx',c).oninput=e=>{ ui.sfx=e.target.value/100; Snd.setVol(ui.sfx); }; $('#sMus',c).oninput=e=>{ ui.mus=e.target.value/100; Snd.setMusicVol(ui.mus); }; $('#sMst',c).onchange=e=>{ ui.mstyle=e.target.value; Snd.setStyle(ui.mstyle); wake(); save(); };
     $('#sBg',c).onchange=e=>{ ui.bg=e.target.value; applyBg(ui.bg); save(); }; $('#sGfx',c).onchange=e=>{ ui.gfx=e.target.value; applyGfx(); save(); }; $('#sShk',c).oninput=e=>{ ui.shake=e.target.value/100; };
     $$('#sAl button',c).forEach(b=>b.onclick=()=>{ ui.alarm=b.dataset.v; $$('#sAl button',c).forEach(x=>x.classList.toggle('on',x===b)); }); $$('#sVib button',c).forEach(b=>b.onclick=()=>{ ui.vib=b.dataset.v==='true'; $$('#sVib button',c).forEach(x=>x.classList.toggle('on',x===b)); save(); if(ui.vib) Hap.go([30,40,30]); }); $('#sAv',c).oninput=e=>{ ui.alarmVol=e.target.value/100; Snd.setAlarmVol(ui.alarmVol); }; $('#sRc',c).onchange=e=>{ ui.rc=+e.target.value; state.lastRc=Date.now(); save(); };
-    $('#sAcct',c).onclick=()=>acctLogin(); $('#sDel',c).onclick=()=>acctConfirm(); const d=$('#sDbg',c); if(d) d.onclick=()=>{ closeModal(); setTimeout(()=>{ if(!document.body.classList.contains('dbg')) toggleDebug(); },120); }; }}); }
-function openKeys(){ openModal({title:'Keyboard shortcuts',html:`<table class="tbl">${[['Space / Enter','Spin or stop the reels'],['Arrow up / down','Raise or lower bet'],['T','Toggle turbo'],['M','Toggle music'],['` or F2','Debug panel']].map(r=>`<tr><td><span class="hint">${r[0]}</span></td><td>${r[1]}</td></tr>`).join('')}</table>`}); }
+    $('#sAcct',c).onclick=()=>acctLogin(); $('#sDel',c).onclick=()=>acctConfirm(); }}); }
+function openKeys(){ openModal({title:'Keyboard shortcuts',html:`<table class="tbl">${[['Space / Enter','Spin or stop the reels'],['Arrow up / down','Raise or lower bet'],['T','Toggle turbo'],['M','Toggle music']].map(r=>`<tr><td><span class="hint">${r[0]}</span></td><td>${r[1]}</td></tr>`).join('')}</table>`}); }
 function sessionNumbers(){ const mins=Math.floor((Date.now()-state.sessionT0)/60000), net=state.bal-state.sessionStart;
   return `<div class="kvs"><span>Session time</span><b>${mins} min</b><span>Total wagered</span><b>${fmt(S.wagered)}</b><span>Total returned</span><b>${fmt(S.paid)}</b><span>Real result this session</span><b class="${net<0?'neg':'pos'}">${net>=0?'+':''}${fmt(net)}</b><span>Real return rate</span><b>${S.wagered?(S.paid/S.wagered*100).toFixed(1)+'%':'—'}</b></div>`; }
 function openResponsible(limitHit){
@@ -975,14 +980,13 @@ let giftAt=Date.now()+90000;
 function updateGift(){ const ms=giftAt-Date.now(), b=$('#chGift'); if(ms<=0){ b.textContent='Collect gift'; b.classList.add('ready'); } else { const s=Math.ceil(ms/1000); b.textContent='Gift '+Math.floor(s/60)+':'+String(s%60).padStart(2,'0'); b.classList.remove('ready'); } }
 setInterval(updateGift,1000); updateGift();
 $('#chGift').onclick=()=>{ wake(); if(giftAt>Date.now()){ Snd.err(); return; } if(state.busy){ toast('Collect after the spin'); return; } const amt=[25000,40000,50000,75000,100000,150000][vr(6)]; state.bal+=amt; S.bonus+=amt; Snd.chest(); const c=frameCenter(); burst(30,c.x,c.y,10,'coin'); coinRain(1200); tweenBal(state.bal,800); toastAch('Gift collected','+'+fmt(amt)); giftAt=Date.now()+120000; updateGift(); save(); };
-let logoTaps=0, logoT=0; $('#logo').addEventListener('click',()=>{ logoTaps++; clearTimeout(logoT); logoT=setTimeout(()=>logoTaps=0,900); if(logoTaps>=5){ logoTaps=0; toggleDebug(); } });
+
 document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('button'); if(b&&e.detail>0) b.blur(); });
 addEventListener('keydown',e=>{
   if(away){ if(['Space','Enter'].includes(e.code)){ e.preventDefault(); resume(); } return; }
   const tg=document.activeElement&&document.activeElement.tagName, typing=/INPUT|SELECT|TEXTAREA/.test(tg||'');
-  if(e.code==='Backquote'||e.key==='F2'){ e.preventDefault(); toggleDebug(); return; }
   if(e.key==='Escape'){ closeModal(); return; } if(typing) return;
-  if(game==='lobby'||game==='rl'||game==='cr') return; if(game==='bj'){ bjKey(e); return; }
+  if(game==='lobby'||game==='rl'||game==='cr'||game==='pl') return; if(game==='bj'){ bjKey(e); return; }
   if(e.code==='Space'||e.code==='Enter'){ if(tg==='BUTTON') return; e.preventDefault(); if($('#wheelOv').classList.contains('open')){ $('#whub').click(); return; } if($('#modal').classList.contains('open')) return; doSpin(); return; }
   if(e.key==='ArrowUp'){ e.preventDefault(); $('#betUp').click(); } if(e.key==='ArrowDown'){ e.preventDefault(); $('#betDn').click(); }
   if(e.key==='t'||e.key==='T') $('#chTurbo').click(); if(e.key==='m'||e.key==='M') $('#btnMusic').click();
@@ -1042,7 +1046,7 @@ function renderDebug(){
   $('#dLost').textContent=S.spins?S.lost+' ('+Math.round(S.lost/S.spins*100)+'%)':'0'; $('#dBest').textContent=fmt(S.best); $('#dFsC').textContent=S.fsCount; $('#dWh').textContent=S.wheels; $('#dWl').textContent=S.wilds; $('#dLb').textContent=fmt(S.bonus);
   $('#dLog').innerHTML=S.log.slice(0,10).map(l=>`<div class="logrow"><span>#${l.n}</span><span>bet ${fmt(l.bet)}</span><span>pay ${fmt(l.pay)}</span><span class="${cl(l.net)}">${l.net>=0?'+':''}${fmt(l.net)}</span></div><div style="color:#587567;font-size:11px">${l.tag}</div>`).join('');
 }
-function toggleDebug(){ if(!document.body.classList.contains('dbg')&&olLocked()){ Snd.err(); toast('Debug is disabled in online mode'); return; } document.body.classList.toggle('dbg'); if(document.body.classList.contains('dbg')&&!S.dbgUsed){ S.dbgUsed=1; save(); try{ if(!olAdmin()) olRetire(); }catch(e){} } renderDebug(); renderDebugForce(); toast(document.body.classList.contains('dbg')?'Debug on':'Debug off'); }
+function toggleDebug(){ if(!document.body.classList.contains('dbg')&&olLocked()){ Snd.err(); toast('Debug is disabled in online mode'); return; } document.body.classList.toggle('dbg'); if(document.body.classList.contains('dbg')&&!S.dbgUsed){ S.dbgUsed=1; save(); try{ if(!olAdmin()) olRetire(); }catch(e){} } if(document.body.classList.contains('dbg')&&window.__dbgHome) __dbgHome(); renderDebug(); renderDebugForce(); toast(document.body.classList.contains('dbg')?'Debug on':'Debug off'); }
 $('#dClose').onclick=toggleDebug; $('#dSticky').onchange=e=>{ dbg.sticky=e.target.checked; renderDebugForce(); };
 $('#dGridApply').onclick=()=>{ const g=Array.from({length:5},()=>Array(3)); $$('#dGrid select').forEach(s=>{ g[+s.dataset.r][+s.dataset.w]=s.value; }); dbg.force={grid:g}; renderDebugForce(); toast('Custom grid armed'); };
 $('#dGridRead').onclick=()=>{ $$('#dGrid select').forEach(s=>{ s.value=state.grid[+s.dataset.r][+s.dataset.w]; }); };
@@ -1061,30 +1065,35 @@ $('#dDisg').checked=!!cfg.disguise; $('#dDisg').onchange=e=>cfg.disguise=e.targe
 
 /* ---------- debug sub-menus ---------- */
 (function dbgTabs(){
-  const d=$('#debug'), top=d.querySelector('.dtop'); /* local forcing for roulette and cat racing */
-  { const h1=document.createElement('h3'); h1.textContent='Roulette'; const b1=document.createElement('div'); b1.id='dRl';
-    b1.innerHTML='<div class="chipnext" id="dRlNext">Next spin: random</div><div class="dg" id="dRlGrid">'+Array.from({length:37},(_,n)=>`<button type="button" data-n="${n}">${n}</button>`).join('')+'</div><div class="dg"><button type="button" id="dRlRnd">Random</button></div>';
-    const h2=document.createElement('h3'); h2.textContent='Cat racing'; const b2=document.createElement('div'); b2.id='dCr'; b2.dataset.o='';
-    b2.innerHTML='<div class="chipnext" id="dCrNext">Next race: random</div><div class="dg" id="dCrGrid">'+[1,2,3,4,5,6].map(n=>`<button type="button" data-l="${n}">Lane ${n}</button>`).join('')+'</div><div class="dg"><button type="button" id="dCrWin">Fill rest in order</button><button type="button" id="dCrRnd">Random</button></div><small>Tap lanes in finishing order (first tap = winner).</small>';
-    d.append(h1,b1,h2,b2);
-    const rlShow=()=>{ const g=window.GMF; $('#dRlNext').textContent=g&&typeof g.rl==='number'?'Next spin: '+g.rl:'Next spin: random'; $$('#dRlGrid button').forEach(b=>b.classList.toggle('act',g&&g.rl===+b.dataset.n)); };
-    const crShow=()=>{ const g=window.GMF, o=g&&g.cr; $('#dCrNext').textContent=o?'Next race: '+o.map(x=>x+1).join(' > '):'Next race: random'; };
-    $$('#dRlGrid button').forEach(b=>b.onclick=()=>{ window.GMF=window.GMF||{}; GMF.rl=+b.dataset.n; rlShow(); toast('Next roulette number '+b.dataset.n); });
-    $('#dRlRnd').onclick=()=>{ if(window.GMF) GMF.rl=null; rlShow(); };
-    let seq=[]; const crSet=()=>{ window.GMF=window.GMF||{}; GMF.cr=seq.length?seq.slice():null; crShow(); };
-    $$('#dCrGrid button').forEach(b=>b.onclick=()=>{ const l=+b.dataset.l-1; if(seq.includes(l)) seq=seq.filter(x=>x!==l); else seq.push(l); $$('#dCrGrid button').forEach(x=>x.classList.toggle('act',seq.includes(+x.dataset.l-1))); if(seq.length===6) crSet(); else { $('#dCrNext').textContent='Picking: '+seq.map(x=>x+1).join(' > '); } });
-    $('#dCrWin').onclick=()=>{ for(let i=0;i<6;i++) if(!seq.includes(i)) seq.push(i); crSet(); $$('#dCrGrid button').forEach(x=>x.classList.add('act')); };
-    $('#dCrRnd').onclick=()=>{ seq=[]; crSet(); $$('#dCrGrid button').forEach(x=>x.classList.remove('act')); };
-    window.__dbgRefresh=()=>{ rlShow(); if(window.GMF&&!GMF.cr){ seq=[]; $$('#dCrGrid button').forEach(x=>x.classList.remove('act')); } crShow(); }; }
-  const GROUPS=[['Stats',['Real numbers','Last spins']],['Spin',['Force next spin','Custom grid (reel \u00d7 row)','Luck presets']],['Money',['Bonuses','Bankroll']],['Tuning',['Tuning']],['Blackjack',['Blackjack']],['Roulette',['Roulette']],['Cats',['Cat racing']],['Icons',['Icons']],['Admin',['Admin control']]];
+  const d=$('#debug'), top=d.querySelector('.dtop');
+  const el=(t,c,p,txt)=>{ const e=document.createElement(t); if(c) e.className=c; if(txt!=null) e.textContent=txt; if(p) p.appendChild(e); return e; };
+  const GROUPS=[['Overview',['Real numbers','Last spins']],['Slots',['Force next spin','Custom grid (reel × row)']],['Luck',['Luck presets','Tuning']],['Money',['Bankroll','Bonuses']],['Blackjack',['Blackjack']],['Roulette',[]],['Cats',[]],['Plinko',[]],['Icons',['Icons']],['Admin',['Admin control']]];
   const kids=Array.from(d.children).filter(e=>e!==top); const secs=[]; let cur=null;
   kids.forEach(e=>{ if(e.tagName==='H3'){ cur={h:e,els:[]}; secs.push(cur); } else if(cur) cur.els.push(e); });
   const nav=document.createElement('div'); nav.className='dtabs'; top.after(nav); const panes={};
   GROUPS.forEach(([name,titles])=>{ const p=document.createElement('div'); p.className='dpane'; p.dataset.tab=name; panes[name]=p; d.appendChild(p);
     titles.forEach(t=>{ const sec=secs.find(x=>x.h.textContent.replace(/\s+/g,' ').trim()===t); if(!sec) return; p.append(sec.h,...sec.els); });
     const b=document.createElement('button'); b.textContent=name; b.dataset.tab=name; b.onclick=()=>showTab(name); nav.appendChild(b); });
-  function showTab(n){ dbg.tab=n; Object.entries(panes).forEach(([k,p])=>p.classList.toggle('on',k===n)); $$('.dtabs button').forEach(b=>b.classList.toggle('act',b.dataset.tab===n)); d.scrollTop=0; try{ if(n==='Admin'&&typeof admDebugUI==='function') admDebugUI(); else if(typeof admFbRoster==='function'&&!document.getElementById('admView')) admFbRoster(false); }catch(e){} }
-  window.__dbgTab=showTab; showTab(dbg.tab||'Spin');
+  /* small toolkit used by the per-game debug tabs (roulette, cats, plinko) */
+  window.DBG={el,pane:n=>panes[n],
+    grp(n,title,hint){ const p=panes[n]; el('h3',null,p,title); if(hint) el('small','dhint',p,hint); return el('div','dg',p); },
+    btn(host,label,fn,cls){ const b=el('button',cls||null,host,label); b.type='button'; b.onclick=fn; return b; },
+    status(n){ return el('div','chipnext',panes[n]); },
+    kv(n,pairs){ const k=el('div','kv',panes[n]); pairs.forEach(([a,id])=>{ el('span',null,k,a); const v=el('b',null,k,'—'); if(id) v.id=id; }); return k; },
+    chk(n,label,fn,on){ const l=el('label','dchk',panes[n]); const i=el('input',null,l); i.type='checkbox'; i.checked=!!on; l.append(' '+label); i.onchange=()=>fn(i.checked); return i; },
+    note(n,txt){ return el('div','dnote',panes[n],txt); } };
+  function showTab(n){ if(!panes[n]) n='Overview'; dbg.tab=n; Object.entries(panes).forEach(([k,p])=>p.classList.toggle('on',k===n)); $$('.dtabs button').forEach(b=>b.classList.toggle('act',b.dataset.tab===n)); d.scrollTop=0; try{ if(n==='Admin'&&typeof admDebugUI==='function') admDebugUI(); else if(typeof admFbRoster==='function'&&!document.getElementById('admView')) admFbRoster(false); }catch(e){} try{ if(window.__dbgRefresh) __dbgRefresh(n); }catch(e){} }
+  window.__dbgTab=showTab; showTab(dbg.tab&&panes[dbg.tab]?dbg.tab:'Overview');
+  /* the tab that belongs to the game being played */
+  window.__dbgHome=()=>{ const m={slots:'Slots',bj:'Blackjack',rl:'Roulette',cr:'Cats',pl:'Plinko'}; showTab(m[game]||'Overview'); };
+})();
+
+/* the debug panel opens only by double-clicking (or double-tapping) any logo */
+(function dbgLogo(){ let t=0,x=0,y=0,fired=0;
+  const hit=e=>{ const n=e.target&&e.target.closest&&e.target.closest('.logo,#welcome h1'); return n||null; };
+  const open=()=>{ const n=Date.now(); if(n-fired<500) return; fired=n; toggleDebug(); };
+  document.addEventListener('dblclick',e=>{ if(hit(e)){ e.preventDefault(); open(); } });
+  document.addEventListener('pointerup',e=>{ if(e.pointerType==='mouse'||!hit(e)) return; const n=Date.now(); if(n-t<380&&Math.abs(e.clientX-x)<34&&Math.abs(e.clientY-y)<34){ t=0; open(); } else { t=n; x=e.clientX; y=e.clientY; } });
 })();
 
 

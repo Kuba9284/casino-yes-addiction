@@ -1,5 +1,5 @@
 /* ============================== ROULETTE + CAT RACING ============================== */
-const GMF={rl:null,cr:null}; window.GMF=GMF;
+const GMF={rl:null,cr:null,pl:null,rlSticky:false,crSticky:false,plSticky:false,crPhoto:false}; window.GMF=GMF;
 const gmAb=n=>n>=1e6?(+(n/1e6).toFixed(2))+'M':n>=1e3?(+(n/1e3).toFixed(1))+'K':String(n);
 const GM_CHIPS=[[1000,'#2f6fd0'],[5000,'#d9263f'],[10000,'#25272b'],[50000,'#7a35d6'],[100000,'#e0ad40'],[250000,'#12985f']];
 const GM_ICON_MENU='<svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>', GM_ICON_LOBBY='<svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg>';
@@ -26,12 +26,12 @@ async function gmWin(pay,bet,from){
   ban.classList.add('out'); $('#rays').classList.remove('on'); await sleep(450); if(tok===state.presId) ban.className=''; return tok===state.presId;
 }
 function gmWinClear(){ state.presId++; $('#banner').className=''; $('#rays').classList.remove('on'); }
-function gmBusy(){ return !!(rl.busy||cr.busy); }
+function gmBusy(){ return !!(rl.busy||cr.busy||pl.balls.length||pl.bn); }
 function gmEnter(g){
   wake(); Snd.click(); if(!window.__olGate(()=>gmEnter(g))) return; game=g; $('#welcome').className='gone';
-  $('#stage').hidden=true; $('#bj').hidden=true; $('#rl').hidden=g!=='rl'; $('#cr').hidden=g!=='cr'; const host=$(g==='rl'?'#rlfx':'#crfx'); ['banner','flash','ring','rays'].forEach(id=>host.appendChild($('#'+id)));
+  $('#stage').hidden=true; $('#bj').hidden=true; ['rl','cr','pl'].forEach(k=>{ const e=$('#'+k); if(e) e.hidden=g!==k; }); const host=$('#'+g+'fx'); ['banner','flash','ring','rays'].forEach(id=>host.appendChild($('#'+id)));
   document.body.dataset.game=g;
-  if(g==='rl') rlShow(); else crShow(); renderHUD(); save();
+  if(g==='rl') rlShow(); else if(g==='cr') crShow(); else plShow(); renderHUD(); save();
 }
 function gmLobby(){ if(gmBusy()){ toast('Finish the round first'); Snd.err(); return; } wake(); Snd.click(); openLobby(); }
 function gmMount(){
@@ -128,14 +128,14 @@ function rlDraw(tt,st){
 function rlSpin(){
   if(rl.busy) return; wake(); const tot=rlSum(); if(!tot) return; if(tot>state.bal){ toast('Not enough balance'); Snd.err(); return; }
   gmWinClear(); rl.tk=(rl.tk||0)+1; rl.busy=true; $('.rlTop').classList.add('rlspin'); $('#rlPop').classList.remove('on'); state.bal-=tot; state.balShown=state.bal; S.rlSpins=(S.rlSpins||0)+1; S.rlWag=(S.rlWag||0)+tot; renderHUD();
-  let n=GMF.rl; GMF.rl=null; window.__dbgRefresh&&__dbgRefresh(); if(typeof n!=='number'||!(n>=0&&n<=36)) n=Math.floor(Math.random()*37); const bets=Object.assign({},rl.bets);
+  let n=GMF.rl; if(!GMF.rlSticky){ GMF.rl=null; window.__dbgRefresh&&__dbgRefresh(); } if(typeof n!=='number'||!(n>=0&&n<=36)) n=Math.floor(Math.random()*37); const bets=Object.assign({},rl.bets);
   const idx=RL_ORDER.indexOf(n), phi=idx*RL_TAU/37, w0=rl.wheel, om=.7, E=w0+om*RL_T+phi, A=RL_TAU*8, t0=performance.now();
   $('#rlMsg').className='gmmsg'; $('#rlMsg').textContent='No more bets'; rlPaint(); let lastIdx=-1, lastTick=0; const trail=[];
   $('#rlT').style.pointerEvents='none'; Snd.tone&&Snd.tone(330,.25,'triangle',.06);
   const fin=()=>{
     $('.rlTop').classList.remove('rlspin'); { const pp=$('#rlPop'); pp.textContent=n; pp.style.background=RL_HEX[rlCol(n)]; void pp.offsetWidth; pp.classList.add('on'); const t1=performance.now(), keepW=w0+om*(RL_T+1.4); const pulse=now=>{ rl.wheel=keepW; rlDraw(now,{w:0,b:{a:keepW+phi-Math.PI/2,r:.68},hl:n}); if(now-t1<1800&&rl.tk===tk) requestAnimationFrame(pulse); else if(rl.tk===tk) rlDraw(now,{w:0,b:{a:keepW+phi-Math.PI/2,r:.68}}); }; const tk=rl.tk; requestAnimationFrame(pulse); }
     rl.wheel=(w0+om*RL_T+om*1.4)%RL_TAU; const win=rlResolve(bets,n); const hitKeys=new Set(Object.keys(bets).filter(k=>rlCover(k).includes(n)));
-    const before=state.bal; state.bal+=win; state.balShown=win>tot?before:state.bal; S.rlPaid=(S.rlPaid||0)+win; rlH().push(n); if(rlH().length>40) rlH().shift(); if(win>S.best) S.best=win;
+    const before=state.bal; state.bal+=win; state.balShown=win>tot?before:state.bal; S.rlPaid=(S.rlPaid||0)+win; rlH().push(n); if(rlH().length>40) rlH().shift(); window.__dbgRefresh&&__dbgRefresh('Roulette'); if(win>S.best) S.best=win;
     rl.last=bets; rl.bets={}; rl.hist=[]; rl.busy=false; rl.lastWin=win; $('#rlT').style.pointerEvents=''; $('#rlWin').textContent=win?fmt(win):'$0';
     const m=$('#rlMsg'), net=win-tot; m.className='gmmsg '+(net>0?'win':'lose'); m.textContent=n+' '+(n===0?'green':rlCol(n)==='r'?'red':'black')+' · '+(win?(net>0?'You win ':'You get back ')+fmt(win):'No win');
     if(win&&win<=tot) Snd.chip(); else if(!win) Snd.tone(180,.3,'sawtooth',.04,0,.6);
@@ -188,7 +188,7 @@ function crNew(){
 }
 function crOddsFor(type,picks){ const r=cr.race; if(type==='win'||type==='place'||type==='show') return r.odds(type,picks[0]); if(type==='quin') return r.odds('quin',Math.min(picks[0],picks[1])+'-'+Math.max(picks[0],picks[1])); if(type==='exa') return r.odds('exa',picks.join('-')); return r.odds('tri',picks.join('-')); }
 function crPlace(order){ // plackett-luce draw (admin can force)
-  const r=cr.race, left=[0,1,2,3,4,5], out=[]; const f=GMF.cr; GMF.cr=null; window.__dbgRefresh&&__dbgRefresh();
+  const r=cr.race, left=[0,1,2,3,4,5], out=[]; const f=GMF.cr; if(!GMF.crSticky){ GMF.cr=null; window.__dbgRefresh&&__dbgRefresh(); }
   const forced=[]; if(f){ if(typeof f==='number') forced.push(f); else if(Array.isArray(f)) f.forEach(x=>{ if(x>=0&&x<6&&!forced.includes(x)) forced.push(x); }); }
   while(left.length){ let pick; if(forced.length){ pick=forced.shift(); if(!left.includes(pick)) continue; } else { const tot=left.reduce((a,i)=>a+r.P[i],0); let x=Math.random()*tot; pick=left[left.length-1]; for(const i of left){ x-=r.P[i]; if(x<0){ pick=i; break; } } } left.splice(left.indexOf(pick),1); out.push(pick); }
   return out;
@@ -275,7 +275,7 @@ function crStart(){
   { const m=$('#cr .gmm'); if(m) m.scrollTop=0; } gmWinClear(); cr.busy=true; state.bal-=tot; state.balShown=state.bal; S.crRaces=(S.crRaces||0)+1; S.crWag=(S.crWag||0)+tot; renderHUD(); crPaint();
   const r=cr.race, order=crPlace(), bets=cr.bets.slice();
   const T0=11+Math.random()*1.5, F=[T0]; for(let k=1;k<6;k++){ const tiny=Math.random()<.2; F[k]=F[k-1]+(tiny?.05+Math.random()*.1:.28+Math.random()*.9); }
-  const photo=F[1]-F[0]<.16, fin=[]; order.forEach((ci,k)=>fin[ci]=F[k]);
+  if(GMF.crPhoto) F[1]=F[0]+.04+Math.random()*.08; const photo=F[1]-F[0]<.16, fin=[]; order.forEach((ci,k)=>fin[ci]=F[k]);
   const pr=r.cats.map((c,i)=>({g:.86+Math.random()*.3,a:.015+Math.random()*.025,f:1.5+Math.random()*1.5,ph:Math.random()*6.28,d0:.2+Math.random()*.45,dw:.14,da:Math.random()<.5?.012+Math.random()*.02:0}));
   const posOf=(i,t)=>{ const u=t/fin[i]; if(u>=1) return 1+(t-fin[i])*.09; const q=pr[i]; const dv=(u>q.d0&&u<q.d0+q.dw)?q.da*Math.sin(Math.PI*(u-q.d0)/q.dw):0; return Math.max(0,Math.pow(u,q.g)+q.a*Math.sin(Math.PI*u)*Math.sin(RL_TAU*q.f*u+q.ph)-dv); };
   const cnt=$('#crCount'); const t0=performance.now(); let lead=-1, last=0, said=0, bell=false, over=false; const com=$('#crCom'); com.textContent='They are in the gate...'; Snd.tone&&(Snd.tone(1320,.5,'sine',.08),Snd.tone(1320,.5,'sine',.08,.35));
@@ -317,3 +317,60 @@ setInterval(()=>{ if(document.hidden||!Snd.nb||!Snd.tone||ui.sfx<=0) return; con
   if(game==='rl'||game==='bj'){ if(r<.55) Snd.nb(1.4,.012,260+Math.random()*220,.5); else if(r<.8) Snd.tone(2300+Math.random()*900,.05,'sine',.010); else if(game==='bj') Snd.nb(.1,.02,3200,1.2); }
   else if(game==='cr'){ if(!cr.busy&&r<.6) Snd.nb(1.6,.014,380+Math.random()*260,.5); }
 },2300);
+
+/* ============================== DEBUG TABS: ROULETTE + CATS ============================== */
+(function gmDebug(){ const D=window.DBG; if(!D) return; const el=D.el, hex={g:'#0a7a3a',r:'#b3122a',b:'#26262c'};
+  /* ---- roulette ---- */
+  const rlSt=D.status('Roulette'); D.note('Roulette','Pick the number the wheel will land on. It is used on the next spin only, unless "keep forcing" is on.');
+  { D.grp('Roulette','1. Pick a number'); const P=D.pane('Roulette'); const wrap=el('div','dgrid12',P); const mk=n=>{ const b=el('button','rn rn-'+rlCol(n),wrap,String(n)); b.type='button'; b.dataset.n=n; b.onclick=()=>setN(n); return b; };
+    const z=mk(0); z.style.gridColumn='1/-1'; for(let r=3;r>=1;r--) for(let c=0;c<12;c++) mk(3*c+r); }
+  const setN=n=>{ GMF.rl=n; rlDbg(); toast('Next roulette number: '+n); };
+  const pick=a=>a[Math.floor(Math.random()*a.length)], ALL=Array.from({length:37},(_,i)=>i);
+  const groups=[['Red',n=>n&&rlCol(n)==='r'],['Black',n=>n&&rlCol(n)==='b'],['Odd',n=>n&&n%2],['Even',n=>n&&n%2===0],['1-18',n=>n>=1&&n<=18],['19-36',n=>n>=19],['1st 12',n=>n>=1&&n<=12],['2nd 12',n=>n>=13&&n<=24],['3rd 12',n=>n>=25],['Column 1',n=>n&&n%3===1],['Column 2',n=>n&&n%3===2],['Column 3',n=>n&&n%3===0],['Zero',n=>n===0]];
+  { const h=D.grp('Roulette','2. Or pick a group','Lands on a random number inside the group'); groups.forEach(([l,f])=>D.btn(h,l,()=>setN(pick(ALL.filter(f))))); }
+  const betNums=()=>{ const b=rl.bets; if(!Object.keys(b).length){ toast('Place some bets first'); return null; } return ALL.map(n=>[n,rlResolve(b,n)]); };
+  { const h=D.grp('Roulette','3. Based on my bets','Uses the chips currently on the table'); 
+    D.btn(h,'Make me win',()=>{ const r=betNums(); if(!r) return; const w=r.filter(x=>x[1]>0); if(!w.length){ toast('No winning number for these bets'); return; } setN(pick(w)[0]); });
+    D.btn(h,'Biggest win',()=>{ const r=betNums(); if(!r) return; const m=Math.max(...r.map(x=>x[1])); setN(pick(r.filter(x=>x[1]===m))[0]); });
+    D.btn(h,'Make me lose',()=>{ const r=betNums(); if(!r) return; const l=r.filter(x=>x[1]===0); if(!l.length){ toast('Every number pays something'); return; } setN(pick(l)[0]); });
+    D.btn(h,'Near miss',()=>{ const r=betNums(); if(!r) return; const w=new Set(r.filter(x=>x[1]>0).map(x=>x[0])); const c=ALL.filter(n=>!w.has(n)&&(w.has(RL_ORDER[(RL_ORDER.indexOf(n)+1)%37])||w.has(RL_ORDER[(RL_ORDER.indexOf(n)+36)%37]))); if(!c.length){ toast('No near miss available'); return; } setN(pick(c)); });
+    D.btn(h,'Random',()=>{ GMF.rl=null; rlDbg(); },'dwarn'); }
+  D.chk('Roulette','Keep forcing every spin',v=>{ GMF.rlSticky=v; rlDbg(); });
+  { const h=D.grp('Roulette','4. Tools'); D.btn(h,'Clear history',()=>{ S.rlHist=[]; rlShow(); rlDbg(); save(); toast('History cleared'); });
+    D.btn(h,'Spin now',()=>{ if(game==='rl') rlSpin(); else toast('Open Roulette first'); });
+    D.btn(h,'Test 1000 spins on my bets',()=>{ const b=rl.bets, t=Object.values(b).reduce((a,c)=>a+c,0); if(!t){ toast('Place some bets first'); return; } let ret=0; for(let i=0;i<1000;i++) ret+=rlResolve(b,Math.floor(Math.random()*37)); out.textContent='1000 simulated spins: staked '+fmt(t*1000)+', returned '+fmt(ret)+', RTP '+(ret/(t*1000)*100).toFixed(1)+'% (no balance change)'; }); }
+  const out=D.note('Roulette','');
+  el('h3',null,D.pane('Roulette'),'Hot and cold (last 40 spins)');
+  const hot=D.note('Roulette','');
+  D.kv('Roulette',[['Spins played','dRlN'],['Total wagered','dRlW'],['Total paid','dRlP'],['Real RTP','dRlR'],['Last number','dRlL']]);
+  function rlDbg(){ const f=GMF.rl; rlSt.textContent=typeof f==='number'?'NEXT SPIN: '+f+' '+(f===0?'green':rlCol(f)==='r'?'red':'black')+(GMF.rlSticky?' (every spin)':''):'NEXT SPIN: random';
+    $$('.dgrid12 .rn').forEach(b=>b.classList.toggle('act',typeof f==='number'&&+b.dataset.n===f));
+    const h=rlH(), c={}; h.forEach(n=>c[n]=(c[n]||0)+1); const e=Object.entries(c).sort((a,b)=>b[1]-a[1]); hot.textContent=h.length?'Hot: '+e.slice(0,5).map(x=>x[0]+' ('+x[1]+')').join(', ')+'   Cold (not seen): '+ALL.filter(n=>!c[n]).slice(0,10).join(', '):'No spins yet';
+    $('#dRlN').textContent=(S.rlSpins||0); $('#dRlW').textContent=fmt(S.rlWag||0); $('#dRlP').textContent=fmt(S.rlPaid||0); $('#dRlR').textContent=S.rlWag?((S.rlPaid||0)/S.rlWag*100).toFixed(1)+'%':'—'; $('#dRlL').textContent=h.length?h[h.length-1]:'—'; }
+  /* ---- cat racing ---- */
+  const crSt=D.status('Cats'); D.note('Cats','Tap the cats in the order you want them to finish. First tap is the winner. The last cat is filled in for you.');
+  let seq=[]; const lane=el('div','dcats',D.pane('Cats')); const laneBtns=[];
+  for(let i=0;i<6;i++){ const b=el('button','dcat',lane); b.type='button'; b.onclick=()=>{ if(seq.includes(i)) seq=seq.filter(x=>x!==i); else seq.push(i); if(seq.length===5){ for(let k=0;k<6;k++) if(!seq.includes(k)) seq.push(k); } crApply(); }; laneBtns.push(b); }
+  const crApply=()=>{ GMF.cr=seq.length===6?seq.slice():null; crDbg(); };
+  const crSet=o=>{ seq=o.slice(); for(let k=0;k<6;k++) if(!seq.includes(k)) seq.push(k); GMF.cr=seq.slice(); crDbg(); toast('Next race set'); };
+  const byP=()=>{ const r=cr.race; return r?[0,1,2,3,4,5].sort((a,b)=>r.P[b]-r.P[a]):[0,1,2,3,4,5]; };
+  { const h=D.grp('Cats','Quick results');
+    D.btn(h,'Favourite wins',()=>crSet(byP())); D.btn(h,'Longshot wins',()=>crSet(byP().reverse()));
+    D.btn(h,'My bet wins',()=>{ const b=cr.bets[0]; if(!b){ toast('Place a bet first'); return; } crSet(b.picks); });
+    D.btn(h,'My bet loses',()=>{ const b=cr.bets[0]; if(!b){ toast('Place a bet first'); return; } const rest=byP().filter(x=>!b.picks.includes(x)); crSet(rest.concat(b.picks)); });
+    D.btn(h,'Reverse order',()=>crSet((GMF.cr||[0,1,2,3,4,5]).slice().reverse()));
+    D.btn(h,'Random',()=>{ seq=[]; GMF.cr=null; crDbg(); },'dwarn'); D.btn(h,'Clear picks',()=>{ seq=[]; GMF.cr=null; crDbg(); }); }
+  D.chk('Cats','Keep forcing every race',v=>{ GMF.crSticky=v; crDbg(); }); D.chk('Cats','Always a photo finish',v=>{ GMF.crPhoto=v; crDbg(); });
+  { const h=D.grp('Cats','Tools'); D.btn(h,'New field (reroll cats)',()=>{ if(cr.busy){ toast('Race in progress'); return; } cr.race=crNew(); cr.bets=[]; cr.picks=[]; if(game==='cr'){ crPaint(); crDraw(0); } crDbg(); toast('New field'); });
+    D.btn(h,'Start race',()=>{ if(game==='cr'&&!cr.busy) crStart(); else toast('Open Cat Racing and place a bet'); });
+    D.btn(h,'Simulate 5000 races',()=>{ const r=cr.race; if(!r) return; const w=[0,0,0,0,0,0]; for(let n=0;n<5000;n++){ let x=Math.random(),i=0; for(;i<5;i++){ x-=r.P[i]; if(x<0) break; } w[i]++; } sim.textContent='Wins in 5000 races: '+w.map((v,i)=>'#'+(i+1)+' '+(v/50).toFixed(1)+'%').join('  '); }); }
+  const sim=D.note('Cats','');
+  el('h3',null,D.pane('Cats'),'This race: hidden odds and stats');
+  const tbl=el('div','dtbl',D.pane('Cats'));
+  function crDbg(){ if(!GMF.cr&&seq.length===6) seq=[]; const r=cr.race; const o=GMF.cr; crSt.textContent=o?'NEXT RACE: '+o.map(x=>'#'+(x+1)).join(' > ')+(GMF.crSticky?' (every race)':'')+(GMF.crPhoto?' + photo finish':''):seq.length?'PICKING: '+seq.map(x=>'#'+(x+1)).join(' > '):'NEXT RACE: random'+(GMF.crPhoto?' (photo finish)':'');
+    laneBtns.forEach((b,i)=>{ const c=r&&r.cats[i]; b.innerHTML=''; const pos=seq.indexOf(i); b.classList.toggle('act',pos>=0); b.style.setProperty('--cc',c?c.c:'#888'); el('b',null,b,pos>=0?['1st','2nd','3rd','4th','5th','6th'][pos]:'#'+(i+1)); el('span',null,b,c?c.n:'?'); el('small',null,b,c?'win '+crFmt(r.odds('win',i)):''); });
+    tbl.innerHTML=''; if(!r) return; const th=el('div','dtr dth',tbl); ['#','Cat','Win %','Odds','Spd','Sta','Zm','Mood'].forEach(t=>el('span',null,th,t));
+    byP().forEach(i=>{ const c=r.cats[i], row=el('div','dtr',tbl); [i+1,c.n,(r.P[i]*100).toFixed(1)+'%',crFmt(r.odds('win',i)),c.spd,c.sta,c.zm,c.mood].forEach(t=>el('span',null,row,String(t))); }); }
+  window.__dbgRefresh=()=>{ rlDbg(); crDbg(); if(window.__plDbg) __plDbg(); };
+  window.__dbgRefresh();
+})();

@@ -7,9 +7,9 @@
 `src/build.py` reads the page shell `src/gilded-sevens.html`, patches its markup, and produces one document:
 
 1. HTML head and body are taken from the shell and patched with `rep(old, new)` (asserting each anchor exists).
-2. CSS is appended in order: `v3.css`, `bj.css`, `games.css`.
+2. CSS is appended in order: `v3.css`, `bj.css`, `games.css`, `plinko.css`.
 3. JavaScript starts from `v3.js`. Two markers are replaced by splicing in other modules:
-   - `/*@@BJ@@*/` becomes `bj.js` followed by `games.js`.
+   - `/*@@BJ@@*/` becomes `bj.js`, `games.js`, then `plinko.js`.
    - `/*@@ONLINE@@*/` becomes `online.js` followed by `admin.js`. In `admin.js` the placeholder `/*@@ADMPUB@@*/null` is replaced by the public key from `admin_pub.json`.
 4. The result is written to `src/99g1c.html` (a fragment, git-ignored) and wrapped into `index.html` with a minimal head.
 
@@ -45,6 +45,14 @@ Mobile behaviour is handled by the `mobileLock` block in `v3.js`: it fixes `html
 ## Blackjack
 
 `bj.js` keeps its own state object (`bj`): shoe, hands, phase (`bet`, `play`, `dealer`, `settle`), streak and forcing flags. Actions go through `bjAct(k)` for `hit`, `stand`, `double`, `split` and `surrender`; `bjNext()` advances hands and `bjDealer()` plays the dealer; `bjFinish()` settles every hand (`bj` pays 2.5x, win 2x, push 1x, surrender 0.5x), applies streak bonus, then calls the shared win animation for big results. `bjSnap()` exports a compact snapshot for live mirroring.
+
+## Plinko
+
+`plinko.js` mounts `#pl` (a `.gm` overlay) and a wide lobby tile. `plTable(risk,rows)` builds the multiplier table from an edge value and a shape exponent chosen so the return is about 97% (`PLK.table/rtp/sim` are exposed for tests). `plDrop()` decides the slot first (binomial path, or `GMF.pl` when forced), computes the payout and then animates the ball along that path; landing credits the balance and queues `gmWin` for big hits. Several balls can be in flight, so `gmBusy()` counts them. Risk, rows, bet and speed are stored in `ui.pl`.
+
+## Debug panel
+
+The panel (`#debug`) opens only through a double-click or double-tap on a logo (`dbgLogo` in `v3.js`) and only for the admin (`olLocked()`). Tabs are built in `dbgTabs`; per-game tabs fill their pane through the `window.DBG` helper (`grp`, `btn`, `status`, `chk`, `kv`, `note`). Forcing state lives in `GMF` (`rl`, `cr`, `pl` plus `*Sticky` and `crPhoto`) and the panes redraw through `__dbgRefresh()`.
 
 ## Roulette
 

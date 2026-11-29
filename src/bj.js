@@ -3,7 +3,7 @@ const yesterday=()=>new Date(Date.now()-864e5).toISOString().slice(0,10);
 function lobbyStats(){
   $('#gSlotsStat').textContent=S.spins.toLocaleString('en-US')+' spins played';
   $('#gBjStat').textContent=S.bjHands.toLocaleString('en-US')+' hands played';
-  $('#gRlStat').textContent=(S.rlSpins||0).toLocaleString('en-US')+' spins played'; $('#gCrStat').textContent=(S.crRaces||0).toLocaleString('en-US')+' races run';
+  $('#gRlStat').textContent=(S.rlSpins||0).toLocaleString('en-US')+' spins played'; $('#gCrStat').textContent=(S.crRaces||0).toLocaleString('en-US')+' races run'; { const e=$('#gPlStat'); if(e) e.textContent=(S.plBalls||0).toLocaleString('en-US')+' balls dropped'; }
   $('#lobBal').textContent=fmt(state.bal);
 }
 function renderDaily(){
@@ -16,7 +16,7 @@ function renderDaily(){
 }
 function enterGame(g){
   wake(); Snd.click(); if(!window.__olGate(()=>enterGame(g))) return; game=g; $('#welcome').className='gone';
-  $('#stage').hidden=g!=='slots'; $('#bj').hidden=g!=='bj'; $('#rl').hidden=true; $('#cr').hidden=true;
+  $('#stage').hidden=g!=='slots'; $('#bj').hidden=g!=='bj'; $('#rl').hidden=true; $('#cr').hidden=true; $('#pl').hidden=true; if(typeof plEnterCleanup==='function') plEnterCleanup();
   const host=g==='bj'?$('#bjfx'):$('#frame'); ['banner','flash','ring','rays'].forEach(id=>host.appendChild($('#'+id)));
   document.body.dataset.game=g; if(g==='bj'&&!bjHelloed){ bjHelloed=true; setTimeout(()=>bjSay('hello',1),900); }
   if(g==='slots'){ layout(); showStatic(); } else { bjRender(); }

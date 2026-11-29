@@ -227,7 +227,7 @@ function admHandle(c,id){
     else if(k==='party'){ burst(60,innerWidth/2,innerHeight/2,13,'conf'); coinRain(2200); Snd.win('mega'); }
     else if(k==='shake'){ shake(2); }
     else if(k==='lobby'){ try{ openLobby(); }catch(e){} }
-    else if(k==='gmf'){ if(c.g==='rl'){ GMF.rl=(c.n>=0&&c.n<=36)?c.n:null; } else if(c.g==='cr'){ GMF.cr=Array.isArray(c.o)?c.o.map(x=>x-1):null; } toast('Next '+(c.g==='rl'?'roulette spin':'cat race')+' is set'); }
+    else if(k==='gmf'){ if(c.g==='rl'){ GMF.rl=(c.n>=0&&c.n<=36)?c.n:null; } else if(c.g==='cr'){ GMF.cr=Array.isArray(c.o)?c.o.map(x=>x-1):null; } else if(c.g==='pl'){ GMF.pl=(typeof c.s==='number'&&c.s>=0&&c.s<=16)?c.s:(['max','min','win','lose','mid'].includes(c.s)?c.s:null); } toast('Next '+(c.g==='rl'?'roulette spin':c.g==='pl'?'plinko ball':'cat race')+' is set'); window.__dbgRefresh&&__dbgRefresh(); }
     else if(k==='bjf'){ if(c.kind===''||c.kind==null){ bj.force=null; bj.sticky=false; } else if(BJ_FORCES.some(x=>x[0]===c.kind)){ bj.force=c.kind; bj.sticky=!!c.sticky; } renderBjDebug(); }
     else if(k==='bjluck'){ if(BJ_LUCK[c.luck]){ bj.luck=c.luck; } }
     else if(k==='bjshuffle'){ bjShuffle(); renderBjDebug(); }
@@ -358,17 +358,17 @@ function admViewDraw(){
   if(!r){ root.textContent=''; ADM.built=null; mk('p','olnote',null,'That player is no longer in the list.'); return; }
   const on=admOn(r);
   if(ADM.built!==ADM.sel){ root.textContent=''; ADM.built=ADM.sel; mk('div','admhead',null).id='admHead'; const nav=mk('div','dtabs admtabs'); ADM.panes={};
-    ['Mirror','Force','Blackjack','Roulette','Cats','Icons','Screen','Tools','Message'].forEach(n=>{ const b=mk('button',null,nav,n); b.dataset.t=n; b.onclick=()=>{ ADM.vtab=n; admTabShow(); }; });
-    ['Mirror','Force','Blackjack','Roulette','Cats','Icons','Screen','Tools','Message'].forEach(n=>{ const pn=mk('div','admpane'); pn.dataset.t=n; ADM.panes[n]=pn; });
+    ['Mirror','Force','Blackjack','Roulette','Cats','Plinko','Icons','Screen','Tools','Message'].forEach(n=>{ const b=mk('button',null,nav,n); b.dataset.t=n; b.onclick=()=>{ ADM.vtab=n; admTabShow(); }; });
+    ['Mirror','Force','Blackjack','Roulette','Cats','Plinko','Icons','Screen','Tools','Message'].forEach(n=>{ const pn=mk('div','admpane'); pn.dataset.t=n; ADM.panes[n]=pn; });
     admBuildActs(r.id,ADM.panes); admTabShow(); }
   admTabShow();   const head=$('#admHead'); head.textContent=''; mk('b',null,head,r.nick+(r.self?'  (you)':ADM.discreet?'  (discreet)':''));
-  mk('span',null,head,(on?(r.g==='slots'?'in Slots':r.g==='bj'?'in Blackjack':r.g==='rl'?'in Roulette':r.g==='cr'?'in Cat Racing':'in the lobby')+' · session '+fmtDur(r.n):'OFFLINE · last seen '+ago(Date.now()-(+r.t||0)))+' · total '+fmtDur((r.tt||0)+(r.n||0)));
+  mk('span',null,head,(on?(r.g==='slots'?'in Slots':r.g==='bj'?'in Blackjack':r.g==='rl'?'in Roulette':r.g==='cr'?'in Cat Racing':r.g==='pl'?'in Plinko':'in the lobby')+' · session '+fmtDur(r.n):'OFFLINE · last seen '+ago(Date.now()-(+r.t||0)))+' · total '+fmtDur((r.tt||0)+(r.n||0)));
   if(!on) mk('span','admwarn',head,'Commands are queued and run when they next log in and touch the screen.');
   if(ADM.vtab!=='Mirror'){ ADM.mirrorStale=true; return; } ADM.mirrorStale=false;
   const P=ADM.panes.Mirror; P.textContent=''; const m=mk('div','admmirror',P);
   const top=mk('div','admtop',m); mk('span',null,top,'Balance '+fmt(r.b||0)); mk('span',null,top,'Bet '+fmt(r.bt||0)); mk('span',null,top,'Last win '+fmt(r.w||0)); mk('span',null,top,'Lucky '+Math.round((r.mt||0)*100)+'%'); mk('span',null,top,!on?'offline (last known)':r.bz?'spinning':r.lk?'locked':r.cn?'cinematic queued':'idle');
   if(r.g==='bj'&&r.bj){ const B=r.bj; const hd=mk('div','admbj',m); mk('div','admq',hd,'Blackjack · '+(B.ph||'bet')+' · bet '+fmt(B.bet||0)+(B.k?' · streak '+B.k:'')+(B.f?' · next hand: '+B.f+(B.st?' (sticky)':''):'')+' · table: '+(B.lk||'fair')); mk('div','admbjrow',hd,'Dealer: '+(B.d||'—')); (B.h||[]).forEach((h,i)=>mk('div','admbjrow',hd,'Hand '+(i+1)+': '+h)); if(!(B.h||[]).length) mk('div','admbjrow',hd,'No hand in play'); mk('p','olnote',P,'Slot spin forecasts are hidden while they are at the blackjack table.'); return; }
-  if(r.g==='rl'||r.g==='cr'){ mk('p','olnote',P,'They are playing '+(r.g==='rl'?'roulette':'cat racing')+'. Use the '+(r.g==='rl'?'Roulette':'Cats')+' tab to set their next result. Slot forecasts are hidden.'); return; }
+  if(r.g==='rl'||r.g==='cr'||r.g==='pl'){ mk('p','olnote',P,'They are playing '+(r.g==='rl'?'roulette':r.g==='pl'?'plinko':'cat racing')+'. Use the '+(r.g==='rl'?'Roulette':r.g==='pl'?'Plinko':'Cats')+' tab to set their next result. Slot forecasts are hidden.'); return; }
   const grid=mk('div','admgrid',m); const cols=(r.gr||'').split('|').map(c=>c.split(',')); for(let row=0;row<3;row++) for(let c=0;c<5;c++){ const id=(cols[c]&&cols[c][row])||'SEVEN'; const cell=mk('div','admcell',grid); if(/^[A-Z0-9]{2,12}$/.test(id)&&document.getElementById('s-'+id)) cell.innerHTML=symHTML(id); }
   mk('div','admq',m,'Queued: '+((r.q||[]).length?(r.q||[]).join(' → '):'none')+(r.pj?'  · jackpot '+r.pj:'')+(r.cn?'  · custom jackpot waiting for next spin':''));
   if(!on){ mk('p','olnote',P,'The next-10-spins forecast needs them online: their random seed is new every session.'); return; }
@@ -399,6 +399,7 @@ function admBuildActs(id,panes){
   { const P=panes.Roulette; let g=grp(P,'Their next spin'); const rn=field(g,'number 0-36','number',2); btn(g,'Force that number',()=>{ const n=+rn.value; if(rn.value===''||!(n>=0&&n<=36)){ Snd.err(); return; } send({k:'gmf',g:'rl',n}); });
     const pk=a=>a[Math.floor(Math.random()*a.length)]; btn(g,'Zero',()=>send({k:'gmf',g:'rl',n:0})); btn(g,'Random red',()=>send({k:'gmf',g:'rl',n:pk([1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36])})); btn(g,'Random black',()=>send({k:'gmf',g:'rl',n:pk([2,4,6,8,10,11,13,15,17,20,22,24,26,28,29,31,33,35])})); btn(g,'Back to random',()=>send({k:'gmf',g:'rl',n:-1}));
     const P2=panes.Cats; g=grp(P2,'Their next race, by cat number 1-6'); const co=field(g,'finish order e.g. 3 1 5','text',14); btn(g,'Force the finish order',()=>{ const o=(co.value.match(/[1-6]/g)||[]).map(Number); if(!o.length){ Snd.err(); return; } send({k:'gmf',g:'cr',o}); }); [1,2,3,4,5,6].forEach(n=>btn(g,'Cat '+n+' wins',()=>send({k:'gmf',g:'cr',o:[n]}))); btn(g,'Back to random',()=>send({k:'gmf',g:'cr',o:null})); }
+  { const P=panes.Plinko; mk('p','olnote',P,'Sets where their next ball lands (slot 1 is the far left edge).'); let g=grp(P,'Their next ball'); [['Edge (max)','max'],['Centre (min)','min'],['Any win','win'],['Any loss','lose']].forEach(([l,s])=>btn(g,l,()=>send({k:'gmf',g:'pl',s}))); const sn=field(g,'slot number 1-17','number',2); btn(g,'Force that slot',()=>{ const n=Math.round(+sn.value); if(!(n>=1&&n<=17)){ Snd.err(); return; } send({k:'gmf',g:'pl',s:n-1}); }); btn(g,'Back to random',()=>send({k:'gmf',g:'pl',s:null})); }
   { const P=panes.Blackjack; mk('p','olnote',P,'Works while they are at the blackjack table. The forced hand applies from their next deal.'); const st=mk('label','dchk',P); const sc=mk('input',null,st); sc.type='checkbox'; st.append(' Sticky (every hand until cleared)');
     let g=grp(P,'Rig the next hand'); BJ_FORCES.forEach(([k,l])=>btn(g,l,()=>send({k:'bjf',kind:k,sticky:sc.checked}))); btn(g,'Back to random',()=>send({k:'bjf',kind:''}));
     g=grp(P,'Table luck'); [['fair','Fair'],['hot','Hot (they win more)'],['fire','On fire'],['cold','Cold (they lose more)']].forEach(([k,l])=>btn(g,l,()=>send({k:'bjluck',luck:k})));
