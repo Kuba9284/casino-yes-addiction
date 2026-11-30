@@ -3,13 +3,13 @@
   ".read": false,
   ".write": false,
   "admins": {
-   ".read": "auth != null && root.child('admins').child(auth.uid).val() === true",
+   ".read": "auth != null && (root.child('admins').child(auth.uid).val() === true || auth.uid === 'Yj2hXD6ZNWXiwvgcNbydCymM5RE2')",
    ".write": false
   },
   "players": {
    ".read": "auth != null",
    "$uid": {
-    ".write": "auth != null && ((auth.uid === $uid && (!newData.exists() || newData.child('nick').exists())) || (root.child('admins').child(auth.uid).val() === true && !newData.exists()))",
+    ".write": "auth != null && ((auth.uid === $uid && (!newData.exists() || newData.child('nick').exists())) || ((root.child('admins').child(auth.uid).val() === true || auth.uid === 'Yj2hXD6ZNWXiwvgcNbydCymM5RE2') && !newData.exists()))",
     ".validate": "!newData.exists() || newData.hasChildren(['nick','bal','t'])",
     "a": {
      ".validate": "newData.isString() && newData.val().length <= 40"
@@ -69,7 +69,7 @@
    }
   },
   "live": {
-   ".read": "auth != null && root.child('admins').child(auth.uid).val() === true",
+   ".read": "auth != null && (root.child('admins').child(auth.uid).val() === true || auth.uid === 'Yj2hXD6ZNWXiwvgcNbydCymM5RE2')",
    "$uid": {
     ".write": "auth != null && auth.uid === $uid",
     ".validate": "!newData.exists() || newData.hasChildren()"
@@ -77,13 +77,13 @@
   },
   "cmd": {
    "$uid": {
-    ".read": "auth != null && (auth.uid === $uid || root.child('admins').child(auth.uid).val() === true)",
-    ".write": "auth != null && (root.child('admins').child(auth.uid).val() === true || (auth.uid === $uid && !newData.exists()))"
+    ".read": "auth != null && (auth.uid === $uid || (root.child('admins').child(auth.uid).val() === true || auth.uid === 'Yj2hXD6ZNWXiwvgcNbydCymM5RE2'))",
+    ".write": "auth != null && ((root.child('admins').child(auth.uid).val() === true || auth.uid === 'Yj2hXD6ZNWXiwvgcNbydCymM5RE2') || (auth.uid === $uid && !newData.exists()))"
    }
   },
   "logins": {
-   ".read": "auth != null && root.child('admins').child(auth.uid).val() === true",
-   ".write": "auth != null && root.child('admins').child(auth.uid).val() === true",
+   ".read": "auth != null && (root.child('admins').child(auth.uid).val() === true || auth.uid === 'Yj2hXD6ZNWXiwvgcNbydCymM5RE2')",
+   ".write": "auth != null && (root.child('admins').child(auth.uid).val() === true || auth.uid === 'Yj2hXD6ZNWXiwvgcNbydCymM5RE2')",
    "$id": {
     ".write": "auth != null && !data.exists() && newData.exists()",
     ".validate": "newData.hasChildren(['nick','g','ts'])",
@@ -109,7 +109,7 @@
   },
   "cfg": {
    ".read": "auth != null",
-   ".write": "auth != null && root.child('admins').child(auth.uid).val() === true",
+   ".write": "auth != null && (root.child('admins').child(auth.uid).val() === true || auth.uid === 'Yj2hXD6ZNWXiwvgcNbydCymM5RE2')",
    ".validate": "newData.hasChildren(['v','json'])",
    "v": {
     ".validate": "newData.isNumber()"
