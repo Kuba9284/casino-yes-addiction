@@ -38,7 +38,7 @@ function mgEval(g,bet){
 }
 function mgForced(mode){
   const g=mgGridN(), row=4+Math.floor(Math.random()*(MG_R-8));
-  const lay=(sym,len)=>{ for(let c=0;c<MG_C;c++) for(let r=0;r<MG_R;r++) if(g[c][r]===sym||g[c][r]==='WILD') g[c][r]=['LEMON','CHERRY','BELL','BAR'][(c+r)%4]; for(let c=0;c<len;c++) g[c][row]=sym; if(len<MG_C) for(let r=0;r<MG_R;r++) if(g[len][r]===sym||Math.abs(r-row)<=1) g[len][r]='CHERRY'===sym?'LEMON':'CHERRY'; };
+  const lay=(sym,len)=>{ for(let c=0;c<MG_C;c++) for(let r=0;r<MG_R;r++) if(g[c][r]===sym||g[c][r]==='WILD'||g[c][r]==='SCATTER') g[c][r]=['LEMON','CHERRY','BELL','BAR'][(c+r)%4]; for(let c=0;c<len;c++) g[c][row]=sym; if(len<MG_C) for(let r=0;r<MG_R;r++) if(g[len][r]===sym||Math.abs(r-row)<=1) g[len][r]='CHERRY'===sym?'LEMON':'CHERRY'; };
   switch(mode){
     case 'jackpot': lay('SEVEN',MG_C); break;
     case 'big': lay('DIAMOND',14); break;
