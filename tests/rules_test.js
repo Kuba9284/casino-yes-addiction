@@ -35,7 +35,7 @@ t('admin cannot edit a player row',R.write('players/carol',{...row('carol'),bal:
 t('non-admin cannot delete a ghost row',R.write('players/carol',null,B).ok,false);
 t('admin can delete a ghost row',R.write('players/carol',null,ADM).ok,true);
 t('anon cannot delete a row',R.write('players/alice',null,NO).ok,false);
-const OWNER={uid:'Yj2hXD6ZNWXiwvgcNbydCymM5RE2'};
+const OWNER={uid:'Yj2hXD6ZNwXiwvgcNbydCymM5RE2'};
 t('owner uid (written in the rules) can read /live',R.canRead('live',OWNER),true);
 t('owner uid can write a command',R.write('cmd/alice/c1',{body:'x',sig:'y'},OWNER).ok,true);
 t('owner uid can delete a ghost row',R.write('players/alice',null,OWNER).ok,true);
