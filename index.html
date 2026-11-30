@@ -3943,6 +3943,7 @@ function liveInit(){
   } else if(OL.mode==='rest'&&ui.fb){
     LIVE.mode='fb'; liveFbStart();
   }
+  if(!LIVE.fb&&faOn()&&(OL.mode==='artifact'||OL.mode==='rest')) liveFbStart();   /* artifact viewers without the room capability still report to Firebase */
   if(LIVE.mode||LIVE.fb){ livePush(true); LIVE.hb=setInterval(()=>{ if(!document.hidden) livePush(true); },10000); }
   admDebugUI();
 }
@@ -4187,7 +4188,7 @@ const admUp=()=>{ clearTimeout(ADM.touchT); ADM.touchT=setTimeout(()=>{ ADM.touc
 addEventListener('pointerup',admUp,true); addEventListener('pointercancel',admUp,true); addEventListener('focusout',()=>setTimeout(()=>{ if(ADM.redraw&&!admBusyUI()) admRoster(); },400),true);
 function admFbRoster(on){
   if(admRosterUnsub){ admRosterUnsub(); admRosterUnsub=null; } if(!on||!LIVE.fb) return;
-  admRosterUnsub=fbStream('/live',tree=>{ ADM.rosterErr=''; [...ADM.roster].forEach(([k,r])=>{ if(r.via==='fb') ADM.roster.delete(k); }); Object.entries(tree||{}).forEach(([id,s])=>{ if(!s||!s.nick||id===ui.pid) return; if(Date.now()-(+s.ts||0)>30*864e5) return; ADM.roster.set(id,{id,...s,t:+s.ts||0,via:'fb'}); }); admRoster(); },'',()=>{ ADM.rosterErr='denied'; admRoster(); });
+  admRosterUnsub=fbStream('/live',tree=>{ ADM.rosterErr=''; ADM.liveN=Object.keys(tree||{}).length; [...ADM.roster].forEach(([k,r])=>{ if(r.via==='fb') ADM.roster.delete(k); }); Object.entries(tree||{}).forEach(([id,s])=>{ if(!s||!s.nick||id===ui.pid) return; if(Date.now()-(+s.ts||0)>30*864e5) return; ADM.roster.set(id,{id,...s,t:+s.ts||0,via:'fb'}); }); admRoster(); },'',()=>{ ADM.rosterErr='denied'; admRoster(); });
 }
 const admOn=r=>r.via==='room'?true:(!r.off&&Date.now()-(+r.t||0)<40000);
 const ago=ms=>{ const m=Math.round(ms/60000); return m<1?'just now':m<60?m+' min ago':m<1440?Math.round(m/60)+' h ago':Math.round(m/1440)+' d ago'; };
@@ -4206,7 +4207,7 @@ function admDiagFill(el){
     const id=document.createElement('code'); id.textContent=uid||'(not signed in yet)'; id.style.cssText='display:block;word-break:break-all;user-select:all;margin:6px 0'; el.appendChild(id);
     const h=document.createElement('div'); h.textContent='Fix: in the Firebase console open Realtime Database, Data, and add admins / '+(uid||'<this id>')+' = true. Or log in on this device with the email account whose ID is already listed (Settings, Account).'; el.appendChild(h);
     const b=document.createElement('button'); b.textContent='Copy my user ID'; b.onclick=()=>{ try{ navigator.clipboard.writeText(uid).then(()=>toast('Copied'),()=>toast('Select and copy the ID')); }catch(e){ toast('Select and copy the ID'); } }; el.appendChild(b); }
-  else if(LIVE.fb){ const n=[...ADM.roster.values()].filter(r=>r.via==='fb').length; el.textContent='Firebase list OK · '+n+' other player'+(n===1?'':'s')+' reporting · your ID '+(uid?uid.slice(0,8)+'…':'?'); }
+  else if(LIVE.fb){ const n=[...ADM.roster.values()].filter(r=>r.via==='fb').length; const lb=olSplit(OL.rows).rows.filter(r=>r.nick!==olNick()).length; el.textContent='Firebase list OK · '+n+' other player'+(n===1?'':'s')+' reporting live · '+(ADM.liveN||0)+' entries in /live · '+lb+' other player'+(lb===1?'':'s')+' on the leaderboard · your ID '+(uid?uid.slice(0,8)+'…':'?')+(lb>n?'. Leaderboard players who are not reporting live are probably on an older copy of the game: ask them to reload.':''); }
   else el.hidden=true;
 }
 function admGhostDlg(){
