@@ -3331,7 +3331,12 @@ const MG_B={SEVEN:60,DIAMOND:30,CROWN:18,BAR:11,BELL:7,LEMON:3.5,CHERRY:2};
 const MG_COL={SEVEN:'#ff3b3b',DIAMOND:'#5fe3ff',CROWN:'#ffd34d',BAR:'#e8e8f0',BELL:'#ffb02e',LEMON:'#f6ef4a',CHERRY:'#ff5577',WILD:'#c05bff',SCATTER:'#fff2a8'};
 const mgWT=Object.values(MG_W).reduce((a,b)=>a+b,0);
 function mgRnd(){ let x=Math.random()*mgWT; for(const s of MG_SYMS){ x-=MG_W[s]; if(x<0) return s; } return 'CHERRY'; }
-function mgGrid(){ return Array.from({length:MG_C},()=>Array.from({length:MG_R},mgRnd)); }
+function mgGridN(){ return Array.from({length:MG_C},()=>Array.from({length:MG_R},mgRnd)); }
+/* FRENZY: the gift machine is rigged to be absurd. Symbols are weighted towards the rich ones plus lots of wilds, so every reel keeps extending several chains at once, and a spin is re-rolled until it pays at least MG_FLOOR x bet. */
+const MG_WF={SEVEN:12,DIAMOND:12,CROWN:12,BAR:11,BELL:10,LEMON:9,CHERRY:9,WILD:32,SCATTER:2}, MG_FLOOR=2500;
+const mgWFT=Object.values(MG_WF).reduce((a,b)=>a+b,0);
+function mgRndF(){ let x=Math.random()*mgWFT; for(const s of MG_SYMS){ x-=MG_WF[s]; if(x<0) return s; } return 'CHERRY'; }
+function mgGrid(){ let g,best=null,bt=-1; for(let i=0;i<30;i++){ g=Array.from({length:MG_C},()=>Array.from({length:MG_R},mgRndF)); const t=mgEval(g,1).total; if(t>=MG_FLOOR) return g; if(t>bt){ bt=t; best=g; } } return best; }
 const mgPay=(sym,L,starts)=>MG_B[sym]*Math.pow(L-2,3.8)*Math.pow(starts,.3)/MG_K;
 function mgEval(g,bet){
   const wins=[]; let total=0;
@@ -3348,7 +3353,7 @@ function mgEval(g,bet){
   return {wins,total:total+sp,lineTotal:total,scat,scatPay:sp,extra};
 }
 function mgForced(mode){
-  const g=mgGrid(), row=10+Math.floor(Math.random()*30);
+  const g=mgGridN(), row=10+Math.floor(Math.random()*30);
   const lay=(sym,len)=>{ for(let c=0;c<MG_C;c++) for(let r=0;r<MG_R;r++) if(g[c][r]===sym||g[c][r]==='WILD') g[c][r]=['LEMON','CHERRY','BELL','BAR'][(c+r)%4]; for(let c=0;c<len;c++) g[c][row]=sym; if(len<MG_C) for(let r=0;r<MG_R;r++) if(g[len][r]===sym||Math.abs(r-row)<=1) g[len][r]='CHERRY'===sym?'LEMON':'CHERRY'; };
   switch(mode){
     case 'jackpot': lay('SEVEN',MG_C); break;
@@ -3359,7 +3364,7 @@ function mgForced(mode){
   }
   return g;
 }
-window.MGK={eval:mgEval,grid:mgGrid,forced:mgForced};
+window.MGK={eval:mgEval,grid:mgGrid,gridN:mgGridN,forced:mgForced};
 setTimeout(()=>{ MGK.offer=megaOffer; MGK.open=megaOpen; MGK.state=mg; },0);
 
 const mg={active:false,offering:false,left:0,bet:0,total:0,done:0,grid:null,busy:false,auto:false,turbo:false,z:1,zt:1,cx:0,cy:0,W:0,H:0,dpr:1,raf:0,cols:[],hl:null,intro:null,drag:null,floats:[],prev:'slots',parents:null,ending:false,stars:null,lastStop:0,follow:true,zi:0,plan:null,t0:0,seed:0,landed:0,scN:0};
@@ -3427,7 +3432,7 @@ async function mgSpin(){ if(!mg.active||mg.busy||mg.left<=0||mg.ending||mg.intro
   mg.cols.forEach((c,i)=>{ c.mode='spin'; c.u=mg.plan[i]; c.old=old[i]; c.fin=grid[i]; });
   $('#mgMsg').textContent='Spinning 1,000 symbols...'; Snd.spinStart&&Snd.spinStart(); Hap.go([22,40,32,40,22]);
   const total=Math.max(...mg.plan.map(u=>u.start+u.T))+MG_SETTLE+260; await mgWait(total+60); Snd.whirrStop&&Snd.whirrStop(); Snd.tensionStop&&Snd.tensionStop();
-  const pay=ev.total, bet=mg.bet, before=state.bal; mg.hl={ev,t:performance.now()};
+  const bet=mg.bet, before=state.bal, pay=Math.max(0,Math.min(ev.total,9e17-state.bal)); mg.hl={ev,t:performance.now()};
   if(pay>0){ state.bal+=pay; S.paid=(S.paid||0)+pay; if(pay>S.best) S.best=pay; S.mgWon=(S.mgWon||0)+pay; }
   S.mgSpins=(S.mgSpins||0)+1; mg.total+=pay; if(ev.extra) mg.left+=ev.extra;
   mgFeed(ev); mgPaint(); renderHUD(); save();
