@@ -3316,7 +3316,15 @@ setInterval(()=>{ if(game!=='pl'||document.hidden||!Snd.nb||ui.sfx<=0) return; i
 })();
 /* ============================== MEGA MACHINE 20 x 50 ============================== */
 /* An admin gift: N free spins on a 20 reel x 50 row machine (portrait, made for phones: 1,000 symbols per spin). Wins are chains of the same symbol that start on reel 1 (any row) and may step one row up/down per reel. */
-const MG_C=20, MG_R=50, MG_ASP=1.12, MG_SCAT=27, MG_K=450;
+const MG_C=20, MG_R=50, MG_ASP=1, MG_SCAT=27, MG_K=450;
+/* The icons are the exact artwork of the normal machine: the page's own SVG sprite, drawn once per symbol into a small canvas and stamped with drawImage. */
+const MG_SPR={}; let mgSprBusy=false;
+function mgSprites(){
+  if(mgSprBusy) return; mgSprBusy=true;
+  try{ const sp=[...document.querySelectorAll('svg')].find(e=>e.querySelector('symbol')); if(!sp){ mgSprBusy=false; return; } const inner=sp.innerHTML, N=256;
+    MG_SYMS.forEach(s=>{ const svg='<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="'+N+'" height="'+N+'" viewBox="0 0 100 100">'+inner+'<use href="#s-'+s+'" xlink:href="#s-'+s+'" width="100" height="100"/></svg>';
+      const img=new Image(); img.onload=()=>{ try{ const c=document.createElement('canvas'); c.width=c.height=N; c.getContext('2d').drawImage(img,0,0,N,N); MG_SPR[s]=c; }catch(e){} }; img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg); });
+  }catch(e){ mgSprBusy=false; } }
 const MG_SYMS=['SEVEN','DIAMOND','CROWN','BAR','BELL','LEMON','CHERRY','WILD','SCATTER'];
 const MG_W={SEVEN:3,DIAMOND:5,CROWN:6.5,BAR:8.5,BELL:11,LEMON:15,CHERRY:17,WILD:2.4,SCATTER:1.5};
 const MG_B={SEVEN:60,DIAMOND:30,CROWN:18,BAR:11,BELL:7,LEMON:3.5,CHERRY:2};
@@ -3361,7 +3369,7 @@ const mgZT=()=>MG_ZOOMS[mg.zi]||mgFitZ();
 const mgZLabel=()=>MG_ZOOMS[mg.zi]?MG_ZOOMS[mg.zi]+'x':'All';
 
 /* ---------- mount ---------- */
-function mgMount(){ const w=document.createElement('div');
+function mgMount(){ mgSprites(); const w=document.createElement('div');
   w.innerHTML=`<div id="mega" hidden><div id="megafx"></div><div class="mgBg"></div>
    <header class="mgH"><div class="mgT"><b>20 &times; 50</b><small>MEGA MACHINE</small></div><div class="mgS"><span id="mgLeft">0</span><small>spins left</small></div><div class="mgS"><span id="mgTot">$0</span><small>won</small></div><button class="ibtn" id="mgExit" type="button" aria-label="Leave">&#x2715;</button></header>
    <div class="mgBoard"><canvas id="mgCv"></canvas><div class="mgHint" id="mgHint">Drag to look around &middot; tap the mini map to jump</div></div>
@@ -3466,6 +3474,7 @@ function mgLand(c,now){
 
 /* ---------- drawing ---------- */
 function mgSym(x,s,cx,cy,w,h,a){ const r=Math.min(w,h*1.25)*.4; x.globalAlpha=a; const col=MG_COL[s]; x.fillStyle=col; x.strokeStyle=col;
+  const spr=MG_SPR[s]; if(spr&&w>=5){ const z=Math.min(w,h)*.94; x.drawImage(spr,cx-z/2,cy-z/2,z,z); x.globalAlpha=1; return; }
   if(w<9){ x.fillRect(cx-r*.85,cy-r*.85,r*1.7,r*1.7); x.globalAlpha=1; return; }
   switch(s){
     case 'SEVEN': if(r>5){ x.font='900 '+(r*2.3)+'px Georgia,serif'; x.textAlign='center'; x.textBaseline='middle'; x.fillText('7',cx,cy+r*.1); } else x.fillRect(cx-r,cy-r*1.1,r*2,r*2.2); break;
