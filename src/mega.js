@@ -1,6 +1,6 @@
 /* ============================== MEGA MACHINE 20 x 50 ============================== */
 /* An admin gift: N free spins on a 20 reel x 50 row machine (portrait, made for phones: 1,000 symbols per spin). Wins are chains of the same symbol that start on reel 1 (any row) and may step one row up/down per reel. */
-const MG_C=20, MG_R=50, MG_ASP=1.12, MG_SCAT=30, MG_K=1700;
+const MG_C=20, MG_R=50, MG_ASP=1.12, MG_SCAT=27, MG_K=450;
 const MG_SYMS=['SEVEN','DIAMOND','CROWN','BAR','BELL','LEMON','CHERRY','WILD','SCATTER'];
 const MG_W={SEVEN:3,DIAMOND:5,CROWN:6.5,BAR:8.5,BELL:11,LEMON:15,CHERRY:17,WILD:2.4,SCATTER:1.5};
 const MG_B={SEVEN:60,DIAMOND:30,CROWN:18,BAR:11,BELL:7,LEMON:3.5,CHERRY:2};
@@ -19,7 +19,7 @@ function mgEval(g,bet){
     const amount=Math.floor(Math.min(sym==='SEVEN'&&L>=MG_C?bet*20000:bet*mgPay(sym,L,starts),bet*20000)); wins.push({sym,L,starts,amount,path}); total+=amount;
   }
   let scat=0; for(const c of g) for(const s of c) if(s==='SCATTER') scat++;
-  const sp=scat>=MG_SCAT?Math.floor(bet*(scat-MG_SCAT+10)*4):0, extra=scat>=MG_SCAT?5+Math.floor((scat-MG_SCAT)/3)*2:0;
+  const sp=scat>=MG_SCAT?Math.floor(bet*(scat-MG_SCAT+10)*6):0, extra=scat>=MG_SCAT?8+Math.floor((scat-MG_SCAT)/2)*3:0;
   wins.sort((a,b)=>b.amount-a.amount);
   return {wins,total:total+sp,lineTotal:total,scat,scatPay:sp,extra};
 }
@@ -38,7 +38,7 @@ function mgForced(mode){
 window.MGK={eval:mgEval,grid:mgGrid,forced:mgForced};
 setTimeout(()=>{ MGK.offer=megaOffer; MGK.open=megaOpen; MGK.state=mg; },0);
 
-const mg={active:false,offering:false,left:0,bet:0,total:0,done:0,grid:null,busy:false,auto:false,turbo:false,z:1,zt:1,cx:0,cy:0,W:0,H:0,dpr:1,raf:0,cols:[],hl:null,intro:null,drag:null,floats:[],prev:'slots',parents:null,ending:false,stars:null,lastStop:0,follow:true,zi:0};
+const mg={active:false,offering:false,left:0,bet:0,total:0,done:0,grid:null,busy:false,auto:false,turbo:false,z:1,zt:1,cx:0,cy:0,W:0,H:0,dpr:1,raf:0,cols:[],hl:null,intro:null,drag:null,floats:[],prev:'slots',parents:null,ending:false,stars:null,lastStop:0,follow:true,zi:0,plan:null,t0:0,seed:0,landed:0,scN:0};
 const MG_ZOOMS=[1,3,6,0];   /* 0 = whole machine */
 const mgFitZ=()=>Math.min(1,(mg.H*.97)/(MG_R*(mg.W/MG_C)*MG_ASP));
 const mgZT=()=>MG_ZOOMS[mg.zi]||mgFitZ();
@@ -84,7 +84,7 @@ function megaOffer(n,resume){ n=Math.max(1,Math.min(500,Math.floor(n)||0)); if(!
     ui.mg={left:n,bet:state.bet}; save(); }; go(); }
 
 /* ---------- open / run / close ---------- */
-function megaOpen(n){ if(mg.active) return; mg.active=true; mg.prev=game; mg.left=n; mg.bet=Math.max(1,state.bet); mg.total=0; mg.done=0; mg.busy=false; mg.auto=false; mg.ending=false; mg.zi=0; mg.zt=1; mg.hl=null; mg.mmOn=false; mg.cx=MG_C/2; mg.cy=MG_R/2; mg.floats=[]; mg.cols=Array.from({length:MG_C},()=>({mode:'idle',pos:0,stopAt:0,bt:0}));
+function megaOpen(n){ if(mg.active) return; mg.active=true; mg.prev=game; mg.left=n; mg.bet=Math.max(1,state.bet); mg.total=0; mg.done=0; mg.busy=false; mg.auto=false; mg.ending=false; mg.zi=0; mg.zt=1; mg.hl=null; mg.mmOn=false; mg.cx=MG_C/2; mg.cy=MG_R/2; mg.floats=[]; mg.cols=Array.from({length:MG_C},(_,i)=>({i,mode:'idle',u:null,old:null,fin:null}));
   mg.grid=mgGrid(); ui.mg={left:n,bet:mg.bet}; save();
   const el=$('#mega'); el.hidden=false; el.className='opening'; $('#mgEnd').classList.remove('on'); $('#mgFeed').innerHTML=''; $('#mgMsg').textContent='Hold on tight...';
   const host=$('#megafx'); mg.parents=['banner','flash','ring','rays'].map(id=>{ const e=$('#'+id); const p=e.parentNode, nx=e.nextSibling; host.appendChild(e); return [e,p,nx]; });
@@ -99,10 +99,10 @@ async function mgFinish(early){ if(mg.ending) return; mg.ending=true; mg.auto=fa
 const mgWait=ms=>new Promise(r=>setTimeout(r,ms));
 async function mgSpin(){ if(!mg.active||mg.busy||mg.left<=0||mg.ending||mg.intro) return; mg.busy=true; mg.left--; mg.done++; { const h=$('#mgHint'); if(h) h.classList.add('off'); } ui.mg={left:mg.left,bet:mg.bet}; mg.hl=null; $('#mgFeed').innerHTML=''; mgPaint();
   const mode=GMF.mg; if(mode&&!GMF.mgSticky){ GMF.mg=null; window.__dbgRefresh&&__dbgRefresh(); }
-  const grid=mode?mgForced(mode):mgGrid(), ev=mgEval(grid,mg.bet), now=performance.now(), tb=mg.turbo?.45:1, base=now+900*tb, step=70*tb; mg.grid=grid;
-  mg.cols.forEach((c,i)=>{ c.mode='spin'; c.pos=Math.random()*50; c.stopAt=base+i*step; c.bt=0; }); mg.lastStop=base+(MG_C-1)*step; mg.follow=true;
-  $('#mgMsg').textContent='Spinning 1,000 symbols...'; Snd.tone&&Snd.tone(180,.5,'sawtooth',.04); Hap.go([30,30,30,30,30,30,30,30]);
-  const total=mg.lastStop-now+450; await mgWait(total);
+  const grid=mode?mgForced(mode):mgGrid(), ev=mgEval(grid,mg.bet), old=mg.grid; mg.grid=grid; mg.seed++; mg.landed=0; mg.scN=0; mg.plan=mgPlan(grid); mg.t0=performance.now()+60; mg.follow=true;
+  mg.cols.forEach((c,i)=>{ c.mode='spin'; c.u=mg.plan[i]; c.old=old[i]; c.fin=grid[i]; });
+  $('#mgMsg').textContent='Spinning 1,000 symbols...'; Snd.spinStart&&Snd.spinStart(); Hap.go([22,40,32,40,22]);
+  const total=Math.max(...mg.plan.map(u=>u.start+u.T))+MG_SETTLE+260; await mgWait(total+60); Snd.whirrStop&&Snd.whirrStop(); Snd.tensionStop&&Snd.tensionStop();
   const pay=ev.total, bet=mg.bet, before=state.bal; mg.hl={ev,t:performance.now()};
   if(pay>0){ state.bal+=pay; S.paid=(S.paid||0)+pay; if(pay>S.best) S.best=pay; S.mgWon=(S.mgWon||0)+pay; }
   S.mgSpins=(S.mgSpins||0)+1; mg.total+=pay; if(ev.extra) mg.left+=ev.extra;
@@ -115,6 +115,38 @@ async function mgSpin(){ if(!mg.active||mg.busy||mg.left<=0||mg.ending||mg.intro
   mg.busy=false; mgPaint();
   if(mg.left<=0){ await mgWait(500); mgFinish(); } else if(mg.auto&&mg.active&&!mg.ending) setTimeout(mgSpin,300); }
 function mgFeed(ev){ const f=$('#mgFeed'); f.innerHTML=''; ev.wins.slice(0,5).forEach(w=>{ const d=document.createElement('div'); const i=document.createElement('i'); i.style.background=MG_COL[w.sym]; const a=document.createElement('span'); a.textContent=w.sym.charAt(0)+w.sym.slice(1).toLowerCase()+' ×'+w.L+(w.starts>1?'  ('+w.starts+' starts)':''); const b=document.createElement('b'); b.textContent='+'+fmt(w.amount); d.append(i,a,b); f.appendChild(d); }); if(ev.wins.length>5){ const d=document.createElement('div'); d.className='more'; d.textContent='+ '+(ev.wins.length-5)+' more chains'; f.appendChild(d); } if(ev.scatPay){ const d=document.createElement('div'); const i=document.createElement('i'); i.style.background=MG_COL.SCATTER; const a=document.createElement('span'); a.textContent=ev.scat+' scatters'; const b=document.createElement('b'); b.textContent='+'+fmt(ev.scatPay); d.append(i,a,b); f.appendChild(d); } }
+
+
+/* ---------- reel physics: the same motion as the normal machine (pull-back, acceleration, cruise, ease-out landing, overshoot, anticipation) ---------- */
+const MG_TP=120, MG_TA=260, MG_SETTLE=260;
+function mgPlan(grid){
+  const scat=grid.map(c=>c.filter(s=>s==='SCATTER').length), tot=scat.reduce((a,b)=>a+b,0), near=tot>=MG_SCAT-4, plan=[]; let prev=0;
+  for(let c=0;c<MG_C;c++){
+    const start=c*55; let stop=Math.max(1150+c*85,prev+85), dB=680, p=3, hot=null;
+    if(near&&c>=MG_C-6){ const ext=560; stop=Math.max(stop,prev+ext); dB=ext; p=5; hot={ext,strong:c>=MG_C-3}; }
+    stop=Math.max(stop,start+MG_TP+MG_TA+dB+80);
+    const T=stop-start, dAc=T-MG_TP-MG_TA-dB, pull=.2, sum=MG_TA/2+dAc+dB/p, N=Math.max(MG_R+10,Math.round(.028*sum-pull)), v=(N+pull)/sum;
+    plan.push({c,start,stop,T,dAc,dB,p,hot,N,v,pull,landed:false,landT:0,lastD:0,d:0,lv:0,hotOn:false});
+    prev=stop; }
+  return plan;
+}
+function mgD(u,t){
+  if(t<=0) return 0; if(t<MG_TP) return -u.pull*easeOut2(t/MG_TP);
+  let yb=-u.pull, tt=t-MG_TP; if(tt<MG_TA){ const k=tt/MG_TA; return yb+u.v*MG_TA*k*k/2; }
+  yb+=u.v*MG_TA/2; tt-=MG_TA; if(tt<u.dAc) return yb+u.v*tt;
+  yb+=u.v*u.dAc; tt-=u.dAc; const k=Math.min(1,tt/u.dB); return yb+(u.v*u.dB/u.p)*(1-Math.pow(1-k,u.p));
+}
+/* what symbol sits at strip index j of a spinning column: the old board, filler, then the new board */
+function mgStripSym(col,j){ const u=col.u; if(j>=u.N&&j<u.N+MG_R) return col.old[j-u.N]; if(j>=0&&j<MG_R) return col.fin[j]; return mgHash(col.i,j+mg.seed*977); }
+function mgLand(c,now){
+  const col=mg.cols[c], u=col.u; u.landed=true; u.landT=now; col.mode='settle'; mg.landed++;
+  Snd.reelStop&&Snd.reelStop(c%5); Hap.go([10]);
+  const n=col.fin.filter(s=>s==='SCATTER').length; if(n){ mg.scN+=n; Snd.scatter&&Snd.scatter(Math.min(12,Math.round(mg.scN/3))); }
+  if(col.fin.includes('WILD')) Snd.wildLand&&Snd.wildLand();
+  if(u.hot){ u.hotOn=false; Snd.tensionStop&&Snd.tensionStop(); }
+  const nx=mg.plan[c+1]; if(nx&&nx.hot){ nx.hotOn=true; Snd.tensionStart&&Snd.tensionStart(nx.hot.ext/1000,nx.hot.strong); }
+  if(mg.landed===MG_C){ Snd.whirrStop&&Snd.whirrStop(); }
+}
 
 /* ---------- drawing ---------- */
 function mgSym(x,s,cx,cy,w,h,a){ const r=Math.min(w,h*1.25)*.4; x.globalAlpha=a; const col=MG_COL[s]; x.fillStyle=col; x.strokeStyle=col;
@@ -153,11 +185,20 @@ function mgDraw(now,dt){ const cv=$('#mgCv'); if(!cv||!mg.W) return; const x=cv.
   const win=mg.hl?mg.hl.ev:null, wset=new Set(); if(win) win.wins.forEach(w=>w.path.forEach((rows,c)=>rows.forEach(r=>wset.add(c*64+r))));
   const hlA=win?.55+.45*Math.sin(now/170):0, small=cw<9;
   for(let c=c0;c<=c1;c++){ const col=mg.cols[c], px=bx+c*cw;
-    if(col&&col.mode==='spin'){ x.globalAlpha=1; col.pos+=dt*(mg.turbo?34:22); const f=col.pos%1, base=Math.floor(col.pos); x.save(); x.beginPath(); x.rect(px,oy,cw,ch*MG_R); x.clip();
-      for(let i=r0-1;i<=r1+1;i++){ const sy=oy+(i+f)*ch; x.fillStyle='rgba(30,22,60,.6)'; x.fillRect(px+gap/2,sy+gap/2,cw-gap,ch-gap); mgSym(x,mgHash(c,base-i),px+cw/2,sy+ch/2,cw,ch,.55); }
-      const lg=x.createLinearGradient(0,oy,0,oy+ch*MG_R); lg.addColorStop(0,'rgba(180,140,255,.18)'); lg.addColorStop(.5,'rgba(255,255,255,.05)'); lg.addColorStop(1,'rgba(180,140,255,.18)'); x.fillStyle=lg; x.fillRect(px,oy,cw,ch*MG_R); x.restore();
-      if(now>=col.stopAt){ col.mode='stop'; col.bt=now; Snd.tone&&Snd.tone(240*Math.pow(2,(c%10)/12),.05,'triangle',.02); if(c%3===0) Hap.go([4]); } continue; }
-    const bounce=col&&col.mode==='stop'?Math.max(0,1-(now-col.bt)/260):0, by=-ch*.5*bounce*bounce;
+    if(col&&(col.mode==='spin'||col.mode==='settle')){ x.globalAlpha=1; const u=col.u, t=now-mg.t0-u.start; let d;
+      if(col.mode==='settle'){ const q=Math.min(1,(now-u.landT)/MG_SETTLE); d=u.N+.1*Math.sin(q*Math.PI)*(1-q); if(q>=1){ col.mode='stop'; } }
+      else { d=mgD(u,t); if(t>=u.T) mgLand(c,now); }
+      const rem=u.N-d, sp=Math.abs(d-u.lastD)/Math.max(.001,dt); u.lastD=d; u.lv=col.mode==='spin'?(sp>22?3:sp>11?2:sp>4.5?1:0):0; const lv=u.lv, ghost=lv>=2&&!LITE&&cw>=9;
+      x.save(); x.beginPath(); x.rect(px,oy,cw,ch*MG_R); x.clip(); const j0=Math.floor(r0+rem)-1, j1=Math.ceil(r1+rem)+1;
+      for(let j=j0;j<=j1;j++){ const sy=oy+(j-rem)*ch, sym=mgStripSym(col,j), pop=col.mode==='settle'||col.mode==='stop'?Math.max(0,1-(now-u.landT)/320):0, special=pop>0&&(sym==='WILD'||sym==='SCATTER'||sym==='SEVEN');
+        x.fillStyle=lv?'rgba(30,22,60,.6)':'rgba(14,12,34,.72)'; x.fillRect(px+gap/2,sy+gap/2,cw-gap,ch-gap);
+        if(special){ x.save(); x.translate(px+cw/2,sy+ch/2); x.scale(1+.28*pop,1-.2*pop); x.shadowColor='#fff3b8'; x.shadowBlur=14*pop; mgSym(x,sym,0,0,cw,ch,1); x.restore(); }
+        else if(ghost){ const off=lv*.16*ch; mgSym(x,sym,px+cw/2,sy+ch/2-off,cw,ch,.2); mgSym(x,sym,px+cw/2,sy+ch/2+off,cw,ch,.2); mgSym(x,sym,px+cw/2,sy+ch/2,cw,ch,.62); }
+        else mgSym(x,sym,px+cw/2,sy+ch/2,cw,ch,lv?[.92,.8,.66,.55][lv]:.95); }
+      if(lv){ const lg=x.createLinearGradient(0,oy,0,oy+ch*MG_R); lg.addColorStop(0,'rgba(180,140,255,.20)'); lg.addColorStop(.5,'rgba(255,255,255,'+(.03*lv)+')'); lg.addColorStop(1,'rgba(180,140,255,.20)'); x.fillStyle=lg; x.fillRect(px,oy,cw,ch*MG_R); }
+      if(u.hotOn&&col.mode==='spin'){ x.strokeStyle='rgba(255,226,140,'+(.5+.5*Math.sin(now/90))+')'; x.lineWidth=2; x.shadowColor='#ffd34d'; x.shadowBlur=16; x.strokeRect(px+1,oy+1,cw-2,ch*MG_R-2); }
+      x.restore(); continue; }
+    const bounce=0, by=0;
     for(let r=r0;r<=r1;r++){ let alpha=1; if(mg.intro){ const dx=(c-(MG_C-1)/2)/(MG_C/2), dy=(r-(MG_R-1)/2)/(MG_R/2); alpha=Math.max(0,Math.min(1,(k*1.7-Math.hypot(dx,dy))/.4)); if(alpha<=0) continue; }
       const py=rowY(r)+by, s=mg.grid?mg.grid[c][r]:mgHash(c,r), inWin=wset.has(c*64+r); x.globalAlpha=alpha;
       x.fillStyle=inWin?`rgba(255,226,140,${.18+.3*hlA})`:'rgba(14,12,34,.72)'; x.fillRect(px+gap/2,py+gap/2,cw-gap,ch-gap);
@@ -169,7 +210,7 @@ function mgDraw(now,dt){ const cv=$('#mgCv'); if(!cv||!mg.W) return; const x=cv.
   if(win){ win.wins.slice(0,12).forEach((w,wi)=>{ const pts=[]; let prev=null; w.path.forEach((rows,c)=>{ let r=rows[0]; if(prev!=null) r=rows.reduce((b,q)=>Math.abs(q-prev)<Math.abs(b-prev)?q:b,rows[0]); prev=r; pts.push([bx+c*cw+cw/2,rowY(r)+ch/2]); }); x.save(); x.strokeStyle=MG_COL[w.sym]; x.lineWidth=Math.max(1.3,cw*.13); x.lineJoin='round'; x.shadowColor=MG_COL[w.sym]; x.shadowBlur=10; x.globalAlpha=.5+.4*Math.sin(now/200+wi); x.beginPath(); pts.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1])); x.stroke(); x.restore(); }); }
   /* mini map: the whole 20 x 50 board at a glance, wins in gold, the camera as a frame; tap or drag it to jump */
   if(mg.mmOn){ const m=mgMM(), u=m.w/MG_C, v=m.h/MG_R; x.save(); x.globalAlpha=.9; x.fillStyle='rgba(6,3,20,.78)'; x.fillRect(m.x-3,m.y-3,m.w+6,m.h+6); x.strokeStyle='rgba(255,214,120,.55)'; x.lineWidth=1; x.strokeRect(m.x-3,m.y-3,m.w+6,m.h+6);
-    for(let c=0;c<MG_C;c++) for(let r=0;r<MG_R;r++){ const w=wset.has(c*64+r); x.fillStyle=w?'#ffd34d':(mg.grid&&mg.cols[c].mode!=='spin'?MG_COL[mg.grid[c][r]]:'#4a3f7a'); x.globalAlpha=w?1:.42; x.fillRect(m.x+c*u,m.y+r*v,u-.4,v-.4); }
+    for(let c=0;c<MG_C;c++) for(let r=0;r<MG_R;r++){ const w=wset.has(c*64+r); x.fillStyle=w?'#ffd34d':(mg.grid&&mg.cols[c].mode==='stop'||mg.cols[c].mode==='idle'?MG_COL[mg.grid[c][r]]:'#4a3f7a'); x.globalAlpha=w?1:.42; x.fillRect(m.x+c*u,m.y+r*v,u-.4,v-.4); }
     x.globalAlpha=1; x.strokeStyle='#fff'; x.lineWidth=1.2; x.strokeRect(m.x+(mg.cx-W/cw/2)*u,m.y+(mg.cy-H/ch/2)*v,Math.min(MG_C,W/cw)*u,Math.min(MG_R,H/ch)*v); x.restore(); }
   /* floating win text */
   mg.floats=mg.floats.filter(f=>now-f.t<1800); mg.floats.forEach(f=>{ const q=(now-f.t)/1800; x.save(); x.globalAlpha=1-q*q; x.fillStyle='#fff3b8'; x.shadowColor='#ffcf5a'; x.shadowBlur=14; x.font='900 '+Math.round(26*f.big)+'px Barlow Condensed,Arial Narrow,sans-serif'; x.textAlign='center'; x.fillText(f.txt,W/2,H*.5-q*50); x.restore(); });

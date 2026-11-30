@@ -52,7 +52,7 @@ Mobile behaviour is handled by the `mobileLock` block in `v3.js`: it fixes `html
 
 ## Mega 20x50
 
-`mega.js` mounts `#mega`, a full-screen overlay with a canvas. The pure core (`mgGrid`, `mgEval`, `mgPay`, `mgForced`) is separate from rendering and exposed as `MGK` for tests. A win is a chain of one symbol starting on reel 1 (any of 50 rows) that may step one row per reel; wilds substitute from reel 2; 30+ scatters pay and add spins; a full 20 reel chain of sevens is the capped jackpot. Camera centre is in cell units, drawing is culled to the visible cells, a mini map handles jumping around the 50 row board. The admin command `{k:'mega',n}` (n clamped to 1-500) only calls `megaOffer`, which needs the player to accept the "Are you crazy?" dialog; `ui.mg` lets an unfinished gift resume.
+`mega.js` mounts `#mega`, a full-screen overlay with a canvas. The pure core (`mgGrid`, `mgEval`, `mgPay`, `mgForced`) is separate from rendering and exposed as `MGK` for tests. A win is a chain of one symbol starting on reel 1 (any of 50 rows) that may step one row per reel; wilds substitute from reel 2; 27+ scatters pay and add spins; a full 20 reel chain of sevens is the capped jackpot. Camera centre is in cell units, drawing is culled to the visible cells, a mini map handles jumping around the 50 row board. The admin command `{k:'mega',n}` (n clamped to 1-500) only calls `megaOffer`, which needs the player to accept the "Are you crazy?" dialog; `ui.mg` lets an unfinished gift resume.
 
 ## Debug panel
 
