@@ -14,7 +14,7 @@ http.createServer((req,res)=>{ res.setHeader('Access-Control-Allow-Origin','*');
     if(ep==='accounts:delete'){ return send(200,{}); } return send(404,{}); }
   if(u.pathname==='/tk'){ const p=new URLSearchParams(body); const uid=byRt.get(p.get('refresh_token')); if(!uid) return send(400,{error:{message:'INVALID_REFRESH_TOKEN'}}); const x=issue({uid}); return send(200,{id_token:x.idToken,refresh_token:x.refreshToken,user_id:uid,expires_in:'3600'}); }
   const tok=u.searchParams.get('auth'); const uid=tok&&byTok.get(tok); const auth=uid?{uid}:null; const path=u.pathname.replace(/\.json$/,'');
-  if(req.method==='GET'){ if((req.headers.accept||'').includes('text/event-stream')){ res.writeHead(200,{'Content-Type':'text/event-stream'}); return res.write('event: put\ndata: {"path":"/","data":null}\n\n'); }
+  if(req.method==='GET'){ if((req.headers.accept||'').includes('text/event-stream')){ res.writeHead(200,{'Content-Type':'text/event-stream'}); if(!sim.canRead(path,auth)){ res.write('event: cancel\ndata: "Permission denied"\n\n'); return res.end(); } const parts=path.split('/').filter(Boolean); let o=sim.DB; for(const k of parts){ o=o==null?null:o[k]; } return res.write('event: put\ndata: '+JSON.stringify({path:'/',data:o==null?null:o})+'\n\n'); }
     if(!sim.canRead(path,auth)) return send(401,{error:'Permission denied'}); const parts=path.split('/').filter(Boolean); let o=sim.DB; for(const k of parts){ o=o==null?null:o[k]; } return send(200,o===undefined?null:o); }
   let v=j(); let r;
   if(req.method==='PUT') r=sim.write(path,v,auth,false); else if(req.method==='PATCH') r=sim.write(path,v,auth,true); else if(req.method==='DELETE') r=sim.write(path,null,auth,false);

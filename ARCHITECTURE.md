@@ -7,9 +7,9 @@
 `src/build.py` reads the page shell `src/gilded-sevens.html`, patches its markup, and produces one document:
 
 1. HTML head and body are taken from the shell and patched with `rep(old, new)` (asserting each anchor exists).
-2. CSS is appended in order: `v3.css`, `bj.css`, `games.css`, `plinko.css`.
+2. CSS is appended in order: `v3.css`, `bj.css`, `games.css`, `plinko.css`, `mega.css`.
 3. JavaScript starts from `v3.js`. Two markers are replaced by splicing in other modules:
-   - `/*@@BJ@@*/` becomes `bj.js`, `games.js`, then `plinko.js`.
+   - `/*@@BJ@@*/` becomes `bj.js`, `games.js`, `plinko.js`, then `mega.js`.
    - `/*@@ONLINE@@*/` becomes `online.js` followed by `admin.js`. In `admin.js` the placeholder `/*@@ADMPUB@@*/null` is replaced by the public key from `admin_pub.json`.
 4. The result is written to `src/99g1c.html` (a fragment, git-ignored) and wrapped into `index.html` with a minimal head.
 
@@ -48,7 +48,11 @@ Mobile behaviour is handled by the `mobileLock` block in `v3.js`: it fixes `html
 
 ## Plinko
 
-`plinko.js` mounts `#pl` (a `.gm` overlay) and a wide lobby tile. `plTable(risk,rows)` builds the multiplier table from an edge value and a shape exponent chosen so the return is about 97% (`PLK.table/rtp/sim` are exposed for tests). `plDrop()` decides the slot first (binomial path, or `GMF.pl` when forced), computes the payout and then animates the ball along that path; landing credits the balance and queues `gmWin` for big hits. Several balls can be in flight, so `gmBusy()` counts them. Risk, rows, bet and speed are stored in `ui.pl`.
+`plinko.js` mounts `#pl` (a `.gm` overlay) and a wide lobby tile. `plTable(risk,rows)` builds the multiplier table from an edge value and a shape exponent chosen so the fair return is about 97% (the player-facing default is a luck tilt of 145%: `plTilt`/`plLuckSlot`, stored as `ui.pl.lk`; `PLK.table/rtp/sim` are exposed for tests). `plDrop()` decides the slot first (binomial path, or `GMF.pl` when forced), computes the payout and then animates the ball along that path; landing credits the balance and queues `gmWin` for big hits. Several balls can be in flight, so `gmBusy()` counts them. Risk, rows, bet, speed and luck are stored in `ui.pl`. A cooldown (`plCd`, 560 ms divided by speed) separates drops; clicks during it fill a queue (`plPress`, drained by `plPump`).
+
+## Mega 20x50
+
+`mega.js` mounts `#mega`, a full-screen overlay with a canvas. The pure core (`mgGrid`, `mgEval`, `mgPay`, `mgForced`) is separate from rendering and exposed as `MGK` for tests. A win is a chain of one symbol starting on reel 1 (any of 50 rows) that may step one row per reel; wilds substitute from reel 2; 30+ scatters pay and add spins; a full 20 reel chain of sevens is the capped jackpot. Camera centre is in cell units, drawing is culled to the visible cells, a mini map handles jumping around the 50 row board. The admin command `{k:'mega',n}` (n clamped to 1-500) only calls `megaOffer`, which needs the player to accept the "Are you crazy?" dialog; `ui.mg` lets an unfinished gift resume.
 
 ## Debug panel
 
@@ -98,7 +102,7 @@ An email login is a Firebase email/password user; the password is the PBKDF2 out
 
 ### Remote control
 
-Commands in `/cmd/<uid>` can only be written by an admin (rules) and are also signed with ECDSA P-256 against the public key in `admin.js`; the private key is never in this repository. Commands older than 60 seconds wait for the next user gesture, may be queued up to 14 days, and are protected from replay by a signature log. Debug tooling is hidden from online play unless the owner's nickname is used (`olLocked`); that check is only a UI convenience, the rules and signatures are the security boundary.
+Commands in `/cmd/<uid>` can only be written by an admin (rules) and are also signed with ECDSA P-256 against the public key in `admin.js`; the private key is never in this repository. Players on the Claude artifact join both the artifact room and the Firebase channel, so the admin sees players on either site. If Firebase refuses `/live` to the admin (the signed-in user id is not listed under `/admins`) the admin tab shows the id and the exact console step. Commands older than 60 seconds wait for the next user gesture, may be queued up to 14 days, and are protected from replay by a signature log. Debug tooling is hidden from online play unless the owner's nickname is used (`olLocked`); that check is only a UI convenience, the rules and signatures are the security boundary.
 
 ## Testing
 

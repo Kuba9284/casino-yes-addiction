@@ -29,6 +29,12 @@ t('row with huge nick rejected',R.write('players/bob',{...row('x'.repeat(40))},B
 t('row with negative balance rejected',R.write('players/bob',{...row('bob'),bal:-5},B).ok,false);
 t('row with extra field rejected',R.write('players/bob',{...row('bob'),evil:'<script>'},B).ok,false);
 t('row missing nick rejected',R.write('players/bob',{bal:1,t:1},B).ok,false);
+const C={uid:'carol'};
+t('carol writes her row',R.write('players/carol',row('carol'),C).ok,true);
+t('admin cannot edit a player row',R.write('players/carol',{...row('carol'),bal:9e9},ADM).ok,false);
+t('non-admin cannot delete a ghost row',R.write('players/carol',null,B).ok,false);
+t('admin can delete a ghost row',R.write('players/carol',null,ADM).ok,true);
+t('anon cannot delete a row',R.write('players/alice',null,NO).ok,false);
 // feed
 t('authed can post a valid feed item',R.write('feed/f1',{nick:'bob',game:'slots',amt:1000,t:Date.now()},B).ok,true);
 t('feed item cannot be overwritten',R.write('feed/f1',{nick:'bob',game:'slots',amt:9e12,t:Date.now()},B).ok,false);

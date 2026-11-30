@@ -1,5 +1,5 @@
 /* ============================== ROULETTE + CAT RACING ============================== */
-const GMF={rl:null,cr:null,pl:null,rlSticky:false,crSticky:false,plSticky:false,crPhoto:false}; window.GMF=GMF;
+const GMF={rl:null,cr:null,pl:null,rlSticky:false,crSticky:false,plSticky:false,crPhoto:false,mg:null,mgSticky:false}; window.GMF=GMF;
 const gmAb=n=>n>=1e6?(+(n/1e6).toFixed(2))+'M':n>=1e3?(+(n/1e3).toFixed(1))+'K':String(n);
 const GM_CHIPS=[[1000,'#2f6fd0'],[5000,'#d9263f'],[10000,'#25272b'],[50000,'#7a35d6'],[100000,'#e0ad40'],[250000,'#12985f']];
 const GM_ICON_MENU='<svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>', GM_ICON_LOBBY='<svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg>';
@@ -26,7 +26,7 @@ async function gmWin(pay,bet,from){
   ban.classList.add('out'); $('#rays').classList.remove('on'); await sleep(450); if(tok===state.presId) ban.className=''; return tok===state.presId;
 }
 function gmWinClear(){ state.presId++; $('#banner').className=''; $('#rays').classList.remove('on'); }
-function gmBusy(){ return !!(rl.busy||cr.busy||pl.balls.length||pl.bn); }
+function gmBusy(){ return !!(rl.busy||cr.busy||pl.balls.length||pl.bn||(typeof mg!=='undefined'&&(mg.active||mg.offering))); }
 function gmEnter(g){
   wake(); Snd.click(); if(!window.__olGate(()=>gmEnter(g))) return; game=g; $('#welcome').className='gone';
   $('#stage').hidden=true; $('#bj').hidden=true; ['rl','cr','pl'].forEach(k=>{ const e=$('#'+k); if(e) e.hidden=g!==k; }); const host=$('#'+g+'fx'); ['banner','flash','ring','rays'].forEach(id=>host.appendChild($('#'+id)));

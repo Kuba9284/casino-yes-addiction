@@ -25,3 +25,14 @@
 .gtile.gwide .gtxt span{display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; font-size:11px}
 @media (max-height:700px){ .gtile.gwide .gtxt span{display:none} .gtile.gwide{padding:6px 12px} .gtile.gwide .gart svg{width:78px; height:52px} #plCv{height:clamp(220px,40vh,440px)} }
 @media (prefers-reduced-motion:reduce){ #pl::before,.plBoard::after{animation:none} }
+
+.plBoard{--lc:rgba(255,214,120,1); transition:box-shadow .5s,border-color .5s}
+.plBoard{border-color:color-mix(in srgb,var(--lc) 55%,var(--brass-lo)); box-shadow:0 0 calc(16px + 34px*var(--heat)) color-mix(in srgb,var(--lc) calc(14% + 40%*var(--heat)),transparent),inset 0 0 26px rgba(120,140,255,.14)}
+.plBoard.hot::before{content:''; position:absolute; inset:0; z-index:1; pointer-events:none; border-radius:inherit; box-shadow:inset 0 0 34px rgba(255,140,50,.55),inset 0 -30px 40px rgba(255,90,30,.35); animation:plFire .7s ease-in-out infinite alternate}
+@keyframes plFire{from{opacity:.55; filter:hue-rotate(-10deg)} to{opacity:1; filter:hue-rotate(15deg)}}
+.plBoard.punch{animation:plPunch .55s cubic-bezier(.2,.9,.3,1.3)}
+@keyframes plPunch{0%{transform:scale(1)} 25%{transform:scale(1.03); filter:brightness(1.35)} 100%{transform:scale(1); filter:none}}
+#plDrop{position:relative; overflow:hidden}
+#plDrop.cd{opacity:.8}
+#plDrop.cd::after{content:''; position:absolute; left:0; bottom:0; height:100%; width:calc(var(--cd,0)*100%); background:rgba(0,0,0,.38); pointer-events:none; transition:none}
+.plBoard::after{z-index:2}

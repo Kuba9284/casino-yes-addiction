@@ -15,7 +15,9 @@ const PAY={
 };
 for(const s in PAY) for(const k in PAY[s]) PAY[s][k]=Math.round(PAY[s][k]*1.1);
 const SC_PAY={3:2,4:10,5:50}, SC_SPINS={3:10,4:15,5:20};
-const LINES=[[1,1,1,1,1],[0,0,0,0,0],[2,2,2,2,2],[0,1,2,1,0],[2,1,0,1,2],[0,0,1,2,2],[2,2,1,0,0],[1,0,0,0,1],[1,2,2,2,1],[1,0,1,2,1]];
+const LINES=[[1,1,1,1,1],[0,0,0,0,0],[2,2,2,2,2],[0,1,2,1,0],[2,1,0,1,2],[0,0,1,2,2],[2,2,1,0,0],[1,0,0,0,1],[1,2,2,2,1],[1,0,1,2,1],
+  [1,1,0,1,1],[1,1,2,1,1],[0,1,1,1,0],[2,1,1,1,2],[0,2,0,2,0],[2,0,2,0,2],[1,0,1,0,1],[1,2,1,2,1],[0,0,2,0,0],[2,2,0,2,2]];
+const NL=LINES.length;
 const HI=['SEVEN','DIAMOND'];
 const WILD_REELS=[1,2,3];
 let RS=(Math.random()*4294967296)>>>0, VSEED=(Math.random()*4294967296)>>>0;
@@ -44,7 +46,7 @@ function expandWilds(g){
   return {g2,reels};
 }
 function evaluate(g,bet){
-  const lb=bet/10, wins=[]; let total=0;
+  const lb=bet/NL, wins=[]; let total=0;
   LINES.forEach((L,li)=>{
     const s=g[0][L[0]]; if(s==='SCATTER'||s==='WILD') return;
     let n=1; while(n<5){ const c=g[n][L[n]]; if(c===s||c==='WILD') n++; else break; }
@@ -87,7 +89,7 @@ function pickCombo(){ let x=R()*100; for(const c of LDW_COMBOS){ x-=c[2]; if(x<0
 function injectSmall(g0,bet,locked){
   locked=locked||new Set();
   for(let k=0;k<250;k++){
-    const g=g0.map(c=>c.slice()), [sym,n]=pickCombo(), L=LINES[rnd(10)]; let bad=false;
+    const g=g0.map(c=>c.slice()), [sym,n]=pickCombo(), L=LINES[rnd(NL)]; let bad=false;
     for(let r=0;r<5;r++){
       const key=`${r},${L[r]}`;
       if(r<n){ if(locked.has(key)){bad=true;break;} g[r][L[r]]=sym; }
@@ -104,8 +106,8 @@ function buildForced(mode){
     case 'jackpot': return {g:Array.from({length:5},()=>Array(3).fill('SEVEN'))};
     case 'mega': return fill('SEVEN',rnd(3),5);
     case 'big': return fill('DIAMOND',rnd(3),5);
-    case 'medium': { const g=randGrid(['CROWN',...NOSPEC]), L=LINES[rnd(10)]; for(let i=0;i<4;i++) g[i][L[i]]='CROWN'; return {g}; }
-    case 'small': { const g=randGrid(['BELL',...NOSPEC]), L=LINES[rnd(10)]; for(let i=0;i<3;i++) g[i][L[i]]='BELL'; return {g}; }
+    case 'medium': { const g=randGrid(['CROWN',...NOSPEC]), L=LINES[rnd(NL)]; for(let i=0;i<4;i++) g[i][L[i]]='CROWN'; return {g}; }
+    case 'small': { const g=randGrid(['BELL',...NOSPEC]), L=LINES[rnd(NL)]; for(let i=0;i<3;i++) g[i][L[i]]='BELL'; return {g}; }
     case 'ldw': return {g:randGrid(['SEVEN','DIAMOND','CROWN',...NOSPEC])};
     case 'nearmiss': { const [k,s]=teasePick(); return nearMiss(s,k); }
     case 'nearmiss_gem': return nearMiss('DIAMOND',2);
@@ -113,7 +115,7 @@ function buildForced(mode){
     case 'tease3': return nearMiss(['BAR','CLOVER','CROWN'][rnd(3)],3);
     case 'tease4': return nearMiss(['BAR','CLOVER'][rnd(2)],4);
     case 'nearmiss_scatter': return nearMissScatter();
-    case 'wild': { const g=randGrid(NOSPEC), L=LINES[rnd(10)]; [0,1,3].forEach(r=>g[r][L[r]]='SEVEN'); g[4][L[4]]=rndSym(['SEVEN',...NOSPEC],4); g[2][rnd(3)]='WILD'; return {g}; }
+    case 'wild': { const g=randGrid(NOSPEC), L=LINES[rnd(NL)]; [0,1,3].forEach(r=>g[r][L[r]]='SEVEN'); g[4][L[4]]=rndSym(['SEVEN',...NOSPEC],4); g[2][rnd(3)]='WILD'; return {g}; }
     case 'freespins': case 'freespins5': {
       const g=randGrid(NOSPEC), rs=mode==='freespins5'?[0,1,2,3,4]:[0,1,2,3,4].sort(()=>R()-.5).slice(0,3);
       rs.forEach(r=>{ g[r][rnd(3)]='SCATTER'; }); return {g};
@@ -454,7 +456,7 @@ const gtime=()=>(state.paused?pauseAt:performance.now())-pausedAcc;
 function setPaused(p){ if(p===state.paused) return; if(p){ pauseAt=performance.now(); state.paused=true; } else { pausedAcc+=performance.now()-pauseAt; state.paused=false; } }
 const sleep=ms=>new Promise(res=>{ let left=ms,last=performance.now(); (function t(){ const n=performance.now(); if(!state.paused) left-=n-last; last=n; if(left<=0) res(); else setTimeout(t,Math.min(left,50)); })(); });
 const fmt=n=>{ const neg=n<0; n=Math.abs(n); const d=Math.abs(n-Math.round(n))<.005?0:2; return (neg?'-':'')+'$'+n.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d}); };
-const LINE_COL=['#ffd86b','#7ef0b0','#6bc4ff','#ff7ab0','#c79bff','#ffa35c','#5ff0e6','#f4ff6b','#ff6b6b','#9cff7a'];
+const LINE_COL=['#ffd86b','#7ef0b0','#6bc4ff','#ff7ab0','#c79bff','#ffa35c','#5ff0e6','#f4ff6b','#ff6b6b','#9cff7a','#ffb3d9','#9fd0ff','#ffe08a','#b6ffd9','#d9b8ff','#ffc18a','#8af0ff','#e6ff9a','#ff9a9a','#baff9f'];
 const NAMES={SEVEN:'Sevens',DIAMOND:'Diamonds',STAR:'Stars',DICE:'Dice',HORSESHOE:'Horseshoes',MELON:'Melons',CROWN:'Crowns',CLOVER:'Clovers',BAR:'Bars',BELL:'Bells',PLUM:'Plums',LEMON:'Lemons',CHERRY:'Cherries'};
 const TIERS={win:['WIN!',.35],nice:['NICE WIN',.65],big:['BIG WIN',1],super:['SUPER WIN',1.4],mega:['MEGA WIN',1.9],jackpot:['JACKPOT',2.6]};
 const SUBS=['Winner','Another win','Lucky spin','You’re on a roll','Hot machine','Keep it rolling','Nice one'];
@@ -585,7 +587,7 @@ function quickStop(){
 function renderHUD(){
   document.querySelectorAll('.gbal').forEach(e=>e.textContent=fmt(state.balShown));
   const bb=$('#bjBal'); if(bb) bb.textContent=fmt(state.balShown);
-  $('#bal').textContent=fmt(state.balShown); $('#betv').textContent=fmt(state.bet); $('#perline').textContent=fmt(state.bet/10)+' per line';
+  $('#bal').textContent=fmt(state.balShown); $('#betv').textContent=fmt(state.bet); $('#perline').textContent=fmt(state.bet/NL)+' per line';
   $('#won').textContent=fmt(S.paid); $('#rate').textContent=S.spins?Math.round(S.wins/S.spins*100)+'%':'—';
   const net=$('#net'); net.hidden=!ui.reveal; if(ui.reveal){ const n=state.bal-START; net.textContent='Real net '+fmt(n); net.className='sub '+(n<0?'neg':'pos'); }
   $('#chGamble').disabled=!(state.lastWin&&!state.busy&&!state.fs); $('#chBuy').disabled=state.busy||!!state.fs;
@@ -667,13 +669,13 @@ function fxFrame(now){
   if(parts.length||bolts.length||now<rain||now<fount) requestAnimationFrame(fxFrame); else { fxOn=false; fc.clearRect(0,0,innerWidth,innerHeight); }
 }
 let shakeId=0;
-function shake(level){ const k=level*ui.shake*(reduced?.25:1); if(k<=0) return; Hap.go([Math.round(16+level*34),20,Math.round(10+level*24)]); const el=$(game==='bj'?'#bj':game==='rl'?'#rl':game==='cr'?'#cr':game==='pl'?'#pl':'#stage'), id=++shakeId, amp=9*k, dur=420+620*level, t0=performance.now(), rod=$('#arm .ar-rod'), ball=$('#arm .ar-ball');
+function shake(level){ const k=level*ui.shake*(reduced?.25:1); if(k<=0) return; Hap.go([Math.round(16+level*34),20,Math.round(10+level*24)]); const el=$(game==='bj'?'#bj':game==='rl'?'#rl':game==='cr'?'#cr':game==='pl'?'#pl':game==='mega'?'#mega':'#stage'), id=++shakeId, amp=9*k, dur=420+620*level, t0=performance.now(), rod=$('#arm .ar-rod'), ball=$('#arm .ar-ball');
   (function s(now){ if(id!==shakeId) return; const u=(now-t0)/dur; if(u>=1){ el.style.transform=''; if(rod){ rod.style.rotate=''; ball.style.translate=''; } return; } const a=Math.pow(1-u,1.3)*amp;
     el.style.transform=`translate(${(Math.random()*2-1)*a}px,${(Math.random()*2-1)*a}px) rotate(${(Math.random()*2-1)*a*.05}deg)`; requestAnimationFrame(s); })(t0); }
 function flash(){ const f=$('#flash'); f.classList.remove('go'); void f.offsetWidth; f.classList.add('go'); }
 function ring(){ const e=$('#ring'); e.classList.remove('go'); void e.offsetWidth; e.classList.add('go'); }
 function scrFlash(col,a){ const e=$('#scr'); e.style.background=col; e.style.setProperty('--a',a); e.classList.remove('go'); void e.offsetWidth; e.classList.add('go'); }
-function frameCenter(){ const r=(game==='bj'?$('#bjtable'):game==='rl'?$('#rlCv'):game==='cr'?$('#crCv'):game==='pl'?$('#plCv'):$('#frame')).getBoundingClientRect(); return {x:r.left+r.width/2,y:r.top+r.height/2,w:r.width}; }
+function frameCenter(){ const r=(game==='bj'?$('#bjtable'):game==='rl'?$('#rlCv'):game==='cr'?$('#crCv'):game==='pl'?$('#plCv'):game==='mega'?$('#mgCv'):$('#frame')).getBoundingClientRect(); return {x:r.left+r.width/2,y:r.top+r.height/2,w:r.width}; }
 
 /* ambient background */
 let ambN=0; const amb=$('#amb'), ac=amb.getContext('2d'); let dust=Array.from({length:70},()=>({x:Math.random(),y:Math.random(),r:.6+Math.random()*2.2,s:.02+Math.random()*.06,ph:Math.random()*6.28,b:Math.random()<.18}));
@@ -882,12 +884,12 @@ function openMenu(){ openModal({title:'99G1C menu',html:`<div class="tiles">${ti
   wire:c=>$$('[data-go]',c).forEach(b=>b.onclick=()=>{ const g=b.dataset.go; closeModal(); setTimeout(()=>({rules:()=>game==='bj'?openBjRules():openPaytable(),rewards:openRewards,board:openBoard,hist:openHistory,set:openSettings,resp:()=>openResponsible(),keys:openKeys,full:goFull})[g](),30); })}); }
 function goFull(){ try{ const p=document.documentElement.requestFullscreen?document.documentElement.requestFullscreen():null; if(p&&p.catch) p.catch(()=>toast('Fullscreen is not available here')); }catch(e){ toast('Fullscreen is not available here'); } }
 function openPaytable(){
-  const lb=state.bet/10, sy=Object.keys(PAY);
+  const lb=state.bet/NL, sy=Object.keys(PAY);
   const rows=sy.map(s=>{ const p=PAY[s]; return `<div><svg viewBox="0 0 100 100"><use href="#s-${s}"/></svg><dl>${Object.keys(p).map(k=>`<span>${k}×</span> ${fmt(p[k]*lb)}`).join('<br>')}</dl></div>`; }).join('')
    +`<div><svg viewBox="0 0 100 100"><use href="#s-WILD"/></svg><dl>Substitutes for all but scatter.<br><span>Expands</span> to fill its reel.</dl></div>`
    +`<div><svg viewBox="0 0 100 100"><use href="#s-SCATTER"/></svg><dl>${[3,4,5].map(k=>`<span>${k}×</span> ${fmt(SC_PAY[k]*state.bet)} + ${SC_SPINS[k]} free spins`).join('<br>')}</dl></div>`;
   const lines=LINES.map((L,i)=>{ const pts=L.map((r,c)=>`${12+c*19},${10+r*16}`).join(' '); return `<svg viewBox="0 0 100 52"><polyline points="${pts}" fill="none" stroke="${LINE_COL[i]}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><text x="3" y="10" font-size="9" fill="#9db3a6" font-family="sans-serif">${i+1}</text></svg>`; }).join('');
-  openModal({title:'Paytable & rules',html:`<p>Matches pay left to right on any of 10 lines. Prices shown for a ${fmt(state.bet)} bet (${fmt(lb)} per line).</p><div class="pt">${rows}</div><div class="lg">${lines}</div>
+  openModal({title:'Paytable & rules',html:`<p>Matches pay left to right on any of 20 lines. Prices shown for a ${fmt(state.bet)} bet (${fmt(lb)} per line).</p><div class="pt">${rows}</div><div class="lg">${lines}</div>
   <p class="note"><b>Free spins:</b> multiplier starts at x1 and grows by one every spin up to x10. Three or more scatters retrigger +5 spins. <b>Lucky wheel:</b> fills as you play and awards cash, free spins or a jackpot. <b>Buy bonus:</b> skip straight to a feature for a fixed price. <b>Gamble:</b> double a win on a red or black pick.</p>`}); }
 function openRewards(){
   initMissions();
@@ -986,7 +988,7 @@ addEventListener('keydown',e=>{
   if(away){ if(['Space','Enter'].includes(e.code)){ e.preventDefault(); resume(); } return; }
   const tg=document.activeElement&&document.activeElement.tagName, typing=/INPUT|SELECT|TEXTAREA/.test(tg||'');
   if(e.key==='Escape'){ closeModal(); return; } if(typing) return;
-  if(game==='lobby'||game==='rl'||game==='cr'||game==='pl') return; if(game==='bj'){ bjKey(e); return; }
+  if(game==='lobby'||game==='rl'||game==='cr'||game==='pl'||game==='mega') return; if(game==='bj'){ bjKey(e); return; }
   if(e.code==='Space'||e.code==='Enter'){ if(tg==='BUTTON') return; e.preventDefault(); if($('#wheelOv').classList.contains('open')){ $('#whub').click(); return; } if($('#modal').classList.contains('open')) return; doSpin(); return; }
   if(e.key==='ArrowUp'){ e.preventDefault(); $('#betUp').click(); } if(e.key==='ArrowDown'){ e.preventDefault(); $('#betDn').click(); }
   if(e.key==='t'||e.key==='T') $('#chTurbo').click(); if(e.key==='m'||e.key==='M') $('#btnMusic').click();

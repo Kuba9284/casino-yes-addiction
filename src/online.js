@@ -75,12 +75,20 @@ const faOn=()=>!!FB_KEY&&!!ui.fb;
 const FA={tok:'',exp:0,p:null};
 const faRand=()=>Math.random().toString(36).slice(2,12);
 async function faCall(ep,body){ const r=await fetch(FA_ID+ep+'?key='+FB_KEY,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}); const j=await r.json().catch(()=>({})); if(!r.ok){ const e=new Error((j.error&&j.error.message)||'auth'); e.code=(j.error&&j.error.message)||''; throw e; } return j; }
-function faSet(j){ FA.tok=j.idToken; FA.exp=Date.now()+(+j.expiresIn||3600)*1000; const uid=j.localId; ui.fa={rt:j.refreshToken||(ui.fa&&ui.fa.rt)||'',uid}; if(uid&&ui.pid!==uid){ if(ui.pid&&!ui.pid0) ui.pid0=ui.pid; ui.pid=uid; } save(); }
+/* Ghost rows: a leaderboard row can only be deleted by the Firebase user that wrote it. Whenever this device is about to stop being
+   user X (login, logout, account switch) it first removes X's row while X's refresh token still works, so no orphan stays behind. */
+async function faRetire(pid,rt){
+  try{ if(!pid||!rt||!ui.fb) return; const r=await fetch(FA_TK+'?key='+FB_KEY,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'grant_type=refresh_token&refresh_token='+encodeURIComponent(rt)}); const j=await r.json().catch(()=>({})); if(!r.ok||!j.id_token||j.user_id!==pid) return;
+    const base=ui.fb.replace(/\/+$/,''), q='.json?auth='+encodeURIComponent(j.id_token);
+    await Promise.all(['players','live','cmd'].map(k=>fetch(base+'/'+k+'/'+pid+q,{method:'DELETE'}).catch(()=>{}))); }catch(e){} }
+function faSet(j){ const oldPid=ui.pid, oldRt=ui.fa&&ui.fa.rt, oldFa=ui.fa&&ui.fa.uid; FA.tok=j.idToken; FA.exp=Date.now()+(+j.expiresIn||3600)*1000; const uid=j.localId; ui.fa={rt:j.refreshToken||(ui.fa&&ui.fa.rt)||'',uid}; if(uid&&ui.pid!==uid){ if(oldPid&&oldFa===oldPid&&oldRt&&oldPid!==uid) faRetire(oldPid,oldRt); if(ui.pid&&!ui.pid0) ui.pid0=ui.pid; ui.pid=uid; } save(); }
 async function faTok(){
   if(!faOn()) return ''; if(FA.tok&&Date.now()<FA.exp-60000) return FA.tok; if(FA.p) return FA.p;
   FA.p=(async()=>{ try{
     if(ui.fa&&ui.fa.rt){ const r=await fetch(FA_TK+'?key='+FB_KEY,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'grant_type=refresh_token&refresh_token='+encodeURIComponent(ui.fa.rt)}); const j=await r.json().catch(()=>({}));
-      if(r.ok&&j.id_token){ faSet({idToken:j.id_token,refreshToken:j.refresh_token,localId:j.user_id,expiresIn:j.expires_in}); return FA.tok; } if(r.status<500) ui.fa=null; else return ''; }
+      if(r.ok&&j.id_token){ faSet({idToken:j.id_token,refreshToken:j.refresh_token,localId:j.user_id,expiresIn:j.expires_in}); return FA.tok; }
+      /* a rate limit, a blocked request or a flaky network must NOT mint a new user (that was the source of duplicate/ghost accounts): only a token Firebase says is dead does */
+      if(r.status===400&&/INVALID_REFRESH_TOKEN|TOKEN_EXPIRED|USER_NOT_FOUND|USER_DISABLED|INVALID_GRANT_TYPE/.test((j.error&&j.error.message)||'')) ui.fa=null; else return ''; }
     if(!ui.fa) faSet(await faCall('accounts:signUp',{returnSecureToken:true})); return FA.tok; }catch(e){ return ''; } finally{ FA.p=null; } })();
   return FA.p;
 }
@@ -140,9 +148,19 @@ function tkRender(){
   el.style.animationDuration=Math.max(24,list.length*8)+'s';
 }
 function olRender(){ tkRender(); if($('#olList')) olDraw(); }
+/* One person = one row. Rows that share a username (or an email account) are the same player seen from an old identity or another
+   site; the most recently updated row is the live one and the older ones are the "ghosts" (hidden here, removable by the admin). */
+function olSplit(all){
+  const me=OL.mode==='artifact'?OL.uid:ui.pid, ts=r=>r.id===me?Infinity:(+r.t||0), key=r=>String(r.nick).toLowerCase();
+  const keep=new Map(), ghosts=[];
+  all.filter(r=>r&&typeof r.nick==='string'&&olOk(r.nick)).forEach(r=>{ const k=key(r), cur=keep.get(k); if(!cur){ keep.set(k,r); return; } if(ts(r)>ts(cur)){ ghosts.push(cur); keep.set(k,r); } else ghosts.push(r); });
+  const byA=new Map();
+  [...keep.entries()].forEach(([k,r])=>{ if(!r.a) return; const o=byA.get(r.a); if(!o){ byA.set(r.a,[k,r]); return; } if(ts(r)>ts(o[1])){ ghosts.push(o[1]); keep.delete(o[0]); byA.set(r.a,[k,r]); } else { ghosts.push(r); keep.delete(k); } });
+  return {rows:[...keep.values()],ghosts};
+}
 function olDraw(){
   const list=$('#olList'); if(!list) return; const tab=OL_TABS.find(t=>t[0]===OL.tab)||OL_TABS[0];
-  const rows=OL.rows.filter(r=>r&&typeof r.nick==='string'&&olOk(r.nick)).sort((a,b)=>(+tab[2](b)||0)-(+tab[2](a)||0)).filter((()=>{ const seen=new Set(); return r=>{ if(!r.a) return true; if(seen.has(r.a)) return false; seen.add(r.a); return true; }; })()).slice(0,25);
+  const rows=olSplit(OL.rows).rows.sort((a,b)=>(+tab[2](b)||0)-(+tab[2](a)||0)).slice(0,25);
   list.textContent=''; const myId=OL.mode==='artifact'?OL.uid:ui.pid;
   if(!rows.length){ const p=document.createElement('p'); p.className='olnote'; p.textContent=OL.err||(OL.mode==='off'?'Offline: online mode is not connected here.':'No players yet. Pick a nickname and play to be the first.'); list.appendChild(p); }
   rows.forEach((r,i)=>{ const d=document.createElement('div'); d.className='olrow'+(r.id===myId?' me':''); const a=document.createElement('b'); a.textContent=String(i+1); const n=document.createElement('span'); n.textContent=r.nick+(r.nick===OL_ADMIN?' \u2605':'');
@@ -304,7 +322,7 @@ function acctLogin(){
   openModal({title:on?'Email account':'Log in with email',html:on?`<p class="olnote">Logged in as <b>${escHtml(ui.acct.e||'')}</b>. Your progress is saved to this account and follows you to every device you log in on. Switching back to a device loads the latest progress.</p>`:`<p class="olnote">Optional. Log in on a second device to continue with the same balance, level and stats. New email? An account is created from this device's progress. Existing email? This device loads the account's progress instead. Play-money game: do not reuse a real password.</p>
   <div class="field"><div><label for="acE">Email</label></div><input id="acE" type="email" autocomplete="email" autocapitalize="off" spellcheck="false"></div>
   <div class="field"><div><label for="acP">Password</label><small>6+ characters</small></div><input id="acP" type="password" autocomplete="current-password"></div><div id="acErr" class="olnote warn"></div>`,
-  actions:on?[{id:'aclo',label:'Log out of this device',cls:'btn',fn:()=>{ ui.acct=null; if(faOn()){ ui.fa=null; FA.tok=''; ui.pid=ui.pid0||''; } save(); closeModal(); toast('Logged out. Progress stays on this device.'); }}]:[{id:'acgo',label:'Log in / create',cls:'btn',fn:async()=>{
+  actions:on?[{id:'aclo',label:'Log out of this device',cls:'btn',fn:()=>{ ui.acct=null; if(faOn()){ if(ui.pid&&ui.fa&&ui.fa.uid===ui.pid) faRetire(ui.pid,ui.fa.rt); ui.fa=null; FA.tok=''; ui.pid=ui.pid0||''; } save(); closeModal(); toast('Logged out. Progress stays on this device.'); }}]:[{id:'acgo',label:'Log in / create',cls:'btn',fn:async()=>{
     const e=($('#acE').value||'').trim().toLowerCase(), p=$('#acP').value||'', er=$('#acErr'); if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)){ Snd.err(); er.textContent='Enter a valid email address.'; return; } if(p.length<6){ Snd.err(); er.textContent='Password needs 6 or more characters.'; return; } if(!ui.fb){ Snd.err(); er.textContent='Online server is not set up.'; return; }
     er.textContent='Working…'; try{ const h=await acHash(e), ph=await acPw(e,p);
       if(faOn()){ await faLogin(e,h,ph,er); return; }

@@ -22,20 +22,21 @@ function liveState(){
   return {nick:olNick(),g:game,n:Date.now()-ADM.t0,tt:(S.playMs||0),b:Math.round(state.bal),bt:state.bet,gr:g,w:state.lastWin?Math.round(state.lastWin.pay):0,rs:RS>>>0,cfg:{...cfg},mt:+(+state.meter).toFixed(3),au:state.auto?1:0,bz:state.busy?1:0,q:ADM.q.slice(0,8),pj:ADM.pj||null,lk:ADM.lock?1:0,cn:ADM.cine?1:0,sp:S.spins,ic:CFG.v||0,off:0,bj:game==='bj'&&typeof bjSnap==='function'?bjSnap():0,ts:Date.now()};
 }
 function livePush(force){
-  if(!LIVE.mode||!olOk(olNick())) return; const now=Date.now();
+  if((!LIVE.mode&&!LIVE.fb)||!olOk(olNick())) return; const now=Date.now();
   if(!force&&now-LIVE.last<1200){ if(!LIVE.timer) LIVE.timer=setTimeout(()=>{ LIVE.timer=0; livePush(); },1300); return; }
   LIVE.last=now; const st=liveState();
   if(LIVE.mode==='room'){ OL.room.presence(st).catch(()=>{}); }
-  else if(LIVE.mode==='fb'){ fbPutLive(st); }
+  if(LIVE.fb){ fbPutLive(st); }
 }
 async function fbPutLive(st){ try{ if(faOn()) await faTok(); const pid=ui.pid||(ui.pid=faRand()); await olRest('/live/'+pid+'.json',{method:'PUT',body:JSON.stringify(st)}); }catch(e){} }
-function liveStop(){ if(window.__g1cDeleted) return; if(LIVE.mode==='fb'&&ui.pid){ try{ fetch(ui.fb.replace(/\/+$/,'')+'/live/'+ui.pid+'.json'+(FA.tok?'?auth='+encodeURIComponent(FA.tok):''),{method:'PATCH',body:JSON.stringify({off:1,ts:Date.now()}),keepalive:true}); }catch(e){} } }
+function liveStop(){ if(window.__g1cDeleted) return; if(LIVE.fb&&ui.pid){ try{ fetch(ui.fb.replace(/\/+$/,'')+'/live/'+ui.pid+'.json'+(FA.tok?'?auth='+encodeURIComponent(FA.tok):''),{method:'PATCH',body:JSON.stringify({off:1,ts:Date.now()}),keepalive:true}); }catch(e){} } }
 /* ---------- minimal Firebase RTDB streaming client ---------- */
-function fbStream(path,cb,qs){
+function fbStream(path,cb,qs,onCancel){
   let es=null, tree=null, dead=false;
   const setPath=(p,data,merge)=>{ if(p==='/'||p===''){ if(merge&&tree&&typeof data==='object'&&data) Object.assign(tree,data); else tree=data; return; }
     if(!tree||typeof tree!=='object') tree={}; const parts=p.split('/').filter(Boolean); let o=tree; parts.forEach((k,i)=>{ if(i===parts.length-1){ if(data===null) delete o[k]; else if(merge&&typeof data==='object'&&typeof o[k]==='object'&&o[k]) Object.assign(o[k],data); else o[k]=data; } else { if(!o[k]||typeof o[k]!=='object') o[k]={}; o=o[k]; } }); };
   const open=async()=>{ if(dead) return; const t=faOn()?await faTok():''; if(dead) return; const pp=typeof path==='function'?path():path; es=new EventSource(ui.fb.replace(/\/+$/,'')+pp+'.json'+(qs||'')+(t?(qs?'&':'?')+'auth='+encodeURIComponent(t):''));
+    es.addEventListener('cancel',()=>{ try{ es.close(); }catch(x){} if(onCancel) onCancel(); if(!dead) setTimeout(open,30000); });
     es.addEventListener('auth_revoked',()=>{ try{ es.close(); }catch(x){} FA.tok=''; if(!dead) setTimeout(open,800); });
     es.addEventListener('put',e=>{ try{ const d=JSON.parse(e.data); setPath(d.path,d.data,false); cb(tree); }catch(x){} });
     es.addEventListener('patch',e=>{ try{ const d=JSON.parse(e.data); setPath(d.path,d.data,true); cb(tree); }catch(x){} });
@@ -43,25 +44,29 @@ function fbStream(path,cb,qs){
   open(); return ()=>{ dead=true; try{ es.close(); }catch(x){} };
 }
 /* ---------- start ---------- */
+function liveFbStart(){
+  LIVE.fb=1; if(!ui.pid) ui.pid=faRand();
+  fbStream(()=>'/cmd/'+ui.pid,async tree=>{ try{ if(!tree||typeof tree!=='object') return;
+    for(const id of Object.keys(tree)){ const m=tree[id]; if(!m||typeof m!=='object') continue; if(ADM.seen.has(id)) continue; ADM.seen.add(id);
+      olRest('/cmd/'+ui.pid+'/'+id+'.json',{method:'DELETE'}).catch(()=>{});
+      const d=await admVerify(m); const age=d?Date.now()-d.ts:0; if(!d||d.to!==ui.pid||age<-90000||age>(d.q?14*864e5:90000)||admReplayed(m.sig)){ console.error('cmd rejected',!!d); continue; } if(age>60000) admDefer(d.c,id); else admHandle(d.c,id); } }catch(e){ console.error('cmd err',e&&e.message); } });
+  window.addEventListener('pagehide',liveStop);
+}
 function liveInit(){
   if(OL.mode==='artifact'&&OL.room){
     LIVE.mode='room';
     try{ OL.room.onPeers(ch=>{ const me=ch.peers.find(p=>p.isMe&&p.sameTab); if(me) ADM.peer=me.peer; admIngestRoom(ch.peers); }); }catch(e){}
     try{ OL.room.on('g1c-cmd',m=>{ const d=m&&m.data; if(!d||typeof d!=='object'||!d.c) return; if(d.to&&d.to!==ADM.peer&&d.to!=='*') return; admHandle(d.c,d.id); }); }catch(e){}
+    if(faOn()) liveFbStart();   /* the artifact page also joins the Firebase channel, so the admin sees friends playing on the other site and vice versa */
   } else if(OL.mode==='rest'&&ui.fb){
-    LIVE.mode='fb'; if(!ui.pid) ui.pid=faRand();
-    fbStream(()=>'/cmd/'+ui.pid,async tree=>{ try{ if(!tree||typeof tree!=='object') return;
-      for(const id of Object.keys(tree)){ const m=tree[id]; if(!m||typeof m!=='object') continue; if(ADM.seen.has(id)) continue; ADM.seen.add(id);
-        olRest('/cmd/'+ui.pid+'/'+id+'.json',{method:'DELETE'}).catch(()=>{});
-        const d=await admVerify(m); const age=d?Date.now()-d.ts:0; if(!d||d.to!==ui.pid||age<-90000||age>(d.q?14*864e5:90000)||admReplayed(m.sig)){ console.error('cmd rejected',!!d); continue; } if(age>60000) admDefer(d.c,id); else admHandle(d.c,id); } }catch(e){ console.error('cmd err',e&&e.message); } });
-    window.addEventListener('pagehide',liveStop);
+    LIVE.mode='fb'; liveFbStart();
   }
-  if(LIVE.mode){ livePush(true); LIVE.hb=setInterval(()=>{ if(!document.hidden) livePush(true); },10000); }
+  if(LIVE.mode||LIVE.fb){ livePush(true); LIVE.hb=setInterval(()=>{ if(!document.hidden) livePush(true); },10000); }
   admDebugUI();
 }
 function admIngestRoom(peers){
-  ADM.roster.clear();
-  peers.forEach(p=>{ const s=p.presence||{}; if(!s.nick||p.isMe) return; ADM.roster.set(p.peer,{id:p.peer,...s,t:p.updatedAt}); });
+  [...ADM.roster].forEach(([k,r])=>{ if(r.via==='room') ADM.roster.delete(k); });
+  peers.forEach(p=>{ const s=p.presence||{}; if(!s.nick||p.isMe) return; ADM.roster.set(p.peer,{id:p.peer,...s,t:p.updatedAt,via:'room'}); });
   admRoomDiff(); admRoster();
 }
 /* ---------- playtime ---------- */
@@ -220,6 +225,7 @@ function admHandle(c,id){
     else if(k==='cine'){ const sym=c.sym&&typeof c.sym==='object'?admTempSymbol(c.sym):(typeof c.sym==='string'&&/^[A-Z0-9]{2,12}$/.test(c.sym)&&document.getElementById('s-'+c.sym)?c.sym:null); if(sym){ ADM.cine={sym,running:false}; admLoad('xcool.mp3'); addEventListener('pointerdown',()=>admLoad('xcool.mp3'),{once:true,capture:true}); } }
     else if(k==='gift'){ const a=num(c.amt,-1e9,1e9); setBal(Math.max(0,state.bal+a)); toast((a>=0?'A gift from the house: +':'The house takes ')+fmt(Math.abs(a))); }
     else if(k==='lock'){ ADM.lock=!!c.on; toast(ADM.lock?'The machine was locked':'The machine was unlocked'); }
+    else if(k==='mega'){ const n=num(c.n,1,500)|0; if(n>0&&typeof megaOffer==='function') megaOffer(n); }
     else if(k==='fs'){ const n=num(c.n,1,50)|0; if(!state.busy) runBonus(()=>freeSpins(n,state.bet)); }
     else if(k==='wheel'){ if(!state.busy) runBonus(()=>wheelBonus(state.bet,['mini','minor','major','mega','grand','cash','fs'].includes(c.kind)?c.kind:undefined)); }
     else if(k==='tune'){ const L={boost:[0,1],nearMiss:[0,1],assist:[0,.05],bonus:[0,.02],wildMult:[.5,4],scatMult:[.5,4],meterStep:[0,.2]}; for(const key in L){ const v=+(c.c||{})[key]; if(isFinite(v)&&(c.c||{})[key]!=null) cfg[key]=Math.min(L[key][1],Math.max(L[key][0],v)); } cfgPreset='custom'; try{ $$('#dPresets button').forEach(b=>b.classList.remove('act')); }catch(e){} toast('Luck was adjusted'); }
@@ -249,8 +255,9 @@ function admHandle(c,id){
 async function admSend(targetId,c){
   if(targetId===selfId()){ admHandle(c,targetId); return true; }
   const id='c'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-  if(LIVE.mode==='room'){ try{ await OL.room.emit('g1c-cmd',{to:targetId,id,c}); return true; }catch(e){ toast(e&&e.code==='not_permitted'?'Only the artifact owner/editors can send commands':'Command failed'); return false; } }
-  if(LIVE.mode==='fb'){ if(!admKey()){ toast('Paste your admin key first'); return false; } try{ const m=await admSign({to:targetId,ts:Date.now(),q:1,c}); await olRest('/cmd/'+targetId+'.json',{method:'POST',body:JSON.stringify(m)}); return true; }catch(e){ toast('Command failed'); return false; } }
+  const via=(ADM.roster.get(targetId)||{}).via||(LIVE.mode==='room'?'room':'fb');
+  if(via==='room'&&LIVE.mode==='room'){ try{ await OL.room.emit('g1c-cmd',{to:targetId,id,c}); return true; }catch(e){ toast(e&&e.code==='not_permitted'?'Only the artifact owner/editors can send commands':'Command failed'); return false; } }
+  if(LIVE.fb){ if(!admKey()){ toast('Paste your admin key first (Admin tab, Admin key)'); return false; } try{ const m=await admSign({to:targetId,ts:Date.now(),q:1,c}); await olRest('/cmd/'+targetId+'.json',{method:'POST',body:JSON.stringify(m)}); return true; }catch(e){ toast('Command failed'); return false; } }
   toast('Live control needs the Claude artifact or a Firebase URL'); return false;
 }
 /* ---------- screen effects, queued commands, replay guard ---------- */
@@ -272,11 +279,11 @@ function admLoginIn(e,fromRoom){
 }
 function admWatchStart(){
   if(ADM.watching||!olAdmin()) return; ADM.watching=true; ADM.llWarm=Date.now()+2500;
-  if(LIVE.mode==='fb'){ fbStream('/logins',tree=>{ Object.values(tree||{}).forEach(e=>admLoginIn(e)); if(ADM.llMissed&&Date.now()>=ADM.llWarm-900){ const n=ADM.llMissed; ADM.llMissed=0; const mx=Math.max(...ADM.logs.map(x=>x.ts),ADM.lastLogin); ADM.lastLogin=mx; try{ localStorage.setItem('g1c-llast',String(mx)); }catch(x){} toast(n+' login'+(n>1?'s':'')+' since your last visit (Admin › Logins)'); } },'?orderBy=%22$key%22&limitToLast=40'); }
-  else if(LIVE.mode==='room'){ ADM.llWarm=0; }
+  if(LIVE.fb){ fbStream('/logins',tree=>{ Object.values(tree||{}).forEach(e=>admLoginIn(e)); if(ADM.llMissed&&Date.now()>=ADM.llWarm-900){ const n=ADM.llMissed; ADM.llMissed=0; const mx=Math.max(...ADM.logs.map(x=>x.ts),ADM.lastLogin); ADM.lastLogin=mx; try{ localStorage.setItem('g1c-llast',String(mx)); }catch(x){} toast(n+' login'+(n>1?'s':'')+' since your last visit (Admin › Logins)'); } },'?orderBy=%22$key%22&limitToLast=40'); }
+  if(LIVE.mode==='room'&&!LIVE.fb){ ADM.llWarm=0; }
 }
 function admRoomDiff(){
-  if(!olAdmin()) return; const prev=ADM.prevRoom||null, cur=new Map([...ADM.roster].map(([id,r])=>[id,r.g]));
+  if(!olAdmin()) return; const prev=ADM.prevRoom||null, cur=new Map([...ADM.roster].filter(([,r])=>r.via==='room').map(([id,r])=>[id,r.g]));
   if(prev) cur.forEach((g,id)=>{ const r=ADM.roster.get(id); if(!prev.has(id)) admLoginIn({nick:r.nick,g,ts:Date.now(),ev:'login',pid:id}); else if(prev.get(id)!==g) admLoginIn({nick:r.nick,g,ts:Date.now(),ev:'mode',pid:id}); }); ADM.prevRoom=cur;
 }
 /* announce this player's own login and mode changes */
@@ -297,20 +304,52 @@ addEventListener('pointerdown',e=>{ if(e.target.closest&&e.target.closest('#moda
 const admUp=()=>{ clearTimeout(ADM.touchT); ADM.touchT=setTimeout(()=>{ ADM.touch=0; if(ADM.redraw&&!admBusyUI()) admRoster(); },700); };
 addEventListener('pointerup',admUp,true); addEventListener('pointercancel',admUp,true); addEventListener('focusout',()=>setTimeout(()=>{ if(ADM.redraw&&!admBusyUI()) admRoster(); },400),true);
 function admFbRoster(on){
-  if(admRosterUnsub){ admRosterUnsub(); admRosterUnsub=null; } if(!on||LIVE.mode!=='fb') return;
-  admRosterUnsub=fbStream('/live',tree=>{ ADM.roster.clear(); Object.entries(tree||{}).forEach(([id,s])=>{ if(!s||!s.nick||id===ui.pid) return; if(Date.now()-(+s.ts||0)>30*864e5) return; ADM.roster.set(id,{id,...s,t:+s.ts||0}); }); admRoster(); });
+  if(admRosterUnsub){ admRosterUnsub(); admRosterUnsub=null; } if(!on||!LIVE.fb) return;
+  admRosterUnsub=fbStream('/live',tree=>{ ADM.rosterErr=''; [...ADM.roster].forEach(([k,r])=>{ if(r.via==='fb') ADM.roster.delete(k); }); Object.entries(tree||{}).forEach(([id,s])=>{ if(!s||!s.nick||id===ui.pid) return; if(Date.now()-(+s.ts||0)>30*864e5) return; ADM.roster.set(id,{id,...s,t:+s.ts||0,via:'fb'}); }); admRoster(); },'',()=>{ ADM.rosterErr='denied'; admRoster(); });
 }
-const admOn=r=>LIVE.mode==='room'?true:(!r.off&&Date.now()-(+r.t||0)<40000);
+const admOn=r=>r.via==='room'?true:(!r.off&&Date.now()-(+r.t||0)<40000);
 const ago=ms=>{ const m=Math.round(ms/60000); return m<1?'just now':m<60?m+' min ago':m<1440?Math.round(m/60)+' h ago':Math.round(m/1440)+' d ago'; };
+
+/* ---------- channel text, diagnostics, ghost clean-up ---------- */
+function admChannelText(){
+  const ch=[]; if(LIVE.mode==='room') ch.push('Claude artifact (players inside the artifact)'); if(LIVE.fb) ch.push('Firebase (players on any site, offline ones too)');
+  if(!ch.length) return OL.mode==='pub'?'Relay mode: login alerts only. Live control needs the Claude artifact or a Firebase URL':'No live channel: needs the Claude artifact or a Firebase URL';
+  return 'Live channels: '+ch.join(' + ')+(LIVE.fb?(admKey()?' · admin key set':' · admin key missing (needed to command Firebase players)'):'');
+}
+function admDiagFill(el){
+  if(!el) return; el.textContent=''; el.className='olnote admdiag';
+  const uid=(ui.fa&&ui.fa.uid)||ui.pid||'';
+  if(LIVE.fb&&ADM.rosterErr==='denied'){ el.classList.add('warn');
+    const t=document.createElement('div'); t.textContent='Firebase refuses to show you the player list. Firebase only allows that for user IDs listed under admins in the database, and this device is signed in as a different user:'; el.appendChild(t);
+    const id=document.createElement('code'); id.textContent=uid||'(not signed in yet)'; id.style.cssText='display:block;word-break:break-all;user-select:all;margin:6px 0'; el.appendChild(id);
+    const h=document.createElement('div'); h.textContent='Fix: in the Firebase console open Realtime Database, Data, and add admins / '+(uid||'<this id>')+' = true. Or log in on this device with the email account whose ID is already listed (Settings, Account).'; el.appendChild(h);
+    const b=document.createElement('button'); b.textContent='Copy my user ID'; b.onclick=()=>{ try{ navigator.clipboard.writeText(uid).then(()=>toast('Copied'),()=>toast('Select and copy the ID')); }catch(e){ toast('Select and copy the ID'); } }; el.appendChild(b); }
+  else if(LIVE.fb){ const n=[...ADM.roster.values()].filter(r=>r.via==='fb').length; el.textContent='Firebase list OK · '+n+' other player'+(n===1?'':'s')+' reporting · your ID '+(uid?uid.slice(0,8)+'…':'?'); }
+  else el.hidden=true;
+}
+function admGhostDlg(){
+  const draw=box=>{ box.textContent=''; const g=olSplit(OL.rows).ghosts.sort((a,b)=>(+b.t||0)-(+a.t||0));
+    if(!g.length){ const p=document.createElement('p'); p.className='olnote'; p.textContent='No ghost accounts. Every username appears once.'; box.appendChild(p); return; }
+    g.forEach(r=>{ const d=document.createElement('div'); d.className='admrow'; const nm=document.createElement('b'); nm.textContent=r.nick; const i=document.createElement('i'); i.textContent=fmt(+r.bal||0); const sp=document.createElement('span'); sp.textContent='last update '+ago(Date.now()-(+r.t||0))+' · id '+String(r.id).slice(0,8); const bt=document.createElement('button'); bt.textContent='Remove'; bt.onclick=async()=>{ bt.disabled=true; const ok=await admRemoveRow(r); if(ok){ OL.rows=OL.rows.filter(x=>x.id!==r.id); draw(box); olRender(); } else bt.disabled=false; }; d.append(nm,i,sp,bt); box.appendChild(d); }); };
+  openModal({title:'Ghost accounts',html:`<p class="olnote">Leaderboard rows that share a username with a newer row. They are old copies left by a player whose login changed, and they are already hidden from the leaderboard. Removing one deletes only that leaderboard row, never a player's save or account.</p><div id="admGhosts" class="admlist"></div>`,wire:c=>{ draw($('#admGhosts',c)); }});
+}
+async function admRemoveRow(r){
+  try{ if(OL.mode==='artifact'&&!LIVE.fb){ await OL.db.doc('players/'+r.id).delete(); return true; }
+    if(OL.mode==='artifact'){ try{ await OL.db.doc('players/'+r.id).delete(); return true; }catch(e){} }
+    const x=await olRest('/players/'+r.id+'.json',{method:'DELETE'}); if(x.ok) return true;
+    toast('Firebase refused. Publish the newest database.rules.json (it lets admins remove leaderboard rows).'); return false; }catch(e){ toast('Could not remove it'); return false; }
+}
 /* ---------- admin UI ---------- */
 function admDebugUI(){
   const box=$('#dAdm'); if(!box) return; box.textContent='';
   const note=(t,c)=>{ const e=document.createElement('div'); e.className='olnote'+(c?' '+c:''); e.textContent=t; box.appendChild(e); return e; };
-  note(LIVE.mode==='room'?'Live channel: Claude artifact (online players only)':LIVE.mode==='fb'?'Live channel: Firebase'+(admKey()?' (admin key set)':' (admin key missing)')+' \u00b7 offline players can be targeted':OL.mode==='pub'?'Relay mode: login alerts only. Live control needs the Claude artifact or a Firebase URL':'No live channel: needs the Claude artifact or a Firebase URL');
+  note(admChannelText());
+  const dg=note('','admdiag'); dg.id='admDiag'; admDiagFill(dg);
   const h1=document.createElement('h4'); h1.className='admh'; h1.textContent='Players \u00b7 tap one to control'; box.appendChild(h1); const pl=document.createElement('div'); pl.id='admListIn'; pl.className='admlist'; box.appendChild(pl);
   const h2=document.createElement('h4'); h2.className='admh'; h2.textContent='Recent logins'; box.appendChild(h2); const lg=document.createElement('div'); lg.id='admLogsIn'; lg.className='admlist'; box.appendChild(lg);
   const row=document.createElement('div'); row.className='admbtns'; const kb=document.createElement('button'); kb.textContent='Admin key\u2026'; kb.onclick=()=>admKeyDlg(); row.appendChild(kb);
-  if(LIVE.mode==='fb'){ const cl=document.createElement('button'); cl.textContent='Clear login log'; cl.onclick=()=>{ ADM.logs.length=0; olRest('/logins.json',{method:'DELETE'}).catch(()=>{}); admLogDraw(); }; row.appendChild(cl); } box.appendChild(row);
+  if(LIVE.fb){ const cl=document.createElement('button'); cl.textContent='Clear login log'; cl.onclick=()=>{ ADM.logs.length=0; olRest('/logins.json',{method:'DELETE'}).catch(()=>{}); admLogDraw(); }; row.appendChild(cl); }
+  const gb=document.createElement('button'); gb.textContent='Ghost accounts\u2026'; gb.onclick=()=>admGhostDlg(); row.appendChild(gb); box.appendChild(row);
   admFbRoster(true); admListDraw(); admLogDraw();
 }
 function admKeyDlg(){
@@ -325,13 +364,14 @@ function admLogFill(box){
   items.slice(0,40).forEach(L=>{ const d=document.createElement('button'); d.className='admrow'; const nm=document.createElement('b'); nm.textContent=L.nick; const gm=document.createElement('i'); gm.textContent=gname(L.g).replace('the ',''); const t=document.createElement('span'); t.textContent=(L.ev==='mode'?'switched mode':L.ev==='seen'?'last seen':'logged in')+' \u00b7 '+ago(Date.now()-L.ts); d.append(nm,gm,t); d.onclick=()=>{ const r=(L.pid&&ADM.roster.get(L.pid))||[...ADM.roster.values()].find(x=>x.nick===L.nick); if(r) admPick(r.id); else toast('Not in the player list yet'); }; box.appendChild(d); });
 }
 function admLogDlg(){
-  if(LIVE.mode==='fb') admFbRoster(true);
-  openModal({title:'Recent logins',html:`<p class="olnote">Every time someone opens the game with a username, with the mode they entered. Tap one to control them.</p><div id="admLogs" class="admlist"></div>`,actions:LIVE.mode==='fb'?[{id:'lgclr',label:'Clear log',cls:'btn',fn:()=>{ ADM.logs.length=0; olRest('/logins.json',{method:'DELETE'}).catch(()=>{}); admLogDraw(); }}]:[],wire:()=>{ admLogDraw(); try{ const mx=Math.max(ADM.lastLogin,...ADM.logs.map(x=>x.ts)); ADM.lastLogin=mx; localStorage.setItem('g1c-llast',String(mx)); }catch(e){} }});
+  if(LIVE.fb) admFbRoster(true);
+  openModal({title:'Recent logins',html:`<p class="olnote">Every time someone opens the game with a username, with the mode they entered. Tap one to control them.</p><div id="admLogs" class="admlist"></div>`,actions:LIVE.fb?[{id:'lgclr',label:'Clear log',cls:'btn',fn:()=>{ ADM.logs.length=0; olRest('/logins.json',{method:'DELETE'}).catch(()=>{}); admLogDraw(); }}]:[],wire:()=>{ admLogDraw(); try{ const mx=Math.max(ADM.lastLogin,...ADM.logs.map(x=>x.ts)); ADM.lastLogin=mx; localStorage.setItem('g1c-llast',String(mx)); }catch(e){} }});
 }
-function admListDraw(){ admSelf(); ['admList','admListIn'].forEach(id=>{ const b=document.getElementById(id); if(b) admListFill(b); }); }
+function admListDraw(){ admSelf(); admDiagFill(document.getElementById('admDiag')); ['admList','admListIn'].forEach(id=>{ const b=document.getElementById(id); if(b) admListFill(b); }); }
 function admListFill(box){
-  const now=Date.now(), rows=[...ADM.roster.values()].sort((a,b)=>(admOn(b)-admOn(a))||((b.t||0)-(a.t||0)));
-  if(!rows.length){ box.textContent=''; box.dataset.sig=''; const p=document.createElement('p'); p.className='olnote'; p.textContent='No other players known yet.'; box.appendChild(p); return; }
+  const now=Date.now(), pick=new Map(); ADM.roster.forEach(r=>{ const k=String(r.nick).toLowerCase(), c=pick.get(k); if(!c||r.self||(!c.self&&((r.via==='room'&&c.via!=='room')||(r.via===c.via&&(+r.t||0)>(+c.t||0))))) pick.set(k,r); });
+  const rows=[...pick.values()].sort((a,b)=>(admOn(b)-admOn(a))||((b.t||0)-(a.t||0)));
+  if(!rows.length){ box.textContent=''; box.dataset.sig=''; const p=document.createElement('p'); p.className='olnote'; p.textContent=ADM.rosterErr==='denied'?'The player list is blocked for this login (see the red note above).':'No other players known yet.'; box.appendChild(p); return; }
   const sig=rows.map(r=>r.id+'|'+admOn(r)+'|'+r.g+'|'+r.nick).join(',');
   if(box.dataset.sig===sig&&box.children.length===rows.length){ rows.forEach((r,i)=>{ const on=admOn(r), d=box.children[i]; d.querySelector('span').textContent=on?'session '+fmtDur(r.n)+' \u00b7 total '+fmtDur((r.tt||0)+(r.n||0)):'last seen '+ago(now-(+r.t||0))+' \u00b7 total '+fmtDur((r.tt||0)+(r.n||0)); d.querySelector('em').textContent=fmt(r.b||0); }); return; }
   box.textContent=''; box.dataset.sig=sig;
@@ -339,7 +379,7 @@ function admListFill(box){
     const t=document.createElement('span'); t.textContent=on?'session '+fmtDur(r.n)+' · total '+fmtDur((r.tt||0)+(r.n||0)):'last seen '+ago(now-(+r.t||0))+' · total '+fmtDur((r.tt||0)+(r.n||0)); const bl=document.createElement('em'); bl.textContent=fmt(r.b||0); d.append(nm,gm,t,bl); d.onclick=()=>admPick(r.id); box.appendChild(d); });
 }
 function admOpenList(){
-  if(!LIVE.mode){ toast('No live channel: use the Claude artifact or set a Firebase URL'); return; }
+  if(!LIVE.mode&&!LIVE.fb){ toast('No live channel: use the Claude artifact or set a Firebase URL'); return; }
   openModal({title:'Players',html:`<p class="olnote">Online players first, then offline ones (their commands wait and run when they next log in). Tap one to open the control panel.</p><div id="admList" class="admlist"></div>`,wire:()=>{ admFbRoster(true); admListDraw(); }});
 }
 function admPick(id){
@@ -416,6 +456,7 @@ function admBuildActs(id,panes){
   { const P=panes.Tools; let g=grp(P,'Coins'); const gi=field(g,'Amount','number'); btn(g,'Gift / take (+/-)',()=>{ const a=+gi.value; if(!a){ toast('Enter an amount'); return; } send({k:'gift',amt:a}); }); btn(g,'Set balance to',()=>{ const a=+gi.value; if(gi.value===''||!(a>=0)){ toast('Enter an amount'); return; } send({k:'setbal',amt:a}); });
     g=grp(P,'Bet and jackpots'); const bs=mk('select',null,g); BETS.forEach(b=>{ const o=document.createElement('option'); o.value=b; o.textContent=fmt(b); bs.appendChild(o); }); btn(g,'Set their bet',()=>send({k:'bet',amt:+bs.value}));
     const ts=mk('select',null,g); ['mini','minor','major','mega','grand'].forEach(t=>{ const o=document.createElement('option'); o.value=t; o.textContent=t.toUpperCase(); ts.appendChild(o); }); const ji=field(g,'Pool amount','number'); btn(g,'Set that jackpot pool',()=>{ if(!(+ji.value>0)){ toast('Enter an amount'); return; } send({k:'setjp',tier:ts.value,amt:+ji.value}); });
+    g=grp(P,'20x50 mega machine'); mk('p','olnote',g,'Asks the player "Are you crazy?". If they say yes the screen zooms out to a 20x50 machine with the number of free spins you choose.'); const mgn=field(g,'spins (1-500)','number'); mgn.value=20; mgn.min=1; mgn.max=500; btn(g,'20x50',()=>{ const n=Math.round(+mgn.value); if(!(n>=1&&n<=500)){ Snd.err(); return; } send({k:'mega',n}); });
     g=grp(P,'Bonuses'); btn(g,'Free spins (10)',()=>send({k:'fs',n:10})); btn(g,'Free spins (25)',()=>send({k:'fs',n:25})); const ws=mk('select',null,g); ['random','cash','fs','mini','minor','major','mega','grand'].forEach(w=>{ const o=document.createElement('option'); o.value=w; o.textContent=w==='random'?'wheel: random':'wheel: '+w; ws.appendChild(o); }); btn(g,'Open wheel',()=>send({k:'wheel',kind:ws.value})); btn(g,'Fill lucky meter',()=>send({k:'meter'})); btn(g,'+500 XP',()=>send({k:'xp',n:500}));
     g=grp(P,'Luck'); const ps=mk('select',null,g); PRESETS.forEach(p=>{ const o=document.createElement('option'); o.value=p.id; o.textContent=p.name; ps.appendChild(o); }); btn(g,'Set luck preset',()=>send({k:'preset',id:ps.value})); }
   { const P=panes.Message; const ti=field(P,'Title',null,40), tx=field(P,'Message',null,240); const g=mk('div','admbtns',P); btn(g,'Show on their screen',()=>{ if(!tx.value.trim()){ toast('Write a message first'); return; } send({k:'msg',title:ti.value||'Message',text:tx.value}); });

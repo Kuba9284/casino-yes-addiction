@@ -10,10 +10,11 @@ A play-money casino that runs entirely in the browser: one HTML file, no framewo
 
 | Game | What it is |
 | --- | --- |
-| **Slots** | 5 reels, 10 lines, wilds, scatters, free spins, a lucky wheel and a progressive jackpot ladder (mini, minor, major, mega, grand). |
+| **Slots** | 5 reels, 20 lines, wilds, scatters, free spins, a lucky wheel and a progressive jackpot ladder (mini, minor, major, mega, grand). |
 | **Blackjack** | 3 to 2 payout, dealer stands on 17, double, split (up to four hands), insurance, late surrender and a win streak bonus. |
 | **Roulette** | European wheel with a single zero. Straight, split, street, trio, corner, six line, column, dozen and even-money bets. Long-run return 97.3%. |
-| **Plinko** | Drop a glowing ball through 8 to 16 rows of pegs. Low, medium and high risk tables (about 97% return each), multi-ball, auto drop, 1x to 3x speed. The slot is decided at the drop and the animation follows that path. |
+| **Plinko** | Drop a glowing ball through 8 to 16 rows of pegs. Low, medium and high risk tables (about 97% fair return; the default luck preset tilts the odds so players win about 145% over time, configurable in the debug tab), a short cooldown between balls (extra clicks queue), multi-ball, auto drop, 1x to 3x speed, combo and hot-streak effects. The slot is decided at the drop and the animation follows that path. |
+| **Mega 20x50** | Admin gift, not in the lobby: asks the player "Are you crazy?", then zooms out to a portrait 20 reel x 50 row machine (1,000 symbols per spin) with a mini map and four zoom levels. Chains of one symbol pay from reel 1, wilds substitute, scatters add spins. About 13.5x bet per spin on average, jackpot capped at 20,000x. |
 | **Cat Racing** | Six cats per race from a stable of twelve, with moods and form. Win, place, show, quinella, exacta and trifecta at fixed odds. Photo finishes. |
 
 Wins use a shared presentation (WIN, BIG WIN, SUPER WIN, MEGA WIN, JACKPOT) with counting amounts, confetti and coin showers.
@@ -37,6 +38,7 @@ Online features use a Firebase Realtime Database plus Firebase Authentication (p
 - Every player is signed in **anonymously** in the background. Their leaderboard row, live state and commands live under their own user id.
 - **Email accounts** are real Firebase email/password accounts. The Firebase password is the existing PBKDF2 output of the player's password, so nobody has to change or retype anything. Saves of email accounts live in `/private/<uid>`, readable and writable only by that user.
 - Old accounts in `/acct` stay readable (by exact key only, never listable, never writable) until each is converted, which happens silently on a logged-in device or at the next login.
+- **One person, one leaderboard row.** A row can only be deleted by the user that wrote it, so a device retires its old row (`faRetire`) before it stops being that user (login, logout, account switch), and a failed or throttled token refresh never creates a new user. Rows that still share a username are hidden as ghosts (the freshest wins) and the admin can delete them in the debug Admin tab, Ghost accounts (rules allow admins to delete, never edit, a player row).
 - **Admin rights** are a list in the database, `/admins/<uid>: true`, that can only be edited in the Firebase console. Remote commands are additionally signed (ECDSA), so a stolen database login alone is not enough to control a player.
 - Rules enforce who may read or write what and validate types and sizes. See `database.rules.json`. The Web API key in the code is public by design.
 
@@ -71,6 +73,7 @@ src/v3.js, v3.css          core: state, slots engine, sound, UI, settings
 src/bj.js, bj.css          blackjack
 src/games.js, games.css    roulette, cat racing, shared game screens, backgrounds
 src/plinko.js, plinko.css  plinko game and its debug tab
+src/mega.js, mega.css      mega 20x50 machine (admin gift)
 src/online.js              leaderboards, feed, accounts
 src/admin.js               live control and debug tooling
 src/admin_pub.json         public key used to verify admin commands
