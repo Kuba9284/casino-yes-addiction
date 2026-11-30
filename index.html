@@ -3910,7 +3910,7 @@ function livePush(force){
   if(LIVE.mode==='room'){ OL.room.presence(st).catch(()=>{}); }
   if(LIVE.fb){ fbPutLive(st); }
 }
-async function fbPutLive(st){ try{ if(faOn()) await faTok(); const pid=ui.pid||(ui.pid=faRand()); await olRest('/live/'+pid+'.json',{method:'PUT',body:JSON.stringify(st)}); }catch(e){} }
+async function fbPutLive(st){ try{ if(faOn()) await faTok(); const pid=ui.pid||(ui.pid=faRand()); const r=await olRest('/live/'+pid+'.json',{method:'PUT',body:JSON.stringify(st)}); if(r&&r.ok) ADM.putLive='ok'; else { let m=''; try{ const j=await r.json(); m=(j&&j.error)||''; }catch(x){} ADM.putLive='refused: HTTP '+(r&&r.status)+(m?' '+m:''); } }catch(e){ ADM.putLive='failed: '+(e&&e.message||e); } }
 function liveStop(){ if(window.__g1cDeleted) return; if(LIVE.fb&&ui.pid){ try{ fetch(ui.fb.replace(/\/+$/,'')+'/live/'+ui.pid+'.json'+(FA.tok?'?auth='+encodeURIComponent(FA.tok):''),{method:'PATCH',body:JSON.stringify({off:1,ts:Date.now()}),keepalive:true}); }catch(e){} } }
 /* ---------- minimal Firebase RTDB streaming client ---------- */
 function fbStream(path,cb,qs,onCancel){
@@ -4207,7 +4207,7 @@ function admDiagFill(el){
     const id=document.createElement('code'); id.textContent=uid||'(not signed in yet)'; id.style.cssText='display:block;word-break:break-all;user-select:all;margin:6px 0'; el.appendChild(id);
     const h=document.createElement('div'); h.textContent='Fix: in the Firebase console open Realtime Database, Data, and add admins / '+(uid||'<this id>')+' = true. Or log in on this device with the email account whose ID is already listed (Settings, Account).'; el.appendChild(h);
     const b=document.createElement('button'); b.textContent='Copy my user ID'; b.onclick=()=>{ try{ navigator.clipboard.writeText(uid).then(()=>toast('Copied'),()=>toast('Select and copy the ID')); }catch(e){ toast('Select and copy the ID'); } }; el.appendChild(b); }
-  else if(LIVE.fb){ const n=[...ADM.roster.values()].filter(r=>r.via==='fb').length; const lb=olSplit(OL.rows).rows.filter(r=>r.nick!==olNick()).length; el.textContent='Firebase list OK · '+n+' other player'+(n===1?'':'s')+' reporting live · '+(ADM.liveN||0)+' entries in /live · '+lb+' other player'+(lb===1?'':'s')+' on the leaderboard · your ID '+(uid?uid.slice(0,8)+'…':'?')+(lb>n?'. Leaderboard players who are not reporting live are probably on an older copy of the game: ask them to reload.':''); }
+  else if(LIVE.fb){ const n=[...ADM.roster.values()].filter(r=>r.via==='fb').length; const lb=olSplit(OL.rows).rows.filter(r=>r.nick!==olNick()).length; el.textContent='Firebase list OK · '+n+' other player'+(n===1?'':'s')+' reporting live · '+(ADM.liveN||0)+' entries in /live · '+lb+' other player'+(lb===1?'':'s')+' on the leaderboard · your ID '+(uid?uid.slice(0,8)+'…':'?')+' · your own live report: '+(ADM.putLive||'not sent yet')+(lb>n?'. Leaderboard players who are not reporting live are probably on an older copy of the game: ask them to reload.':''); }
   else el.hidden=true;
 }
 function admGhostDlg(){
