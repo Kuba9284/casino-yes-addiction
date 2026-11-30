@@ -4186,9 +4186,19 @@ function admRoster(){ if(admBusyUI()){ ADM.redraw=true; return; } ADM.redraw=fal
 addEventListener('pointerdown',e=>{ if(e.target.closest&&e.target.closest('#modalCard,#debug')){ ADM.touch=1; clearTimeout(ADM.touchT); } },true);
 const admUp=()=>{ clearTimeout(ADM.touchT); ADM.touchT=setTimeout(()=>{ ADM.touch=0; if(ADM.redraw&&!admBusyUI()) admRoster(); },700); };
 addEventListener('pointerup',admUp,true); addEventListener('pointercancel',admUp,true); addEventListener('focusout',()=>setTimeout(()=>{ if(ADM.redraw&&!admBusyUI()) admRoster(); },400),true);
+/* The player list comes from a live stream AND a plain request every 8 s: some networks and browsers silently block streams, and a stream that
+   is refused with HTTP 401 never says why. The request does, so its answer is shown in the admin tab. */
+function admApplyLive(tree){ ADM.rosterErr=''; ADM.liveN=Object.keys(tree||{}).length; [...ADM.roster].forEach(([k,r])=>{ if(r.via==='fb') ADM.roster.delete(k); }); Object.entries(tree||{}).forEach(([id,s])=>{ if(!s||!s.nick||id===ui.pid) return; if(Date.now()-(+s.ts||0)>30*864e5) return; ADM.roster.set(id,{id,...s,t:+s.ts||0,via:'fb'}); }); admRoster(); admDiagFill(document.getElementById('admDiag')); }
+async function admPollLive(){
+  try{ const r=await olRest('/live.json'); if(r.ok){ ADM.probe='HTTP 200'; admApplyLive(await r.json()); return; }
+    let m=''; try{ const j=await r.json(); m=(j&&j.error)||''; }catch(x){} ADM.probe='HTTP '+r.status+(m?' '+m:''); if(r.status===401||r.status===403){ ADM.rosterErr='denied'; } admRoster(); admDiagFill(document.getElementById('admDiag')); }
+  catch(e){ ADM.probe='failed: '+(e&&e.message||e); admRoster(); admDiagFill(document.getElementById('admDiag')); }
+}
+let admPollT=0;
 function admFbRoster(on){
-  if(admRosterUnsub){ admRosterUnsub(); admRosterUnsub=null; } if(!on||!LIVE.fb) return;
-  admRosterUnsub=fbStream('/live',tree=>{ ADM.rosterErr=''; ADM.liveN=Object.keys(tree||{}).length; [...ADM.roster].forEach(([k,r])=>{ if(r.via==='fb') ADM.roster.delete(k); }); Object.entries(tree||{}).forEach(([id,s])=>{ if(!s||!s.nick||id===ui.pid) return; if(Date.now()-(+s.ts||0)>30*864e5) return; ADM.roster.set(id,{id,...s,t:+s.ts||0,via:'fb'}); }); admRoster(); },'',()=>{ ADM.rosterErr='denied'; admRoster(); });
+  if(admRosterUnsub){ admRosterUnsub(); admRosterUnsub=null; } clearInterval(admPollT); admPollT=0; if(!on||!LIVE.fb) return;
+  admRosterUnsub=fbStream('/live',admApplyLive,'',()=>{ ADM.rosterErr='denied'; admRoster(); });
+  admPollT=setInterval(admPollLive,8000); admPollLive();
 }
 const admOn=r=>r.via==='room'?true:(!r.off&&Date.now()-(+r.t||0)<40000);
 const ago=ms=>{ const m=Math.round(ms/60000); return m<1?'just now':m<60?m+' min ago':m<1440?Math.round(m/60)+' h ago':Math.round(m/1440)+' d ago'; };
@@ -4206,8 +4216,9 @@ function admDiagFill(el){
     const t=document.createElement('div'); t.textContent='Firebase refuses to show you the player list. Firebase only allows that for user IDs listed under admins in the database, and this device is signed in as a different user:'; el.appendChild(t);
     const id=document.createElement('code'); id.textContent=uid||'(not signed in yet)'; id.style.cssText='display:block;word-break:break-all;user-select:all;margin:6px 0'; el.appendChild(id);
     const h=document.createElement('div'); h.textContent='Fix: in the Firebase console open Realtime Database, Data, and add admins / '+(uid||'<this id>')+' = true. Or log in on this device with the email account whose ID is already listed (Settings, Account).'; el.appendChild(h);
+    const pr=document.createElement('div'); pr.style.marginTop='6px'; pr.textContent='Firebase answered: '+(ADM.probe||'(no answer yet)')+' · your own live report: '+(ADM.putLive||'not sent yet'); el.appendChild(pr);
     const b=document.createElement('button'); b.textContent='Copy my user ID'; b.onclick=()=>{ try{ navigator.clipboard.writeText(uid).then(()=>toast('Copied'),()=>toast('Select and copy the ID')); }catch(e){ toast('Select and copy the ID'); } }; el.appendChild(b); }
-  else if(LIVE.fb){ const n=[...ADM.roster.values()].filter(r=>r.via==='fb').length; const lb=olSplit(OL.rows).rows.filter(r=>r.nick!==olNick()).length; el.textContent='Firebase list OK · '+n+' other player'+(n===1?'':'s')+' reporting live · '+(ADM.liveN||0)+' entries in /live · '+lb+' other player'+(lb===1?'':'s')+' on the leaderboard · your ID '+(uid?uid.slice(0,8)+'…':'?')+' · your own live report: '+(ADM.putLive||'not sent yet')+(lb>n?'. Leaderboard players who are not reporting live are probably on an older copy of the game: ask them to reload.':''); }
+  else if(LIVE.fb){ const n=[...ADM.roster.values()].filter(r=>r.via==='fb').length; const lb=olSplit(OL.rows).rows.filter(r=>r.nick!==olNick()).length; el.textContent='Firebase list OK · '+n+' other player'+(n===1?'':'s')+' reporting live · '+(ADM.liveN||0)+' entries in /live · '+lb+' other player'+(lb===1?'':'s')+' on the leaderboard · reading /live: '+(ADM.probe||'checking…')+' · your own live report: '+(ADM.putLive||'not sent yet')+' · your full ID: '+uid+(lb>n?'. Leaderboard players who are not reporting live are probably on an older copy of the game: ask them to reload.':''); }
   else el.hidden=true;
 }
 function admGhostDlg(){
@@ -4276,7 +4287,7 @@ function admOpen(id,discreet){
 }
 function admIconList(){ return [...CFG.icons.map(s=>s.id),...SYMS.filter(s=>!['WILD','SCATTER'].includes(s)&&!CFG.icons.some(c=>c.id===s))]; }
 function admViewDraw(){
-  const root=$('#admView'); if(!root){ ADM.view=null; admFbRoster(false); return; } if(ADM.sel===selfId()) admSelf(); const r=ADM.roster.get(ADM.sel);
+  const root=$('#admView'); if(!root){ ADM.view=null; if(!document.getElementById('admList')&&!document.getElementById('admListIn')) admFbRoster(false); return; }   /* the debug panel's player list still needs the live feed */ if(ADM.sel===selfId()) admSelf(); const r=ADM.roster.get(ADM.sel);
   const mk=(t,c,p,txt)=>{ const e=document.createElement(t); if(c) e.className=c; if(txt!=null) e.textContent=txt; (p||root).appendChild(e); return e; };
   if(!r){ root.textContent=''; ADM.built=null; mk('p','olnote',null,'That player is no longer in the list.'); return; }
   const on=admOn(r);
