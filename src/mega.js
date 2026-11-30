@@ -1,6 +1,6 @@
-/* ============================== MEGA MACHINE 20 x 50 ============================== */
-/* An admin gift: N free spins on a 20 reel x 50 row machine (portrait, made for phones: 1,000 symbols per spin). Wins are chains of the same symbol that start on reel 1 (any row) and may step one row up/down per reel. */
-const MG_C=20, MG_R=50, MG_ASP=1, MG_SCAT=27, MG_K=450;
+/* ============================== MEGA MACHINE 20 x 26 ============================== */
+/* An admin gift: N free spins on a 20 reel x 50 row machine (portrait, made for phones: 520 symbols per spin). Wins are chains of the same symbol that start on reel 1 (any row) and may step one row up/down per reel. */
+const MG_C=20, MG_R=26, MG_ASP=1, MG_SCAT=14, MG_K=450;
 /* The icons are the exact artwork of the normal machine: the page's own SVG sprite, drawn once per symbol into a small canvas and stamped with drawImage. */
 const MG_SPR={}; let mgSprBusy=false;
 function mgSprites(){
@@ -37,7 +37,7 @@ function mgEval(g,bet){
   return {wins,total:total+sp,lineTotal:total,scat,scatPay:sp,extra};
 }
 function mgForced(mode){
-  const g=mgGridN(), row=10+Math.floor(Math.random()*30);
+  const g=mgGridN(), row=4+Math.floor(Math.random()*(MG_R-8));
   const lay=(sym,len)=>{ for(let c=0;c<MG_C;c++) for(let r=0;r<MG_R;r++) if(g[c][r]===sym||g[c][r]==='WILD') g[c][r]=['LEMON','CHERRY','BELL','BAR'][(c+r)%4]; for(let c=0;c<len;c++) g[c][row]=sym; if(len<MG_C) for(let r=0;r<MG_R;r++) if(g[len][r]===sym||Math.abs(r-row)<=1) g[len][r]='CHERRY'===sym?'LEMON':'CHERRY'; };
   switch(mode){
     case 'jackpot': lay('SEVEN',MG_C); break;
@@ -52,7 +52,7 @@ window.MGK={eval:mgEval,grid:mgGrid,gridN:mgGridN,forced:mgForced};
 setTimeout(()=>{ MGK.offer=megaOffer; MGK.open=megaOpen; MGK.state=mg; },0);
 
 const mg={active:false,offering:false,left:0,bet:0,total:0,done:0,grid:null,busy:false,auto:false,turbo:false,z:1,zt:1,cx:0,cy:0,W:0,H:0,dpr:1,raf:0,cols:[],hl:null,intro:null,drag:null,floats:[],prev:'slots',parents:null,ending:false,stars:null,lastStop:0,follow:true,zi:0,plan:null,t0:0,seed:0,landed:0,scN:0};
-const MG_ZOOMS=[1,3,6,0];   /* 0 = whole machine */
+const MG_ZOOMS=[0,2.5,5];   /* 0 = whole machine */
 const mgFitZ=()=>Math.min(1,(mg.H*.97)/(MG_R*(mg.W/MG_C)*MG_ASP));
 const mgZT=()=>MG_ZOOMS[mg.zi]||mgFitZ();
 const mgZLabel=()=>MG_ZOOMS[mg.zi]?MG_ZOOMS[mg.zi]+'x':'All';
@@ -60,7 +60,7 @@ const mgZLabel=()=>MG_ZOOMS[mg.zi]?MG_ZOOMS[mg.zi]+'x':'All';
 /* ---------- mount ---------- */
 function mgMount(){ mgSprites(); const w=document.createElement('div');
   w.innerHTML=`<div id="mega" hidden><div id="megafx"></div><div class="mgBg"></div>
-   <header class="mgH"><div class="mgT"><b>20 &times; 50</b><small>MEGA MACHINE</small></div><div class="mgS"><span id="mgLeft">0</span><small>spins left</small></div><div class="mgS"><span id="mgTot">$0</span><small>won</small></div><button class="ibtn" id="mgExit" type="button" aria-label="Leave">&#x2715;</button></header>
+   <header class="mgH"><div class="mgT"><b>20 &times; 26</b><small>MEGA MACHINE</small></div><div class="mgS"><span id="mgLeft">0</span><small>spins left</small></div><div class="mgS"><span id="mgTot">$0</span><small>won</small></div><button class="ibtn" id="mgExit" type="button" aria-label="Leave">&#x2715;</button></header>
    <div class="mgBoard"><canvas id="mgCv"></canvas><div class="mgHint" id="mgHint">Drag to look around &middot; tap the mini map to jump</div></div>
    <div class="mgMsg" id="mgMsg">Drag the board to look around</div>
    <div class="mgFeed" id="mgFeed"></div>
@@ -91,7 +91,7 @@ function mgPaint(){ $('#mgLeft').textContent=mg.left; $('#mgTot').textContent=fm
 function mgIdle(){ return !state.busy&&!state.fs&&!mg.active&&!mg.offering&&!(typeof gmBusy==='function'&&gmBusy())&&!(typeof bj!=='undefined'&&bj.busy)&&!document.body.classList.contains('dbg'); }
 function megaOffer(n,resume){ n=Math.max(1,Math.min(500,Math.floor(n)||0)); if(!n||mg.offering||mg.active) return;
   let tries=0; const go=()=>{ if(!mgIdle()){ if(++tries<90) setTimeout(go,1500); return; } mg.offering=true; wake(); Snd.click(); Hap.go([30,40,30]);
-    let yes=false; openModal({title:'Are you crazy?',html:`<p>${resume?'You still have':'The house is giving you'} <b>${n}</b> free spins on the <b>20 &times; 50</b> machine: 1,000 symbols per spin and a crazy number of combinations. Chains pay from the first reel, wilds fill in, scatters add spins. Every win is yours.</p><p class="big" style="text-align:center">Are you crazy enough?</p>`,
+    let yes=false; openModal({title:'Are you crazy?',html:`<p>${resume?'You still have':'The house is giving you'} <b>${n}</b> free spins on the <b>20 &times; 26</b> machine: 520 symbols per spin and a crazy number of combinations. Chains pay from the first reel, wilds fill in, scatters add spins. Every win is yours.</p><p class="big" style="text-align:center">Are you crazy enough?</p>`,
       actions:[{id:'mgyes',label:'Yes, I am crazy',cls:'btn gold',fn:()=>{ yes=true; closeModal(); }}],
       onClose:()=>{ mg.offering=false; if(yes){ megaOpen(n); } else { try{ ui.mg=null; save(); }catch(_){} toast('Maybe next time'); } } });
     ui.mg={left:n,bet:state.bet}; save(); }; go(); }
@@ -114,7 +114,7 @@ async function mgSpin(){ if(!mg.active||mg.busy||mg.left<=0||mg.ending||mg.intro
   const mode=GMF.mg; if(mode&&!GMF.mgSticky){ GMF.mg=null; window.__dbgRefresh&&__dbgRefresh(); }
   const grid=mode?mgForced(mode):mgGrid(), ev=mgEval(grid,mg.bet), old=mg.grid; mg.grid=grid; mg.seed++; mg.landed=0; mg.scN=0; mg.plan=mgPlan(grid); mg.t0=performance.now()+60; mg.follow=true;
   mg.cols.forEach((c,i)=>{ c.mode='spin'; c.u=mg.plan[i]; c.old=old[i]; c.fin=grid[i]; });
-  $('#mgMsg').textContent='Spinning 1,000 symbols...'; Snd.spinStart&&Snd.spinStart(); Hap.go([22,40,32,40,22]);
+  $('#mgMsg').textContent='Spinning 520 symbols...'; Snd.spinStart&&Snd.spinStart(); Hap.go([22,40,32,40,22]);
   const total=Math.max(...mg.plan.map(u=>u.start+u.T))+MG_SETTLE+260; await mgWait(total+60); Snd.whirrStop&&Snd.whirrStop(); Snd.tensionStop&&Snd.tensionStop();
   const bet=mg.bet, before=state.bal, pay=Math.max(0,Math.min(ev.total,9e17-state.bal)); mg.hl={ev,t:performance.now()};
   if(pay>0){ state.bal+=pay; S.paid=(S.paid||0)+pay; if(pay>S.best) S.best=pay; S.mgWon=(S.mgWon||0)+pay; }
@@ -222,7 +222,7 @@ function mgDraw(now,dt){ const cv=$('#mgCv'); if(!cv||!mg.W) return; const x=cv.
   x.globalAlpha=1;
   /* win lines */
   if(win){ win.wins.slice(0,12).forEach((w,wi)=>{ const pts=[]; let prev=null; w.path.forEach((rows,c)=>{ let r=rows[0]; if(prev!=null) r=rows.reduce((b,q)=>Math.abs(q-prev)<Math.abs(b-prev)?q:b,rows[0]); prev=r; pts.push([bx+c*cw+cw/2,rowY(r)+ch/2]); }); x.save(); x.strokeStyle=MG_COL[w.sym]; x.lineWidth=Math.max(1.3,cw*.13); x.lineJoin='round'; x.shadowColor=MG_COL[w.sym]; x.shadowBlur=10; x.globalAlpha=.5+.4*Math.sin(now/200+wi); x.beginPath(); pts.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1])); x.stroke(); x.restore(); }); }
-  /* mini map: the whole 20 x 50 board at a glance, wins in gold, the camera as a frame; tap or drag it to jump */
+  /* mini map: the whole 20 x 26 board at a glance, wins in gold, the camera as a frame; tap or drag it to jump */
   if(mg.mmOn){ const m=mgMM(), u=m.w/MG_C, v=m.h/MG_R; x.save(); x.globalAlpha=.9; x.fillStyle='rgba(6,3,20,.78)'; x.fillRect(m.x-3,m.y-3,m.w+6,m.h+6); x.strokeStyle='rgba(255,214,120,.55)'; x.lineWidth=1; x.strokeRect(m.x-3,m.y-3,m.w+6,m.h+6);
     for(let c=0;c<MG_C;c++) for(let r=0;r<MG_R;r++){ const w=wset.has(c*64+r); x.fillStyle=w?'#ffd34d':(mg.grid&&mg.cols[c].mode==='stop'||mg.cols[c].mode==='idle'?MG_COL[mg.grid[c][r]]:'#4a3f7a'); x.globalAlpha=w?1:.42; x.fillRect(m.x+c*u,m.y+r*v,u-.4,v-.4); }
     x.globalAlpha=1; x.strokeStyle='#fff'; x.lineWidth=1.2; x.strokeRect(m.x+(mg.cx-W/cw/2)*u,m.y+(mg.cy-H/ch/2)*v,Math.min(MG_C,W/cw)*u,Math.min(MG_R,H/ch)*v); x.restore(); }
@@ -233,10 +233,10 @@ function mgLoop(){ if(mg.raf) return; let last=performance.now(); const f=now=>{
 
 /* ---------- debug tab (slots) + resume ---------- */
 (function mgDebug(){ const D=window.DBG; if(!D) return; const el=D.el;
-  const h=D.grp('Slots','20 x 50 mega machine','Gives yourself the mega machine. Spins are free and wins are paid out.');
+  const h=D.grp('Slots','20 x 26 mega machine','Gives yourself the mega machine. Spins are free and wins are paid out.');
   const row=el('div',null,h); row.style.cssText='display:flex;gap:6px;align-items:center;flex:1 1 100%'; el('span','dhint',row,'Spins'); const n=el('input',null,row); n.type='number'; n.min=1; n.max=500; n.value=20; n.style.cssText='width:70px';
   D.btn(h,'Ask me (Are you crazy?)',()=>{ closeDbgForMega(); megaOffer(+n.value||20); }); D.btn(h,'Open now',()=>{ closeDbgForMega(); megaOpen(Math.max(1,Math.min(500,+n.value||20))); },'dwarn');
-  const h2=D.grp('Slots','Next mega spin','Used for the next spin on the 20 x 50 machine'); [['Jackpot (20 sevens)','jackpot'],['Big chain','big'],['Medium chain','medium'],['33 scatters','scatter'],['Dud','dud']].forEach(([l,m])=>D.btn(h2,l,()=>{ GMF.mg=m; toast('Next mega spin: '+l); })); D.btn(h2,'Random',()=>{ GMF.mg=null; GMF.mgSticky=false; toast('Random'); },'dwarn'); D.chk('Slots','Keep forcing every mega spin',v=>{ GMF.mgSticky=v; });
+  const h2=D.grp('Slots','Next mega spin','Used for the next spin on the 20 x 26 machine'); [['Jackpot (20 sevens)','jackpot'],['Big chain','big'],['Medium chain','medium'],['17 scatters','scatter'],['Dud','dud']].forEach(([l,m])=>D.btn(h2,l,()=>{ GMF.mg=m; toast('Next mega spin: '+l); })); D.btn(h2,'Random',()=>{ GMF.mg=null; GMF.mgSticky=false; toast('Random'); },'dwarn'); D.chk('Slots','Keep forcing every mega spin',v=>{ GMF.mgSticky=v; });
   const h3=D.grp('Slots','Mega maths'); const out=D.note('Slots',''); D.btn(h3,'Simulate 5000 spins',()=>{ let s=0,hit=0,mx=0; for(let i=0;i<5000;i++){ const e=mgEval(mgGrid(),1); s+=e.total; if(e.total>0) hit++; if(e.total>mx) mx=e.total; } out.textContent='5000 mega spins: average win '+(s/5000).toFixed(2)+'x bet, hit rate '+(hit/50).toFixed(1)+'%, best '+mx.toFixed(0)+'x'; });
   function closeDbgForMega(){ try{ toggleDebug(); }catch(_){} } })();
 setTimeout(()=>{ try{ const m=ui.mg; if(m&&m.left>0&&!mg.active&&!mg.offering) megaOffer(m.left,true); }catch(_){} },6000);

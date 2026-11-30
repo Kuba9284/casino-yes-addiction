@@ -14,7 +14,7 @@ A play-money casino that runs entirely in the browser: one HTML file, no framewo
 | **Blackjack** | 3 to 2 payout, dealer stands on 17, double, split (up to four hands), insurance, late surrender and a win streak bonus. |
 | **Roulette** | European wheel with a single zero. Straight, split, street, trio, corner, six line, column, dozen and even-money bets. Long-run return 97.3%. |
 | **Plinko** | Drop a glowing ball through 8 to 16 rows of pegs. Low, medium and high risk tables (about 97% fair return; the default luck preset tilts the odds so players win about 145% over time, configurable in the debug tab), a short cooldown between balls (extra clicks queue), multi-ball, auto drop, 1x to 3x speed, combo and hot-streak effects. The slot is decided at the drop and the animation follows that path. |
-| **Mega 20x50** | Admin gift, not in the lobby, drawn with the same SVG icons as the normal machine: asks the player "Are you crazy?", then zooms out to a portrait 20 reel x 50 row machine (1,000 symbols per spin) with a mini map and four zoom levels. Chains of one symbol pay from reel 1, wilds substitute, scatters add spins. Reels move like the normal machine (pull-back, acceleration, blur, ease-out landing, overshoot, scatter anticipation). Deliberately absurd (frenzy mode): the symbol mix is rigged towards rich symbols and wilds and a spin is re-rolled until it pays at least 2,500x bet, so every spin wins about 6 chains and averages roughly 15,000x bet; a full 20-seven jackpot (capped at 20,000x per chain) lands about 1 spin in 3. Balances are clamped below the leaderboard's 1e18 limit. |
+| **Mega 20x26** | Admin gift, not in the lobby, drawn with the same SVG icons as the normal machine: asks the player "Are you crazy?", then zooms out to a portrait 20 reel x 26 row machine (520 symbols per spin) with a mini map and four zoom levels. Chains of one symbol pay from reel 1, wilds substitute, scatters add spins. Reels move like the normal machine (pull-back, acceleration, blur, ease-out landing, overshoot, scatter anticipation). Deliberately absurd (frenzy mode): the symbol mix is rigged towards rich symbols and wilds and a spin is re-rolled until it pays at least 2,500x bet, so every spin wins about 6 chains and averages roughly 15,000x bet; a full 20-seven jackpot (capped at 20,000x per chain) lands about 1 spin in 3. Balances are clamped below the leaderboard's 1e18 limit. |
 | **Cat Racing** | Six cats per race from a stable of twelve, with moods and form. Win, place, show, quinella, exacta and trifecta at fixed odds. Photo finishes. |
 
 Wins use a shared presentation (WIN, BIG WIN, SUPER WIN, MEGA WIN, JACKPOT) with counting amounts, confetti and coin showers.
@@ -73,7 +73,7 @@ src/v3.js, v3.css          core: state, slots engine, sound, UI, settings
 src/bj.js, bj.css          blackjack
 src/games.js, games.css    roulette, cat racing, shared game screens, backgrounds
 src/plinko.js, plinko.css  plinko game and its debug tab
-src/mega.js, mega.css      mega 20x50 machine (admin gift)
+src/mega.js, mega.css      mega 20x26 machine (admin gift)
 src/online.js              leaderboards, feed, accounts
 src/admin.js               live control and debug tooling
 src/admin_pub.json         public key used to verify admin commands

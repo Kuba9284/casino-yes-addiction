@@ -50,9 +50,9 @@ Mobile behaviour is handled by the `mobileLock` block in `v3.js`: it fixes `html
 
 `plinko.js` mounts `#pl` (a `.gm` overlay) and a wide lobby tile. `plTable(risk,rows)` builds the multiplier table from an edge value and a shape exponent chosen so the fair return is about 97% (the player-facing default is a luck tilt of 145%: `plTilt`/`plLuckSlot`, stored as `ui.pl.lk`; `PLK.table/rtp/sim` are exposed for tests). `plDrop()` decides the slot first (binomial path, or `GMF.pl` when forced), computes the payout and then animates the ball along that path; landing credits the balance and queues `gmWin` for big hits. Several balls can be in flight, so `gmBusy()` counts them. Risk, rows, bet, speed and luck are stored in `ui.pl`. A cooldown (`plCd`, 560 ms divided by speed) separates drops; clicks during it fill a queue (`plPress`, drained by `plPump`).
 
-## Mega 20x50
+## Mega 20x26
 
-`mega.js` mounts `#mega`, a full-screen overlay with a canvas. The pure core (`mgGrid`, `mgEval`, `mgPay`, `mgForced`) is separate from rendering and exposed as `MGK` for tests. A win is a chain of one symbol starting on reel 1 (any of 50 rows) that may step one row per reel; wilds substitute from reel 2; 27+ scatters pay and add spins; a full 20 reel chain of sevens is the capped jackpot. Camera centre is in cell units, drawing is culled to the visible cells, a mini map handles jumping around the 50 row board. The admin command `{k:'mega',n}` (n clamped to 1-500) only calls `megaOffer`, which needs the player to accept the "Are you crazy?" dialog; `ui.mg` lets an unfinished gift resume.
+`mega.js` mounts `#mega`, a full-screen overlay with a canvas. The pure core (`mgGrid`, `mgEval`, `mgPay`, `mgForced`) is separate from rendering and exposed as `MGK` for tests. A win is a chain of one symbol starting on reel 1 (any of 50 rows) that may step one row per reel; wilds substitute from reel 2; 14+ scatters pay and add spins; a full 20 reel chain of sevens is the capped jackpot. Camera centre is in cell units, drawing is culled to the visible cells, a mini map handles jumping around the 50 row board. The admin command `{k:'mega',n}` (n clamped to 1-500) only calls `megaOffer`, which needs the player to accept the "Are you crazy?" dialog; `ui.mg` lets an unfinished gift resume.
 
 ## Debug panel
 

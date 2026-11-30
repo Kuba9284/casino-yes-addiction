@@ -1,4 +1,4 @@
-/* ---------- mega machine 20 x 50 (portrait, phone first) ---------- */
+/* ---------- mega machine 20 x 26 (portrait, phone first) ---------- */
 #mega{position:fixed; inset:0; z-index:120; display:flex; flex-direction:column; gap:8px; padding:calc(env(safe-area-inset-top,0px) + 10px) 12px calc(env(safe-area-inset-bottom,0px) + 12px); background:radial-gradient(ellipse at 50% 30%,#241046 0%,#0a0620 60%,#03020c 100%); color:var(--ink,#f3e9c7); overflow:hidden; user-select:none; -webkit-user-select:none}
 #mega[hidden]{display:none!important}
 #mega.opening{animation:mgOpen 1.1s cubic-bezier(.2,.8,.2,1) both}
