@@ -91,14 +91,14 @@ function mgPaint(){ $('#mgLeft').textContent=mg.left; $('#mgTot').textContent=fm
 function mgIdle(){ return !state.busy&&!state.fs&&!mg.active&&!mg.offering&&!(typeof gmBusy==='function'&&gmBusy())&&!(typeof bj!=='undefined'&&bj.busy)&&!document.body.classList.contains('dbg'); }
 function megaOffer(n,resume){ n=Math.max(1,Math.min(500,Math.floor(n)||0)); if(!n||mg.offering||mg.active) return;
   let tries=0; const go=()=>{ if(!mgIdle()){ if(++tries<90) setTimeout(go,1500); return; } mg.offering=true; wake(); Snd.click(); Hap.go([30,40,30]);
-    let yes=false; openModal({title:'Are you crazy?',html:`<p>${resume?'You still have':'The house is giving you'} <b>${n}</b> free spins on the <b>20 &times; 26</b> machine: 520 symbols per spin and a crazy number of combinations. Chains pay from the first reel, wilds fill in, scatters add spins. Every win is yours.</p><p class="big" style="text-align:center">Are you crazy enough?</p>`,
+    let yes=false; openModal({title:'Are you crazy?',html:`<p>${resume?'You still have':'You got'} <b>${n}</b> free spin${n===1?'':'s'} on the <b>20 &times; 26</b> machine.</p><p class="big" style="text-align:center">Are you crazy enough?</p>`,
       actions:[{id:'mgyes',label:'Yes, I am crazy',cls:'btn gold',fn:()=>{ yes=true; closeModal(); }}],
       onClose:()=>{ mg.offering=false; if(yes){ megaOpen(n); } else { try{ ui.mg=null; save(); }catch(_){} toast('Maybe next time'); } } });
     ui.mg={left:n,bet:state.bet}; save(); }; go(); }
 
 /* ---------- open / run / close ---------- */
 function megaOpen(n){ if(mg.active) return; mg.active=true; mg.prev=game; mg.left=n; mg.bet=Math.max(1,state.bet); mg.total=0; mg.done=0; mg.busy=false; mg.auto=false; mg.ending=false; mg.zi=0; mg.zt=1; mg.hl=null; mg.mmOn=false; mg.cx=MG_C/2; mg.cy=MG_R/2; mg.floats=[]; mg.cols=Array.from({length:MG_C},(_,i)=>({i,mode:'idle',u:null,old:null,fin:null}));
-  mg.grid=mgGrid(); ui.mg={left:n,bet:mg.bet}; save();
+  mg.grid=mgGridN(); ui.mg={left:n,bet:mg.bet}; save();
   const el=$('#mega'); el.hidden=false; el.className='opening'; $('#mgEnd').classList.remove('on'); $('#mgFeed').innerHTML=''; $('#mgMsg').textContent='Hold on tight...';
   const host=$('#megafx'); mg.parents=['banner','flash','ring','rays'].map(id=>{ const e=$('#'+id); const p=e.parentNode, nx=e.nextSibling; host.appendChild(e); return [e,p,nx]; });
   game='mega'; document.body.classList.add('mgOn'); mgSize(); mgPaint(); renderHUD();
