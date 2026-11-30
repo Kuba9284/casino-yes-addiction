@@ -5,7 +5,7 @@
 .games{display:flex; gap:16px; flex-wrap:wrap; justify-content:center; margin:14px 0 6px}
 .gtile{width:min(310px,88vw); padding:18px 16px 16px; border-radius:22px; text-align:center; display:grid; gap:6px; justify-items:center; color:#fff3c4; cursor:pointer;
   background:linear-gradient(160deg,#17503a,#09201a); border:2px solid var(--brass-lo); box-shadow:0 14px 34px rgba(0,0,0,.6), inset 0 0 0 1px rgba(255,255,255,.05)}
-.gtile:hover{border-color:var(--brass-hi); box-shadow:0 14px 40px rgba(255,200,80,.25), inset 0 0 0 1px rgba(255,255,255,.08)}
+@media (hover:hover){.gtile:hover{border-color:var(--brass-hi); box-shadow:0 14px 40px rgba(255,200,80,.25), inset 0 0 0 1px rgba(255,255,255,.08)}}
 .gtile b{font:italic 800 28px/1.1 var(--display); color:var(--brass-hi)}
 .gtile span{font:500 13px/1.35 var(--body); color:var(--muted)}
 .gtile em{font:600 11px/1 var(--ui); letter-spacing:.2em; text-transform:uppercase; color:var(--brass); font-style:normal}

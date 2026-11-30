@@ -700,7 +700,8 @@ requestAnimationFrame(ambFrame);
 /* ---------- jelly engine ---------- */
 const JEL='button,.jp,.logo,.grp,.tile,.lbrow,.qt,.mission,.hint';
 function jelly(el,k){ if(!el) return; if(el===cab){ const ar=$('#arm'); if(ar&&ar!==el){ ar.classList.remove('jig','wob'); void ar.offsetWidth; ar.classList.add(k); clearTimeout(ar._jt); ar._jt=setTimeout(()=>ar.classList.remove(k),900); } } el.classList.remove('jig','wob'); void el.offsetWidth; el.classList.add(k); clearTimeout(el._jt); el._jt=setTimeout(()=>el.classList.remove(k),900); }
-document.addEventListener('pointerover',e=>{ const t=e.target.closest&&e.target.closest(JEL); if(t&&!t.disabled&&!(t.contains(e.relatedTarget))) jelly(t,'wob'); });
+/* hover wobble is for a real mouse only: on a touch screen the emulated hover made iOS swallow the first tap (the button wobbled and the click never came) */
+document.addEventListener('pointerover',e=>{ if(e.pointerType!=='mouse') return; const t=e.target.closest&&e.target.closest(JEL); if(t&&!t.disabled&&!(t.contains(e.relatedTarget))) jelly(t,'wob'); });
 document.addEventListener('pointerdown',e=>{ const t=e.target.closest&&e.target.closest(JEL); if(t&&!t.disabled){ t.classList.add('sq'); t._sq=1; Snd.boing&&Snd.boing(); } });
 function unsq(e){ const t=e.target.closest&&e.target.closest(JEL); $$('.sq').forEach(x=>{ x.classList.remove('sq'); jelly(x,'jig'); }); }
 document.addEventListener('pointerup',unsq); document.addEventListener('pointercancel',unsq);

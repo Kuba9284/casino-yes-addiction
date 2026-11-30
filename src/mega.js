@@ -85,7 +85,7 @@ function mgDims(){ const cw=(mg.W/MG_C)*mg.z, ch=cw*MG_ASP; return {cw,ch}; }
 /* camera centre (mg.cx, mg.cy) is in cell units; the board is centred when it is smaller than the view */
 function mgClamp(){ const {cw,ch}=mgDims(), vc=mg.W/cw, vr=mg.H/ch; mg.cx=vc>=MG_C?MG_C/2:Math.max(vc/2,Math.min(MG_C-vc/2,mg.cx)); mg.cy=vr>=MG_R?MG_R/2:Math.max(vr/2,Math.min(MG_R-vr/2,mg.cy)); }
 function mgMM(){ const w=MG_C*2.3, h=MG_R*2.3; return {x:mg.W-w-8,y:8,w,h}; }
-function mgPaint(){ $('#mgLeft').textContent=mg.left; $('#mgTot').textContent=fmt(mg.total); $('#mgAuto').classList.toggle('on',mg.auto); $('#mgAuto').textContent=mg.auto?'Stop':'Auto'; $('#mgZoom').textContent='Zoom '+mgZLabel(); const b=$('#mgSpin'); b.disabled=mg.busy||mg.left<=0; b.textContent=mg.busy?'...':'Spin'; }
+function mgPaint(){ $('#mgLeft').textContent=mg.left; $('#mgTot').textContent=fmt(mg.total); $('#mgAuto').classList.toggle('on',mg.auto); $('#mgAuto').textContent=mg.auto?'Stop':'Auto'; $('#mgZoom').textContent='Zoom '+mgZLabel(); const b=$('#mgSpin'); b.disabled=mg.busy||mg.left<=0||!!mg.intro||mg.ending; $('#mgZoom').disabled=$('#mgAuto').disabled=!!mg.intro; b.textContent=mg.busy?'...':'Spin'; }
 
 /* ---------- offer ("Are you crazy?") ---------- */
 function mgIdle(){ return !state.busy&&!state.fs&&!mg.active&&!mg.offering&&!(typeof gmBusy==='function'&&gmBusy())&&!(typeof bj!=='undefined'&&bj.busy)&&!document.body.classList.contains('dbg'); }
@@ -102,7 +102,7 @@ function megaOpen(n){ if(mg.active) return; mg.active=true; mg.prev=game; mg.lef
   const el=$('#mega'); el.hidden=false; el.className='opening'; $('#mgEnd').classList.remove('on'); $('#mgFeed').innerHTML=''; $('#mgMsg').textContent='Hold on tight...';
   const host=$('#megafx'); mg.parents=['banner','flash','ring','rays'].map(id=>{ const e=$('#'+id); const p=e.parentNode, nx=e.nextSibling; host.appendChild(e); return [e,p,nx]; });
   game='mega'; document.body.classList.add('mgOn'); mgSize(); mgPaint(); renderHUD();
-  const T=performance.now(); mg.z=14; mg.intro={t0:T+450,dur:4200}; $('#mgHint').classList.add('off'); mgClamp(); mgLoop();
+  const T=performance.now(); mg.z=14; mg.intro={t0:T+450,dur:4200}; mgPaint(); $('#mgHint').classList.add('off'); mgClamp(); mgLoop();
   Snd.setMode&&Snd.setMode('fs'); for(let i=0;i<9;i++) setTimeout(()=>{ Snd.tone&&Snd.tone(110*Math.pow(2,i/4),.5,'sawtooth',.03); },500+i*330); Hap.go(Array.from({length:14},(_,i)=>[12+i*4,60]).flat()); setTimeout(()=>{ flash(); shake(1.4); Snd.win&&Snd.win('big'); },500+3300);
   setTimeout(()=>{ el.className='on'; mg.intro=null; mg.z=1; mg.zt=1; mgClamp(); $('#mgHint').classList.remove('off'); $('#mgMsg').textContent='Press Spin. Drag to look around, Zoom to get closer'; mgPaint(); if(mg.left>0) {} },450+4200+500); }
 function mgClose(){ if(!mg.active) return; const el=$('#mega'); el.className='closing'; Snd.click(); setTimeout(()=>{ el.hidden=true; el.className=''; mg.active=false; mg.auto=false; document.body.classList.remove('mgOn'); (mg.parents||[]).forEach(([e,p,nx])=>{ if(nx&&nx.parentNode===p) p.insertBefore(e,nx); else p.appendChild(e); }); mg.parents=null; game=mg.prev||'slots'; Snd.setMode&&Snd.setMode('base'); state.balShown=state.bal; renderHUD(); lobbyStats&&lobbyStats(); save(); },900); }

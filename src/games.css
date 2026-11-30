@@ -41,7 +41,7 @@
 .rlD button,.rlE button{height:calc(var(--rh)*.9); font-size:clamp(10px,3vw,14px); letter-spacing:.04em}
 .rlT .bc{position:absolute; z-index:3; left:50%; top:50%; translate:-50% -50%; min-width:22px; height:22px; padding:0 4px; border-radius:11px; background:radial-gradient(#fff,#e9c24a); color:#3a2300; font:800 10px/22px var(--ui); text-align:center; border:2px dashed #b8861b; box-shadow:0 2px 5px rgba(0,0,0,.6); pointer-events:none; white-space:nowrap}
 .rlT .j{position:absolute; z-index:2; width:max(20px,3.6vw); height:max(20px,3.6vw); translate:-50% -50%; border-radius:50%; border:0; background:transparent}
-.rlT .j:hover{background:rgba(255,230,120,.35)}
+@media (hover:hover){.rlT .j:hover{background:rgba(255,230,120,.35)}}
 .rlT .win{outline:3px solid #ffe27a; outline-offset:-3px; z-index:2; animation:rlw .5s ease-in-out infinite alternate}
 @keyframes rlw{from{filter:brightness(1)}to{filter:brightness(1.8)}}
 /* cat racing */
