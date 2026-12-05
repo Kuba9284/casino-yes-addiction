@@ -13,8 +13,10 @@ const PAY={
   SEVEN:{3:90,4:340,5:1800}, DIAMOND:{3:45,4:180,5:700}, STAR:{3:32,4:120,5:450}, CROWN:{3:26,4:90,5:340}, DICE:{3:19,4:66,5:240}, CLOVER:{3:16,4:55,5:200},
   HORSESHOE:{3:13,4:46,5:165}, BAR:{3:12,4:42,5:150}, BELL:{3:9,4:29,5:90}, MELON:{3:7,4:23,5:72}, PLUM:{3:6,4:20,5:64}, LEMON:{3:5,4:16,5:50}, CHERRY:{2:1.5,3:3,4:12,5:40}
 };
-for(const s in PAY) for(const k in PAY[s]) PAY[s][k]=Math.round(PAY[s][k]*1.1);
-const SC_PAY={3:2,4:10,5:50}, SC_SPINS={3:10,4:15,5:20};
+/* PAY_EDGE: player-favoured pay table. Calibrated by simulation so the long-run return of the default luck preset (free spins included) is above 100%. */
+const PAY_EDGE=2.1;
+for(const s in PAY) for(const k in PAY[s]) PAY[s][k]=Math.round(PAY[s][k]*1.1*PAY_EDGE*2)/2;
+const SC_PAY={3:2*PAY_EDGE,4:10*PAY_EDGE,5:50*PAY_EDGE}, SC_SPINS={3:10,4:15,5:20};
 const LINES=[[1,1,1,1,1],[0,0,0,0,0],[2,2,2,2,2],[0,1,2,1,0],[2,1,0,1,2],[0,0,1,2,2],[2,2,1,0,0],[1,0,0,0,1],[1,2,2,2,1],[1,0,1,2,1],
   [1,1,0,1,1],[1,1,2,1,1],[0,1,1,1,0],[2,1,1,1,2],[0,2,0,2,0],[2,0,2,0,2],[1,0,1,0,1],[1,2,1,2,1],[0,0,2,0,0],[2,2,0,2,2]];
 const NL=LINES.length;
@@ -136,7 +138,7 @@ function decideOutcome(bet,force,opts){
     if(!mode){
       g=randGrid(null,fs);
       if(!fs&&evalFull(g,bet).total<bet){
-        if(R()<cfg.assist) mode=['small','small','medium','medium','wild'][rnd(5)];
+        if(R()<cfg.assist+((S.wagered>1000&&S.paid<S.wagered*1.05)?.12:0)) mode=['small','small','medium','medium','wild'][rnd(5)];
         else if(R()<cfg.nearMiss){ const q=R(); mode=q<.6?'nearmiss':q<.8?'nearmiss_gem':'nearmiss_scatter'; }
       }
     }
@@ -183,15 +185,15 @@ const vr=n=>Math.floor(Math.random()*n);
 
 /* ====================== LUCK PRESETS ====================== */
 const PRESETS=[
- {id:'fun',name:'Fun',note:'~150% return',c:{assist:.0095,bonus:.002,boost:.00035,wildMult:1.2,scatMult:1.2,meterStep:.032}},
- {id:'realistic',name:'Realistic',note:'~90% return',c:{}},
- {id:'generous',name:'Generous',note:'~115% return',c:{assist:.006,bonus:.001,boost:.0002,wildMult:1.1,scatMult:1.1,meterStep:.025}},
- {id:'hot',name:'Hot streak',note:'~160% return',c:{assist:.014,bonus:.003,boost:.0005,wildMult:1.3,scatMult:1.3,meterStep:.04,nearMiss:.15}},
- {id:'rain',name:'Jackpot rain',note:'~420% return',c:{boost:.01,jpShare:.04,assist:.05,bonus:.01,wildMult:1.6,scatMult:1.6,meterStep:.08,nearMiss:.1}},
- {id:'bonus',name:'Bonus fiesta',note:'~200%, bonus-heavy',c:{assist:.005,bonus:.006,scatMult:1.8,wildMult:1.2,meterStep:.05}},
- {id:'cold',name:'Cold streak',note:'~65% return',c:{wildMult:.4,scatMult:.4,nearMiss:.3,meterStep:.012}},
- {id:'house',name:'House edge',note:'~55% return',c:{wildMult:0,scatMult:.1,nearMiss:.45,meterStep:.004}},
- {id:'teaser',name:'Near-miss hell',note:'~78% return',c:{nearMiss:.75,wildMult:.6,scatMult:.7}},
+ {id:'fun',name:'Fun',note:'~115% return',c:{assist:.0095,bonus:.002,boost:.00035,wildMult:1.2,scatMult:1.2,meterStep:.032}},
+ {id:'realistic',name:'Realistic',note:'~55% return',c:{}},
+ {id:'generous',name:'Generous',note:'~90% return',c:{assist:.006,bonus:.001,boost:.0002,wildMult:1.1,scatMult:1.1,meterStep:.025}},
+ {id:'hot',name:'Hot streak',note:'~155% return',c:{assist:.014,bonus:.003,boost:.0005,wildMult:1.3,scatMult:1.3,meterStep:.04,nearMiss:.15}},
+ {id:'rain',name:'Jackpot rain',note:'~520% return',c:{boost:.01,jpShare:.04,assist:.05,bonus:.01,wildMult:1.6,scatMult:1.6,meterStep:.08,nearMiss:.1}},
+ {id:'bonus',name:'Bonus fiesta',note:'~155%, bonus-heavy',c:{assist:.005,bonus:.006,scatMult:1.8,wildMult:1.2,meterStep:.05}},
+ {id:'cold',name:'Cold streak',note:'~43% return',c:{wildMult:.4,scatMult:.4,nearMiss:.3,meterStep:.012}},
+ {id:'house',name:'House edge',note:'~41% return',c:{wildMult:0,scatMult:.1,nearMiss:.45,meterStep:.004}},
+ {id:'teaser',name:'Near-miss hell',note:'~61% return',c:{nearMiss:.75,wildMult:.6,scatMult:.7}},
 ];
 let cfgPreset='fun';
 function applyPreset(id,quiet){
@@ -707,6 +709,15 @@ function unsq(e){ const t=e.target.closest&&e.target.closest(JEL); $$('.sq').for
 document.addEventListener('pointerup',unsq); document.addEventListener('pointercancel',unsq);
 document.addEventListener('pointerleave',unsq,true);
 const jellyAll=()=>{ jelly(cab,'jig'); jelly($('#panel'),'wob'); };
+/* tap assist: if a clean touch tap (short, barely moved) never produced a click, send it ourselves so every press works the first time */
+(function(){ let d=null, lastClick=0; const SKIP='input,select,textarea,label,canvas,[contenteditable],a[href]';
+  document.addEventListener('click',e=>{ if(e.isTrusted) lastClick=performance.now(); },true);
+  document.addEventListener('pointerdown',e=>{ const t=e.target; if(e.pointerType!=='touch'||!e.isPrimary||!t||!t.closest||t.closest(SKIP)){ d=null; return; } d={x:e.clientX,y:e.clientY,t:performance.now(),el:t}; },true);
+  document.addEventListener('pointercancel',()=>{ d=null; },true);
+  document.addEventListener('pointerup',e=>{ if(!d||e.pointerType!=='touch') return; const s=d; d=null; const at=performance.now();
+    if(at-s.t>600||Math.hypot(e.clientX-s.x,e.clientY-s.y)>12) return;
+    setTimeout(()=>{ if(lastClick>=at-5) return; const el=s.el; if(!el||!el.isConnected||el.disabled) return; el.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,view:window,clientX:s.x,clientY:s.y})); },140); },true);
+})();
 
 /* ============================== PRESENTATION ============================== */
 function clearPresentation(){
@@ -1106,7 +1117,9 @@ $('#dDisg').checked=!!cfg.disguise; $('#dDisg').onchange=e=>cfg.disguise=e.targe
   ['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
   const SCROLLERS='.gmm,.card,#debug,.admlist,.dtabs,.tbl,textarea,select,[data-scroll]';
   const canScroll=el=>{ for(let n=el;n&&n!==document.body&&n!==document.documentElement;n=n.parentElement){ const s=getComputedStyle(n), oy=/(auto|scroll)/.test(s.overflowY), ox=/(auto|scroll)/.test(s.overflowX); if((oy&&n.scrollHeight>n.clientHeight+1)||(ox&&n.scrollWidth>n.clientWidth+1)) return true; } return false; };
-  document.addEventListener('touchmove',e=>{ if(e.touches.length>1){ e.preventDefault(); return; } const t=e.target; if(!t||!t.closest) return; if(t.closest('input[type=range]')) return; if(canScroll(t)) return; const sc=t.closest(SCROLLERS); if(sc&&(sc.scrollHeight>sc.clientHeight+1||sc.scrollWidth>sc.clientWidth+1)) return; e.preventDefault(); },{passive:false});
+  /* A default-prevented touchmove makes iOS drop the tap's click. Finger jitter during a tap fired touchmove, so about half of the taps were swallowed (button jiggled, nothing happened). Only real drags (>10px) are blocked now. */
+  let tsX=0,tsY=0; document.addEventListener('touchstart',e=>{ const q=e.touches[0]; if(q){ tsX=q.clientX; tsY=q.clientY; } },{passive:true,capture:true});
+  document.addEventListener('touchmove',e=>{ if(e.touches.length>1){ e.preventDefault(); return; } const q0=e.touches[0]; if(q0&&Math.hypot(q0.clientX-tsX,q0.clientY-tsY)<10) return; const t=e.target; if(!t||!t.closest) return; if(t.closest('input[type=range]')) return; if(canScroll(t)) return; const sc=t.closest(SCROLLERS); if(sc&&(sc.scrollHeight>sc.clientHeight+1||sc.scrollWidth>sc.clientWidth+1)) return; e.preventDefault(); },{passive:false});
   const vv=window.visualViewport, root=document.documentElement;
   function fit(){ const h=vv?vv.height:innerHeight, t=vv?vv.offsetTop:0; root.style.setProperty('--vvh',Math.round(h)+'px'); root.style.setProperty('--vvt',Math.round(t)+'px'); if(window.scrollY||window.scrollX) scrollTo(0,0); }
   if(vv){ vv.addEventListener('resize',fit); vv.addEventListener('scroll',fit); } addEventListener('resize',fit); fit();

@@ -49,7 +49,7 @@ function gmMount(){
    <div id="crRes"><div class="box"><h3 id="crResT"></h3><ol id="crResL"></ol><div class="tot" id="crResN"></div><button class="chip gold" id="crNext">Next race</button></div></div></div>`;
   while(w.firstChild) document.body.appendChild(w.firstChild);
   const g=$('.games'); if(g&&!$('#gRl')){
-    const a=document.createElement('button'); a.className='gtile'; a.id='gRl'; a.innerHTML='<div class="gart"><svg viewBox="0 0 100 100" width="88" height="88"><circle cx="50" cy="50" r="44" fill="#15151a" stroke="#e2bb62" stroke-width="4"/><circle cx="50" cy="50" r="30" fill="#b3122a" stroke="#e2bb62" stroke-width="2"/><circle cx="50" cy="50" r="14" fill="#0a7a3a" stroke="#e2bb62" stroke-width="3"/><circle cx="50" cy="12" r="5" fill="#fff"/></svg></div><b>Roulette</b><span>European wheel, one zero. Straight up pays 35 to 1</span><em id="gRlStat"></em>';
+    const a=document.createElement('button'); a.className='gtile'; a.id='gRl'; a.innerHTML='<div class="gart"><svg viewBox="0 0 100 100" width="88" height="88"><circle cx="50" cy="50" r="44" fill="#15151a" stroke="#e2bb62" stroke-width="4"/><circle cx="50" cy="50" r="30" fill="#b3122a" stroke="#e2bb62" stroke-width="2"/><circle cx="50" cy="50" r="14" fill="#0a7a3a" stroke="#e2bb62" stroke-width="3"/><circle cx="50" cy="12" r="5" fill="#fff"/></svg></div><b>Roulette</b><span>European wheel, one zero. Every win pays a 12% bonus</span><em id="gRlStat"></em>';
     const c=document.createElement('button'); c.className='gtile'; c.id='gCr'; c.innerHTML='<div class="gart">'+crIcon()+'</div><b>Cat Racing</b><span>Six cats, live odds. Win, place, show, exacta, trifecta</span><em id="gCrStat"></em>';
     g.appendChild(a); g.appendChild(c); a.onclick=()=>gmEnter('rl'); c.onclick=()=>gmEnter('cr');
   }
@@ -69,7 +69,8 @@ function rlCover(key){
     else if(t==='eo'){ if((v==='low'&&n<=18)||(v==='high'&&n>=19)||(v==='even'&&n%2===0)||(v==='odd'&&n%2===1)||(v==='red'&&RL_RED.has(n))||(v==='black'&&!RL_RED.has(n))) a.push(n); }
   } return a;
 }
-function rlResolve(bets,n){ let ret=0; for(const k in bets){ if(rlCover(k).includes(n)) ret+=bets[k]*(RL_PAY[k.split(':')[0]]+1); } return ret; }
+const RL_EDGE=1.12; /* player edge: every winning bet returns 12% extra, so the long-run return is 36/37*1.12 = ~109% instead of the usual 97.3% */
+function rlResolve(bets,n){ let ret=0; for(const k in bets){ if(rlCover(k).includes(n)) ret+=bets[k]*(RL_PAY[k.split(':')[0]]+1); } return Math.floor(ret*RL_EDGE*100)/100; }
 const rlH=()=>{ const h=S.rlHist||(S.rlHist=[]); if(h.some(n=>typeof n!=='number')) S.rlHist=h.filter(n=>typeof n==='number'); return S.rlHist; };
 const rl={bets:{},hist:[],last:null,sel:5000,busy:false,built:false,els:{},wheel:0,ball:null,raf:0,lastWin:0};
 function rlSum(){ let s=0; for(const k in rl.bets) s+=rl.bets[k]; return s; }
@@ -167,7 +168,8 @@ const CR_CATS=[
  {n:'Furrari',c:'#c8242c',d:'#7a1017',spd:88,sta:48,zm:80,t:'Fast, loud, expensive'},
  {n:'Count Chonkula',c:'#4a3a5a',d:'#2a2036',spd:46,sta:86,zm:40,t:'Surprisingly unstoppable'}];
 const CR_MOODS=[['Sleepy',-6],['Hungry',-2],['Feisty',5],['Zen',2],['Sulky',-4],['Curious',0],['Zoomies',7]];
-const CR_TYPES=[['win','Win',1,.10],['place','Place',1,.10],['show','Show',1,.10],['quin','Quinella',2,.12],['exa','Exacta',2,.14],['tri','Trifecta',3,.16]];
+/* the 4th number is the track margin. Negative = the track pays MORE than fair odds, so the player edge is built in (about +8..10% return per bet type) */
+const CR_TYPES=[['win','Win',1,-.095],['place','Place',1,-.095],['show','Show',1,-.095],['quin','Quinella',2,-.095],['exa','Exacta',2,-.095],['tri','Trifecta',3,-.095]];
 function crFace(c,d,w){ return `<svg viewBox="0 0 60 50" width="${w||54}" height="${(w||54)*.83}"><path d="M8 20L10 3L24 12Z M52 20L50 3L36 12Z" fill="${c}" stroke="#000" stroke-opacity=".35" stroke-width="1.5"/><ellipse cx="30" cy="29" rx="22" ry="19" fill="${c}" stroke="#000" stroke-opacity=".35" stroke-width="1.5"/><path d="M10 10l2-5 7 5z M50 10l-2-5-7 5z" fill="${d}" opacity=".6"/><ellipse cx="21" cy="26" rx="3.4" ry="4.4" fill="#fff"/><ellipse cx="39" cy="26" rx="3.4" ry="4.4" fill="#fff"/><ellipse cx="21" cy="27" rx="1.6" ry="3.4" fill="#111"/><ellipse cx="39" cy="27" rx="1.6" ry="3.4" fill="#111"/><path d="M27 34h6l-3 3.4z" fill="#e88"/><path d="M30 37.400v3M30 40.400q-3 3-6 1M30 40.400q3 3 6 1" stroke="#222" stroke-width="1.3" fill="none"/><path d="M4 33l14 2M4 39l14-2M56 33l-14 2M56 39l-14-2" stroke="#fff" stroke-opacity=".8" stroke-width="1"/></svg>`; }
 const cr={race:null,type:'win',picks:[],bets:[],sel:5000,busy:false,built:false,no:1,last:null,raf:0,cache:null};
 const crLadder=o=>{ o=o<2?Math.floor(o*20)/20:o<5?Math.floor(o*10)/10:o<10?Math.floor(o*4)/4:o<30?Math.floor(o*2)/2:o<100?Math.floor(o):Math.floor(o/5)*5; return Math.max(1.05,Math.min(5000,o)); };
@@ -374,3 +376,4 @@ setInterval(()=>{ if(document.hidden||!Snd.nb||!Snd.tone||ui.sfx<=0) return; con
   window.__dbgRefresh=()=>{ rlDbg(); crDbg(); if(window.__plDbg) __plDbg(); };
   window.__dbgRefresh();
 })();
+window.GMK={crNew,rlResolve,RL_PAY,CR_TYPES,slotsDecide:(bet)=>decideOutcome(bet,null,{fs:false}),slotsRound:(bet)=>{ const o=decideOutcome(bet,null,{fs:false}); let pay=o.ev.total, left=o.ev.spins||0, mult=1, guard=0; while(left>0&&guard++<200){ left--; const q=decideOutcome(bet,null,{fs:true}); pay+=q.ev.total*mult; if(q.ev.scat>=3) left+=5; if(left>0) mult=fsMult(mult+1); } return pay; },applyPreset,PRESETS};
