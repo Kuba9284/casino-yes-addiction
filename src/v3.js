@@ -379,6 +379,11 @@ const Snd=(()=>{
     },
     tensionStop(){ if(!ctx) return; unduck(); if(!tens) return; const x=tens, t=ctx.currentTime; tens=null;
       x.g.gain.cancelScheduledValues(t); x.g.gain.setTargetAtTime(0,t,.04); x.hb.gain.setTargetAtTime(0,t,.04); setTimeout(()=>{ try{x.o.stop(); x.lfo.stop();}catch(e){} },300); },
+    whoosh(){ if(!ctx) return; nb(.3,.16,1300,.8,0,'bandpass'); nb(.22,.1,2800,.9,.05,'bandpass'); },
+    hopper(len){ if(!ctx) return; nb(Math.min(2.4,len),.16,240,.9,0,'lowpass'); for(let i=0;i<Math.min(22,len*14);i++) tone(150+Math.random()*40,.03,'square',.03,i*.07); },
+    coinLand(){ if(!ctx) return; const f=2500+Math.random()*1900; tone(f,.07,'triangle',.05,0); tone(f*1.5,.1,'sine',.025,.01); },
+    coinConv(i){ if(!ctx) return; tone(1500+i*55,.06,'square',.03,0); tone(2300+i*75,.12,'sine',.035,.015); },
+    spinUp(){ if(!ctx) return; for(let i=0;i<9;i++) tone(900+i*140,.025,'square',.025,i*(.05-i*.003)); },
     coinIn(fast){ if(!ctx) return; const k=fast?.5:1;
       tone(3100,.06,'square',.05,0,1.0); tone(4650,.14,'sine',.06,.01);
       [.16,.23,.29].forEach((t,i)=>tone(2600-i*350,.05,'triangle',.045,t*k)); /* tumbling on the way in */
@@ -784,19 +789,54 @@ async function spinCore(out){
   state.grid=out.ev.g2; await expandPhase(out); $('#reels').classList.add('idle');
 }
 function showBroke(){ openModal({title:'Out of credits',html:`<p>Your balance is below the minimum bet of ${fmt(BETS[0])}.</p>`,actions:[{id:'reload',label:'Reload '+fmt(START),cls:'btn',fn:()=>{ state.bal=START; state.balShown=START; state.sessionStart=START; setBet(Math.min(state.bet,BETS[2])); closeModal(); renderHUD(); renderDebug(); save(); }}]}); }
+function coinPiece(cls){ const c=document.createElement('div'); c.className='pcoin '+(cls||''); c.textContent='$'; document.body.appendChild(c); return c; }
+function coinSpark(x,y,n){ for(let i=0;i<n;i++){ const s=document.createElement('i'); s.className='pspark'; s.style.cssText=`left:${x}px;top:${y}px`; document.body.appendChild(s); const dx=(Math.random()-.5)*46, dy=(Math.random()-.9)*40; s.animate([{transform:'translate(0,0) scale(1)',opacity:1},{transform:`translate(${dx}px,${dy}px) scale(0)`,opacity:0}],{duration:420+Math.random()*260,easing:'ease-out'}).onfinish=()=>s.remove(); } }
 async function coinInsert(fast){
   const el=$('#coinSlot'); if(ui.coin===false||!el||document.body.classList.contains('nocoin')) return;
-  const coin=$('.csCoin',el), D=fast?340:880; Snd.coinIn(fast); wake();
+  const coin=$('.csCoin',el), D=fast?340:1000; wake();
+  const sr=el.getBoundingClientRect(), br=($('#spin')||el).getBoundingClientRect();
+  const sx=sr.left+sr.width/2, sy=sr.top+sr.height/2, dx0=(br.left+br.width/2)-sx, dy0=(br.top+br.height/2)-sy;
+  if(!fast){ Snd.click&&Snd.click(); await sleep(70); }
+  Snd.whoosh(); Snd.coinIn(fast); cab.classList.add('fast'); $('#frame')&&$('#frame').classList.add('coinGlow');
   try{ coin.style.opacity=1; coin.animate([
-    {transform:'translate(70px,-150px) scale(1.7) rotateY(0deg) rotateZ(-25deg)',opacity:0,offset:0},
-    {transform:'translate(34px,-96px) scale(1.55) rotateY(360deg) rotateZ(10deg)',opacity:1,offset:.22},
-    {transform:'translate(8px,-48px) scale(1.25) rotateY(720deg) rotateZ(-8deg)',opacity:1,offset:.5},
-    {transform:'translate(0,-17px) scale(1.05) rotateY(1080deg) rotateZ(0deg)',opacity:1,offset:.72},
-    {transform:'translate(0,-12px) scale(.9,1) rotateY(1170deg)',opacity:1,offset:.8},
-    {transform:'translate(0,6px) scale(.15,1)',opacity:1,offset:.9},
+    {transform:`translate(${dx0}px,${dy0}px) scale(.6) rotateY(0deg)`,opacity:0,offset:0},
+    {transform:`translate(${dx0*.55}px,${dy0*.45-70}px) scale(1.5) rotateY(540deg) rotateZ(-30deg)`,opacity:1,offset:.28},
+    {transform:`translate(${dx0*.12}px,-120px) scale(1.7) rotateY(900deg) rotateZ(14deg)`,opacity:1,offset:.5},
+    {transform:'translate(2px,-40px) scale(1.3) rotateY(1260deg) rotateZ(-6deg)',opacity:1,offset:.7},
+    {transform:'translate(0,-17px) scale(1.05) rotateY(1440deg)',opacity:1,offset:.78},
+    {transform:'translate(0,-11px) scale(.9,1) rotateY(1530deg)',opacity:1,offset:.84},
+    {transform:'translate(0,6px) scale(.15,1)',opacity:1,offset:.93},
     {transform:'translate(0,16px) scale(.1,1)',opacity:0,offset:1}],{duration:D,easing:'cubic-bezier(.35,.1,.6,1)',fill:'forwards'}); }catch(e){}
-  await sleep(D*.78); el.classList.add('hit'); shake(.22); try{ jelly(cab,'jig'); }catch(e){}
-  await sleep(D*.22+60); el.classList.remove('hit'); coin.style.opacity=0;
+  if(!fast){ for(let i=0;i<5;i++) setTimeout(()=>{ const r=coin.getBoundingClientRect(); coinSpark(r.left+r.width/2,r.top+r.height/2,2); },D*(.15+i*.1)); }
+  await sleep(D*.82); el.classList.add('hit'); shake(.26); coinSpark(sx,sy,fast?4:9); try{ jelly(cab,'jig'); }catch(e){}
+  if(!fast){ Snd.spinUp(); }
+  await sleep(D*.18+(fast?40:110)); el.classList.remove('hit'); coin.style.opacity=0; cab.classList.remove('fast'); $('#frame')&&$('#frame').classList.remove('coinGlow');
+}
+/* a win: the machine spits coins out of the slot, they pile up and then fly into the balance */
+function coinPayout(pay,bet,light){
+  const el=$('#coinSlot'); if(ui.coin===false||!el||document.body.classList.contains('nocoin')||document.hidden) return;
+  const x=pay/bet; let n=Math.max(3,Math.min(26,Math.round(3+Math.log2(x+1)*4.2))); if(light||reduced) n=Math.min(n,8);
+  const sr=el.getBoundingClientRect(), bal=$('#gBal')||$('#bal'), br=bal.getBoundingClientRect(), ox=sr.left+sr.width/2, oy=sr.top+sr.height/2;
+  const floorY=sr.bottom-2, coins=[]; Snd.hopper(n*.07+.2);
+  el.classList.add('spit');
+  for(let i=0;i<n;i++) setTimeout(()=>{
+    const c=coinPiece('pile'); const lx=ox+(Math.random()-.5)*150, ly=floorY-Math.random()*14, up=34+Math.random()*52, rot=(Math.random()-.5)*60;
+    c.style.left=ox+'px'; c.style.top=oy+'px'; coins.push({c,lx,ly});
+    c.animate([{transform:'translate(-50%,-50%) scale(.2) rotateY(0)',opacity:0,offset:0},
+      {transform:`translate(calc(-50% + ${(lx-ox)*.5}px),calc(-50% - ${up}px)) scale(1) rotateY(540deg)`,opacity:1,offset:.38,easing:'cubic-bezier(.4,0,.9,.6)'},
+      {transform:`translate(calc(-50% + ${lx-ox}px),calc(-50% + ${ly-oy}px)) scale(1) rotateY(900deg) rotateZ(${rot}deg)`,opacity:1,offset:.78},
+      {transform:`translate(calc(-50% + ${lx-ox}px),calc(-50% + ${ly-oy-9}px)) scale(1) rotateZ(${rot}deg)`,opacity:1,offset:.88},
+      {transform:`translate(calc(-50% + ${lx-ox}px),calc(-50% + ${ly-oy}px)) scale(1) rotateZ(${rot}deg)`,opacity:1,offset:1}],{duration:560,fill:'forwards'});
+    setTimeout(Snd.coinLand,330); if(i%3===0) el.classList.toggle('flick');
+  },i*68);
+  const spitEnd=n*68+620;
+  setTimeout(()=>{ el.classList.remove('spit','flick'); },spitEnd);
+  setTimeout(()=>{ coins.forEach((k,i)=>setTimeout(()=>{
+    const c=k.c, tx=br.left+br.width*.3, ty=br.top+br.height*.5;
+    c.animate([{transform:`translate(calc(-50% + ${k.lx-ox}px),calc(-50% + ${k.ly-oy}px)) scale(1)`,opacity:1,filter:'brightness(1)'},
+      {transform:`translate(calc(-50% + ${(k.lx-ox)*.4+(tx-ox)*.3}px),calc(-50% + ${(k.ly-oy+ty-oy)/2-50}px)) scale(1.25)`,opacity:1,filter:'brightness(1.6)',offset:.45},
+      {transform:`translate(calc(-50% + ${tx-ox}px),calc(-50% + ${ty-oy}px)) scale(.35)`,opacity:.2,filter:'brightness(2)'}],{duration:520,easing:'cubic-bezier(.5,0,.8,.5)',fill:'forwards'}).onfinish=()=>{ c.remove(); Snd.coinConv(i); bal.classList.remove('cpulse'); void bal.offsetWidth; bal.classList.add('cpulse'); coinSpark(tx,ty,1); };
+  },i*42)); },spitEnd+380);
 }
 async function doSpin(){
   if(away||welcomeOpen()) return;
@@ -821,7 +861,7 @@ async function settle(out,bet){
   const bonusFS=ev.spins>0, wheelDue=state.meter>=1&&state.auto, mysJp=(!bonusFS&&!wheelDue)?(ADM.pj?(()=>{ const t=ADM.pj; ADM.pj=null; return t; })():mysteryJp(bet)):null, bonus=bonusFS||wheelDue||!!mysJp;
   if(!bonus){ state.busy=false; state.lastWin=pay>0?{pay,bet}:null; setSpinUI(); } renderHUD(); renderDebug(); renderMeters(); initMissions(); checkAch(); save();
   let p=Promise.resolve(), wait=900;
-  if(pay>0){ p=present(out,pay,bet,{noCycle:bonus}); wait=bonus?600:{win:1700,nice:2600,big:5200,super:7000,mega:8800,jackpot:11500}[tierOf(pay,bet)]; }
+  if(pay>0){ coinPayout(pay,bet,bonus); p=present(out,pay,bet,{noCycle:bonus}); wait=bonus?600:{win:1700,nice:2600,big:5200,super:7000,mega:8800,jackpot:11500}[tierOf(pay,bet)]; }
   else{ $('#win').textContent='$0'; state.balShown=state.bal; renderHUD(); wait=700; }
   if(bonus){ await p;
     if(bonusFS){ await freeSpins(ev.spins,bet); }
@@ -949,7 +989,7 @@ function openSettings(){
     <div class="field"><div><label for="sGfx">Graphics</label><small>Auto picks Balanced on phones: same look, lighter effects</small></div>${sel('sGfx',[['auto','Auto'],['high','High'],['balanced','Balanced'],['lite','Lite']],ui.gfx)}</div>
     <div class="field"><label>Screen shake</label><input type="range" id="sShk" min="0" max="200" value="${Math.round(ui.shake*100)}"></div>`)+
   pane('Play',`<div class="field"><div><label>Come-back alarm</label><small>When you switch tabs or move the cursor away</small></div><div class="seg" id="sAl">${[['off','Off'],['pause','Pause only'],['siren','Pause + siren']].map(a=>`<button data-v="${a[0]}" class="${ui.alarm===a[0]?'on':''}">${a[1]}</button>`).join('')}</div></div>
-    <div class="field"><div><label>Coin insert</label><small>A coin drops into the slot before every spin</small></div><div class="seg" id="sCoin">${[[true,'On'],[false,'Off']].map(a=>`<button data-v="${a[0]}" class="${(ui.coin!==false)===a[0]?'on':''}">${a[1]}</button>`).join('')}</div></div>
+    <div class="field"><div><label>Coin slot</label><small>A coin drops in before every spin and wins spit coins out</small></div><div class="seg" id="sCoin">${[[true,'On'],[false,'Off']].map(a=>`<button data-v="${a[0]}" class="${(ui.coin!==false)===a[0]?'on':''}">${a[1]}</button>`).join('')}</div></div>
     <div class="field"><div><label>Vibration</label><small>Haptic feedback on spins, wins and taps (Android; iPhone needs iOS 17.4+ and is a lighter tick)</small></div><div class="seg" id="sVib">${[[true,'On'],[false,'Off']].map(a=>`<button data-v="${a[0]}" class="${(ui.vib!==false)===a[0]?'on':''}">${a[1]}</button>`).join('')}</div></div>
     <div class="field"><label>Alarm volume</label><input type="range" id="sAv" min="5" max="100" value="${Math.round(ui.alarmVol*100)}"></div>
     <div class="field"><div><label for="sRc">Reality check</label><small>Reminder with your real session numbers</small></div>${sel('sRc',[[0,'Off'],[10,'Every 10 min'],[20,'Every 20 min'],[30,'Every 30 min'],[60,'Every hour']],ui.rc)}</div>`)+

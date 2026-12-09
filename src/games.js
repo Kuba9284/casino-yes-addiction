@@ -376,4 +376,4 @@ setInterval(()=>{ if(document.hidden||!Snd.nb||!Snd.tone||ui.sfx<=0) return; con
   window.__dbgRefresh=()=>{ rlDbg(); crDbg(); if(window.__plDbg) __plDbg(); };
   window.__dbgRefresh();
 })();
-window.GMK={crNew,rlResolve,RL_PAY,CR_TYPES,slotsDecide:(bet)=>decideOutcome(bet,null,{fs:false}),slotsRound:(bet)=>{ const o=decideOutcome(bet,null,{fs:false}); let pay=o.ev.total, left=o.ev.spins||0, mult=1, guard=0; while(left>0&&guard++<200){ left--; const q=decideOutcome(bet,null,{fs:true}); pay+=q.ev.total*mult; if(q.ev.scat>=3) left+=5; if(left>0) mult=fsMult(mult+1); } return pay; },applyPreset,PRESETS};
+window.GMK={coinPayout,crNew,rlResolve,RL_PAY,CR_TYPES,slotsDecide:(bet)=>decideOutcome(bet,null,{fs:false}),slotsRound:(bet)=>{ const o=decideOutcome(bet,null,{fs:false}); let pay=o.ev.total, left=o.ev.spins||0, mult=1, guard=0; while(left>0&&guard++<200){ left--; const q=decideOutcome(bet,null,{fs:true}); pay+=q.ev.total*mult; if(q.ev.scat>=3) left+=5; if(left>0) mult=fsMult(mult+1); } return pay; },applyPreset,PRESETS};
