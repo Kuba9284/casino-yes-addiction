@@ -379,6 +379,12 @@ const Snd=(()=>{
     },
     tensionStop(){ if(!ctx) return; unduck(); if(!tens) return; const x=tens, t=ctx.currentTime; tens=null;
       x.g.gain.cancelScheduledValues(t); x.g.gain.setTargetAtTime(0,t,.04); x.hb.gain.setTargetAtTime(0,t,.04); setTimeout(()=>{ try{x.o.stop(); x.lfo.stop();}catch(e){} },300); },
+    coinIn(fast){ if(!ctx) return; const k=fast?.5:1;
+      tone(3100,.06,'square',.05,0,1.0); tone(4650,.14,'sine',.06,.01);
+      [.16,.23,.29].forEach((t,i)=>tone(2600-i*350,.05,'triangle',.045,t*k)); /* tumbling on the way in */
+      nb(.07,.3,1100,1.4,.34*k); tone(1400,.05,'square',.04,.33*k,.5); /* gate click */
+      tone(95,.2,'sine',.42,.40*k,.5); nb(.12,.22,280,.9,.40*k,'lowpass'); tone(2400,.08,'square',.04,.43*k); /* ka-chunk */
+      tone(1318,.35,'triangle',.05,.5*k); tone(1760,.3,'sine',.035,.53*k); },
     coin(){ const f=2300+Math.random()*1400; tone(f,.09,'square',.035,0,1.15); tone(f*1.5,.14,'sine',.05,.045); },
     tick(p){ tone(800+p*900,.03,'square',.03); },
     wheelTick(){ tone(1300,.03,'square',.05); nb(.03,.1,2500,1,0); },
@@ -446,7 +452,7 @@ const state={bal:START,balShown:START,bet:5000,betIdx:2,busy:false,auto:false,au
 state.grid=randGrid();
 const freshS=()=>({spins:0,wagered:0,paid:0,wins:0,ldw:0,near:0,best:0,lost:0,log:[],wilds:0,fsCount:0,wheels:0,sevens:0,jps:0,maxBet:0,bestX:0,bonus:0,gambles:0,bjHands:0,bjWins:0,bjBJ:0,bjSplits:0,bjDoubles:0,bjPush:0,bjBest:0,dbgUsed:0});
 const S=freshS();
-const ui={mstyle:'jazz',vib:true,bg:'emerald',shake:1,anticip:true,reveal:false,sfx:.6,mus:.5,alarm:'siren',alarmVol:1,rc:20,lossLimit:0,gfx:'auto'};
+const ui={mstyle:'jazz',vib:true,coin:true,bg:'emerald',shake:1,anticip:true,reveal:false,sfx:.6,mus:.5,alarm:'siren',alarmVol:1,rc:20,lossLimit:0,gfx:'auto'};
 let LITE=false, BAL=false, game='lobby';
 const lite0=/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)||matchMedia('(pointer:coarse)').matches;
 function applyGfx(){ let m=ui.gfx||'auto'; if(m==='auto') m=lite0?'balanced':'high'; LITE=m==='lite'; BAL=m==='balanced'||LITE; document.body.classList.toggle('lite',LITE); document.body.classList.toggle('bal',BAL); try{ sizeFx(); }catch(e){} }
@@ -474,7 +480,7 @@ function save(){ if(window.__g1cDeleted) return; try{ olSchedule(); }catch(e){} 
 function load(){
   try{ const d=JSON.parse(localStorage.getItem(SAVE)||'null'); if(!d) return;
     if(typeof d.bal==='number') state.bal=state.balShown=d.bal; state.xp=d.xp||0; state.level=d.level||1; state.meter=d.meter||0;
-    (d.ach||[]).forEach(a=>ACH_DONE.add(a)); Object.assign(S,d.S||{}); Object.assign(ui,d.ui||{}); state.mDay=d.mDay||''; state.mBase=d.mBase||{}; state.mDone=d.mDone||{};
+    (d.ach||[]).forEach(a=>ACH_DONE.add(a)); Object.assign(S,d.S||{}); Object.assign(ui,d.ui||{}); document.body.classList.toggle('nocoin',ui.coin===false); state.mDay=d.mDay||''; state.mBase=d.mBase||{}; state.mDone=d.mDone||{};
     { const mult=!d.econ?100:d.econ===2?10:1; if(mult>1){ if(typeof d.bal==='number') state.bal=state.balShown=Math.round(d.bal*mult); ui.lossLimit=(ui.lossLimit||0)*mult; if(ui.bet) ui.bet*=mult; if(d.S){ for(const k of ['best','paid','wagered','bonus','maxBet','bjBest']) if(typeof S[k]==='number') S[k]*=mult; } if(d.mBase&&state.mBase) for(const k in state.mBase) if(k==='m3') state.mBase[k]*=mult; } }
     if(d.preset) cfgPreset=d.pv>=2?d.preset:'fun'; state.lastDaily=d.ld||''; state.dayStreak=d.ds||0;
   }catch(e){}
@@ -494,7 +500,7 @@ function showStatic(){ reels.forEach(r=>{ r.strip.innerHTML=[vSym(r.i),...state.
 function decorate(i,g){ g[i].forEach((s,w)=>{ const el=reels[i].strip.children[w+1]; if(el&&s==='SCATTER') el.classList.add('scat'); }); }
 function layout(){
   const mid=$('#mid'), small=innerWidth<600, cp=small?10:18, gap=small?3:5, armW=small?42:66;
-  const availW=mid.clientWidth-2*(cp+6)-armW-8, availH=mid.clientHeight-2*(cp+6)-14;
+  const availW=mid.clientWidth-2*(cp+6)-armW-8, availH=mid.clientHeight-2*(cp+6)-14-(ui.coin===false?0:38);
   let cell=Math.floor(Math.min((availW-4*gap)/5,availH/3)); cell=Math.max(36,Math.min(160,cell));
   const arm=$('#arm'); arm.style.width=armW+'px'; arm.style.setProperty('--L',Math.round(Math.max(78,Math.min(170,cell*1.7)))+'px'); arm.classList.toggle('sm',small);
   cab.style.setProperty('--cell',cell+'px'); cab.style.setProperty('--gap',gap+'px'); cab.style.setProperty('--cp',cp+'px'); state.H=cell;
@@ -778,6 +784,20 @@ async function spinCore(out){
   state.grid=out.ev.g2; await expandPhase(out); $('#reels').classList.add('idle');
 }
 function showBroke(){ openModal({title:'Out of credits',html:`<p>Your balance is below the minimum bet of ${fmt(BETS[0])}.</p>`,actions:[{id:'reload',label:'Reload '+fmt(START),cls:'btn',fn:()=>{ state.bal=START; state.balShown=START; state.sessionStart=START; setBet(Math.min(state.bet,BETS[2])); closeModal(); renderHUD(); renderDebug(); save(); }}]}); }
+async function coinInsert(fast){
+  const el=$('#coinSlot'); if(ui.coin===false||!el||document.body.classList.contains('nocoin')) return;
+  const coin=$('.csCoin',el), D=fast?340:880; Snd.coinIn(fast); wake();
+  try{ coin.style.opacity=1; coin.animate([
+    {transform:'translate(70px,-150px) scale(1.7) rotateY(0deg) rotateZ(-25deg)',opacity:0,offset:0},
+    {transform:'translate(34px,-96px) scale(1.55) rotateY(360deg) rotateZ(10deg)',opacity:1,offset:.22},
+    {transform:'translate(8px,-48px) scale(1.25) rotateY(720deg) rotateZ(-8deg)',opacity:1,offset:.5},
+    {transform:'translate(0,-17px) scale(1.05) rotateY(1080deg) rotateZ(0deg)',opacity:1,offset:.72},
+    {transform:'translate(0,-12px) scale(.9,1) rotateY(1170deg)',opacity:1,offset:.8},
+    {transform:'translate(0,6px) scale(.15,1)',opacity:1,offset:.9},
+    {transform:'translate(0,16px) scale(.1,1)',opacity:0,offset:1}],{duration:D,easing:'cubic-bezier(.35,.1,.6,1)',fill:'forwards'}); }catch(e){}
+  await sleep(D*.78); el.classList.add('hit'); shake(.22); try{ jelly(cab,'jig'); }catch(e){}
+  await sleep(D*.22+60); el.classList.remove('hit'); coin.style.opacity=0;
+}
 async function doSpin(){
   if(away||welcomeOpen()) return;
   if(state.busy){ if(!(ADM.cine&&ADM.cine.running)) quickStop(); return; }
@@ -789,7 +809,7 @@ async function doSpin(){
   if(state.bal<state.bet){ const aff=[...BETS].reverse().find(b=>b<=state.bal); if(!aff){ Snd.err(); stopAuto(); showBroke(); return; } setBet(aff); toast('Bet lowered to '+fmt(aff)); }
   state.busy=true; state.lastWin=null; const bet=state.bet; state.bal-=bet; S.spins++; S.wagered+=bet; state.spinNo++; S.maxBet=Math.max(S.maxBet,bet);
   const wasFull=state.meter>=1; state.meter=Math.min(1,state.meter+cfg.meterStep); if(!wasFull&&state.meter>=1) toastAch('Lucky wheel ready','Tap the wheel icon at the top to spin'); gainXp(Math.round(8+bet/20)); renderMeters(); tweenBal(state.bal,220); setSpinUI();
-  const out=decideOutcome(bet,takeForce(),{fs:false}); await spinCore(out); await settle(out,bet);
+  const out=decideOutcome(bet,takeForce(),{fs:false}); await coinInsert(state.auto||state.turbo); await spinCore(out); await settle(out,bet);
 }
 async function settle(out,bet){
   const ev=out.ev, pay=ev.total; state.bal+=pay; S.paid+=pay; const net=pay-bet, ant=state.ant||[];
@@ -929,6 +949,7 @@ function openSettings(){
     <div class="field"><div><label for="sGfx">Graphics</label><small>Auto picks Balanced on phones: same look, lighter effects</small></div>${sel('sGfx',[['auto','Auto'],['high','High'],['balanced','Balanced'],['lite','Lite']],ui.gfx)}</div>
     <div class="field"><label>Screen shake</label><input type="range" id="sShk" min="0" max="200" value="${Math.round(ui.shake*100)}"></div>`)+
   pane('Play',`<div class="field"><div><label>Come-back alarm</label><small>When you switch tabs or move the cursor away</small></div><div class="seg" id="sAl">${[['off','Off'],['pause','Pause only'],['siren','Pause + siren']].map(a=>`<button data-v="${a[0]}" class="${ui.alarm===a[0]?'on':''}">${a[1]}</button>`).join('')}</div></div>
+    <div class="field"><div><label>Coin insert</label><small>A coin drops into the slot before every spin</small></div><div class="seg" id="sCoin">${[[true,'On'],[false,'Off']].map(a=>`<button data-v="${a[0]}" class="${(ui.coin!==false)===a[0]?'on':''}">${a[1]}</button>`).join('')}</div></div>
     <div class="field"><div><label>Vibration</label><small>Haptic feedback on spins, wins and taps (Android; iPhone needs iOS 17.4+ and is a lighter tick)</small></div><div class="seg" id="sVib">${[[true,'On'],[false,'Off']].map(a=>`<button data-v="${a[0]}" class="${(ui.vib!==false)===a[0]?'on':''}">${a[1]}</button>`).join('')}</div></div>
     <div class="field"><label>Alarm volume</label><input type="range" id="sAv" min="5" max="100" value="${Math.round(ui.alarmVol*100)}"></div>
     <div class="field"><div><label for="sRc">Reality check</label><small>Reminder with your real session numbers</small></div>${sel('sRc',[[0,'Off'],[10,'Every 10 min'],[20,'Every 20 min'],[30,'Every 30 min'],[60,'Every hour']],ui.rc)}</div>`)+
@@ -938,7 +959,7 @@ function openSettings(){
   wire:c=>{ $$('.sTabs button',c).forEach(b=>b.onclick=()=>{ setTab=b.dataset.t; $$('.sTabs button',c).forEach(x=>x.classList.toggle('act',x===b)); $$('.sPane',c).forEach(p=>p.hidden=p.dataset.t!==setTab); });
     $('#sSfx',c).oninput=e=>{ ui.sfx=e.target.value/100; Snd.setVol(ui.sfx); }; $('#sMus',c).oninput=e=>{ ui.mus=e.target.value/100; Snd.setMusicVol(ui.mus); }; $('#sMst',c).onchange=e=>{ ui.mstyle=e.target.value; Snd.setStyle(ui.mstyle); wake(); save(); };
     $('#sBg',c).onchange=e=>{ ui.bg=e.target.value; applyBg(ui.bg); save(); }; $('#sGfx',c).onchange=e=>{ ui.gfx=e.target.value; applyGfx(); save(); }; $('#sShk',c).oninput=e=>{ ui.shake=e.target.value/100; };
-    $$('#sAl button',c).forEach(b=>b.onclick=()=>{ ui.alarm=b.dataset.v; $$('#sAl button',c).forEach(x=>x.classList.toggle('on',x===b)); }); $$('#sVib button',c).forEach(b=>b.onclick=()=>{ ui.vib=b.dataset.v==='true'; $$('#sVib button',c).forEach(x=>x.classList.toggle('on',x===b)); save(); if(ui.vib) Hap.go([30,40,30]); }); $('#sAv',c).oninput=e=>{ ui.alarmVol=e.target.value/100; Snd.setAlarmVol(ui.alarmVol); }; $('#sRc',c).onchange=e=>{ ui.rc=+e.target.value; state.lastRc=Date.now(); save(); };
+    $$('#sAl button',c).forEach(b=>b.onclick=()=>{ ui.alarm=b.dataset.v; $$('#sAl button',c).forEach(x=>x.classList.toggle('on',x===b)); }); $$('#sCoin button',c).forEach(b=>b.onclick=()=>{ ui.coin=b.dataset.v==='true'; document.body.classList.toggle('nocoin',!ui.coin); $$('#sCoin button',c).forEach(x=>x.classList.toggle('on',x===b)); layout(); save(); }); $$('#sVib button',c).forEach(b=>b.onclick=()=>{ ui.vib=b.dataset.v==='true'; $$('#sVib button',c).forEach(x=>x.classList.toggle('on',x===b)); save(); if(ui.vib) Hap.go([30,40,30]); }); $('#sAv',c).oninput=e=>{ ui.alarmVol=e.target.value/100; Snd.setAlarmVol(ui.alarmVol); }; $('#sRc',c).onchange=e=>{ ui.rc=+e.target.value; state.lastRc=Date.now(); save(); };
     $('#sAcct',c).onclick=()=>acctLogin(); $('#sDel',c).onclick=()=>acctConfirm(); }}); }
 function openKeys(){ openModal({title:'Keyboard shortcuts',html:`<table class="tbl">${[['Space / Enter','Spin or stop the reels'],['Arrow up / down','Raise or lower bet'],['T','Toggle turbo'],['M','Toggle music']].map(r=>`<tr><td><span class="hint">${r[0]}</span></td><td>${r[1]}</td></tr>`).join('')}</table>`}); }
 function sessionNumbers(){ const mins=Math.floor((Date.now()-state.sessionT0)/60000), net=state.bal-state.sessionStart;

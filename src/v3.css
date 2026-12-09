@@ -339,3 +339,18 @@ html.ui-open #stage *,html.ui-open header *,html.ui-open #ticker *,html.ui-open 
 .dpl button.act{outline:2px solid #fff; box-shadow:0 0 10px #fff; transform:scale(1.06)}
 
 #debug{background:rgba(5,14,11,.94)!important}
+
+/* ---------- coin slot ---------- */
+#coinSlot{position:relative; display:flex; align-items:center; justify-content:center; gap:12px; height:30px; margin-top:8px}
+body.nocoin #coinSlot{display:none}
+#coinSlot .csL{font:800 9px/1 var(--ui); letter-spacing:.28em; text-transform:uppercase; color:#e9c36a; text-shadow:0 0 8px rgba(255,190,70,.8); animation:csBlink 1.6s ease-in-out infinite}
+#coinSlot .csL.r{animation-delay:.8s}
+@keyframes csBlink{0%,100%{opacity:.35}50%{opacity:1}}
+#coinSlot .csPlate{position:relative; z-index:3; width:52px; height:26px; border-radius:7px; background:linear-gradient(160deg,#f2d27a,#9a6d1b 55%,#d9a93e); box-shadow:0 0 0 1.5px #3b2a08,0 2px 5px rgba(0,0,0,.6),inset 0 1px 1px rgba(255,255,255,.55); display:grid; place-items:center; transition:filter .15s}
+#coinSlot .csSlit{width:30px; height:5px; border-radius:3px; background:#050301; box-shadow:inset 0 1px 2px #000,0 0 0 1px #6b4a10,0 0 10px rgba(255,170,40,.45); transition:box-shadow .15s,background .15s}
+#coinSlot.hit .csPlate{animation:csThump .34s cubic-bezier(.3,1.6,.5,1)}
+#coinSlot.hit .csSlit{background:#ffd777; box-shadow:0 0 0 1px #ffe9a8,0 0 18px 4px rgba(255,200,80,.95)}
+@keyframes csThump{0%{transform:scale(1)}30%{transform:scale(1.14,.86)}100%{transform:scale(1)}}
+#coinSlot .csCoin{position:absolute; left:50%; top:50%; width:26px; height:26px; margin:-13px 0 0 -13px; border-radius:50%; z-index:2; opacity:0; pointer-events:none;
+  background:radial-gradient(circle at 35% 30%,#fff3b0,#f0bf3a 45%,#a8741a 80%); box-shadow:0 0 0 2px #7a5210,inset 0 0 0 3px rgba(255,235,150,.55),0 3px 8px rgba(0,0,0,.6); font:900 13px/26px var(--ui); color:#8a5c10; text-align:center}
+#coinSlot .csCoin::after{content:'$'}
