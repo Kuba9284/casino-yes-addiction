@@ -812,31 +812,46 @@ async function coinInsert(fast){
   if(!fast){ Snd.spinUp(); }
   await sleep(D*.18+(fast?40:110)); el.classList.remove('hit'); coin.style.opacity=0; cab.classList.remove('fast'); $('#frame')&&$('#frame').classList.remove('coinGlow');
 }
-/* a win: the machine spits coins out of the slot, they pile up and then fly into the balance */
+/* a win: every tier has its own coin show. win = a few coins dropped in the tray, nice = a coin cascade, big = a spray, super = a fountain,
+   mega = fountain + coin rain from the top, jackpot = gold flash, big coins and gems, a storm that lasts seconds. Then the pile flies into the balance. */
 function coinPayout(pay,bet,light){
   const el=$('#coinSlot'); if(ui.coin===false||!el||document.body.classList.contains('nocoin')||document.hidden) return;
-  const x=pay/bet; let n=Math.max(3,Math.min(26,Math.round(3+Math.log2(x+1)*4.2))); if(light||reduced) n=Math.min(n,8);
-  const sr=el.getBoundingClientRect(), bal=$('#gBal')||$('#bal'), br=bal.getBoundingClientRect(), ox=sr.left+sr.width/2, oy=sr.top+sr.height/2;
-  const floorY=sr.bottom-2, coins=[]; Snd.hopper(n*.07+.2);
-  el.classList.add('spit');
-  for(let i=0;i<n;i++) setTimeout(()=>{
-    const c=coinPiece('pile'); const lx=ox+(Math.random()-.5)*150, ly=floorY-Math.random()*14, up=34+Math.random()*52, rot=(Math.random()-.5)*60;
+  let tier=tierOf(pay,bet); if(light) tier=(tier==='win'||tier==='nice')?tier:'nice';
+  const CFG={win:{n:4,style:'drop',gap:110,sz:22},nice:{n:10,style:'cascade',gap:70,sz:22},big:{n:18,style:'spray',gap:48,sz:24},super:{n:30,style:'fountain',gap:36,sz:26},mega:{n:34,style:'fountain',rain:26,gap:30,sz:28,flash:.45},jackpot:{n:44,style:'fountain',rain:60,gap:24,sz:32,gem:.22,flash:.8}}[tier];
+  let n=CFG.n, rain=CFG.rain||0; if(reduced){ n=Math.min(n,8); rain=0; }
+  const sr=el.getBoundingClientRect(), bal=$('#gBal')||$('#bal'), br=bal.getBoundingClientRect(), ox=sr.left+sr.width/2, oy=sr.top+sr.height/2, W=innerWidth;
+  const floorY=sr.bottom-2, coins=[]; Snd.hopper(n*CFG.gap/1000+.25+(rain?1.4:0));
+  el.classList.add('spit'); if(CFG.flash){ const f=document.createElement('div'); f.className='cflash'; document.body.appendChild(f); f.animate([{opacity:0},{opacity:CFG.flash,offset:.18},{opacity:0}],{duration:900}).onfinish=()=>f.remove(); }
+  if(tier==='jackpot'||tier==='mega'){ shake(tier==='jackpot'?.9:.5); }
+  const landSnd=()=>{ if(coins.length%2===0||n<20) Snd.coinLand(); };
+  const spawn=(kind,i)=>{
+    const gem=CFG.gem&&Math.random()<CFG.gem; const c=coinPiece('pile'+(gem?' gem':'')); const s=CFG.sz*(gem?1.1:1); c.style.width=c.style.height=s+'px'; c.style.fontSize=(s*.5)+'px'; c.style.lineHeight=s+'px'; if(gem) c.textContent='';
+    const spread={drop:60,cascade:90,spray:130,fountain:105}[CFG.style]; let lx=ox+(Math.random()-.5)*2*spread*(kind==='rain'?1.1:1); const ly=floorY-Math.random()*(tier==='jackpot'?26:14), rot=(Math.random()-.5)*80;
     c.style.left=ox+'px'; c.style.top=oy+'px'; coins.push({c,lx,ly});
-    c.animate([{transform:'translate(-50%,-50%) scale(.2) rotateY(0)',opacity:0,offset:0},
-      {transform:`translate(calc(-50% + ${(lx-ox)*.5}px),calc(-50% - ${up}px)) scale(1) rotateY(540deg)`,opacity:1,offset:.38,easing:'cubic-bezier(.4,0,.9,.6)'},
-      {transform:`translate(calc(-50% + ${lx-ox}px),calc(-50% + ${ly-oy}px)) scale(1) rotateY(900deg) rotateZ(${rot}deg)`,opacity:1,offset:.78},
-      {transform:`translate(calc(-50% + ${lx-ox}px),calc(-50% + ${ly-oy-9}px)) scale(1) rotateZ(${rot}deg)`,opacity:1,offset:.88},
-      {transform:`translate(calc(-50% + ${lx-ox}px),calc(-50% + ${ly-oy}px)) scale(1) rotateZ(${rot}deg)`,opacity:1,offset:1}],{duration:560,fill:'forwards'});
-    setTimeout(Snd.coinLand,330); if(i%3===0) el.classList.toggle('flick');
-  },i*68);
-  const spitEnd=n*68+620;
-  setTimeout(()=>{ el.classList.remove('spit','flick'); },spitEnd);
-  setTimeout(()=>{ coins.forEach((k,i)=>setTimeout(()=>{
+    let frames, dur;
+    if(kind==='rain'){ const sx=lx-ox+(Math.random()-.5)*30, top=-(oy+40); dur=620+Math.random()*420; c.style.left=ox+'px'; c.style.top=oy+'px';
+      frames=[{transform:`translate(calc(-50% + ${sx}px),calc(-50% + ${top}px)) scale(1) rotateY(0)`,opacity:1,offset:0},{transform:`translate(calc(-50% + ${lx-ox}px),calc(-50% + ${ly-oy}px)) scale(1) rotateY(${900+Math.random()*900}deg) rotateZ(${rot}deg)`,opacity:1,offset:.9,easing:'ease-in'},{transform:`translate(calc(-50% + ${lx-ox}px),calc(-50% + ${ly-oy-8}px)) scale(1) rotateZ(${rot}deg)`,opacity:1,offset:.95},{transform:`translate(calc(-50% + ${lx-ox}px),calc(-50% + ${ly-oy}px)) scale(1) rotateZ(${rot}deg)`,opacity:1,offset:1}]; }
+    else if(CFG.style==='cascade'){ dur=700; const up=14+Math.random()*16;
+      frames=[{transform:'translate(-50%,-50%) scale(.3)',opacity:0,offset:0},{transform:`translate(calc(-50% + ${(lx-ox)*.4}px),calc(-50% - ${up}px)) scale(1) rotateY(360deg)`,opacity:1,offset:.25,easing:'ease-in'},{transform:`translate(calc(-50% + ${lx-ox}px),calc(-50% + ${ly-oy}px)) scale(1) rotateY(1080deg) rotateZ(${rot}deg)`,opacity:1,offset:.85},{transform:`translate(calc(-50% + ${lx-ox}px),calc(-50% + ${ly-oy-6}px)) scale(1)`,opacity:1,offset:.93},{transform:`translate(calc(-50% + ${lx-ox}px),calc(-50% + ${ly-oy}px)) scale(1) rotateZ(${rot}deg)`,opacity:1,offset:1}]; }
+    else if(CFG.style==='spray'){ dur=860; const up=90+Math.random()*80, side=(lx-ox)*1.15;
+      frames=[{transform:'translate(-50%,-50%) scale(.3)',opacity:0,offset:0},{transform:`translate(calc(-50% + ${side*.55}px),calc(-50% - ${up}px)) scale(1.1) rotateY(540deg)`,opacity:1,offset:.42,easing:'cubic-bezier(.4,0,.9,.6)'},{transform:`translate(calc(-50% + ${side}px),calc(-50% + ${ly-oy}px)) scale(1) rotateY(1080deg) rotateZ(${rot}deg)`,opacity:1,offset:.86},{transform:`translate(calc(-50% + ${side}px),calc(-50% + ${ly-oy-9}px)) scale(1)`,opacity:1,offset:.93},{transform:`translate(calc(-50% + ${side}px),calc(-50% + ${ly-oy}px)) scale(1) rotateZ(${rot}deg)`,opacity:1,offset:1}]; coins[coins.length-1].lx=ox+side; }
+    else if(CFG.style==='fountain'){ dur=1250; const up=170+Math.random()*(tier==='jackpot'?230:130), side=(lx-ox)*(1.3+Math.random()*.5);
+      frames=[{transform:'translate(-50%,-50%) scale(.3)',opacity:0,offset:0},{transform:`translate(calc(-50% + ${side*.5}px),calc(-50% - ${up}px)) scale(1.25) rotateY(720deg)`,opacity:1,offset:.45,easing:'cubic-bezier(.35,0,.85,.55)'},{transform:`translate(calc(-50% + ${side}px),calc(-50% + ${ly-oy}px)) scale(1) rotateY(1620deg) rotateZ(${rot}deg)`,opacity:1,offset:.88},{transform:`translate(calc(-50% + ${side}px),calc(-50% + ${ly-oy-12}px)) scale(1)`,opacity:1,offset:.94},{transform:`translate(calc(-50% + ${side}px),calc(-50% + ${ly-oy}px)) scale(1) rotateZ(${rot}deg)`,opacity:1,offset:1}]; coins[coins.length-1].lx=ox+side; }
+    else{ dur=560; const up=34+Math.random()*30;
+      frames=[{transform:'translate(-50%,-50%) scale(.2)',opacity:0,offset:0},{transform:`translate(calc(-50% + ${(lx-ox)*.5}px),calc(-50% - ${up}px)) scale(1) rotateY(540deg)`,opacity:1,offset:.38,easing:'cubic-bezier(.4,0,.9,.6)'},{transform:`translate(calc(-50% + ${lx-ox}px),calc(-50% + ${ly-oy}px)) scale(1) rotateY(900deg) rotateZ(${rot}deg)`,opacity:1,offset:.8},{transform:`translate(calc(-50% + ${lx-ox}px),calc(-50% + ${ly-oy}px)) scale(1)`,opacity:1,offset:1}]; }
+    c.animate(frames,{duration:dur,fill:'forwards'}); setTimeout(landSnd,dur*.86);
+    if(kind!=='rain'&&i%4===0) coinSpark(ox,oy,tier==='jackpot'?3:1);
+  };
+  for(let i=0;i<n;i++) setTimeout(()=>spawn('main',i),i*CFG.gap);
+  for(let i=0;i<rain;i++) setTimeout(()=>spawn('rain',i),500+i*(2600/Math.max(1,rain)));
+  const spitEnd=Math.max(n*CFG.gap+1000,rain?500+2600+1100:0);
+  setTimeout(()=>{ el.classList.remove('spit','flick'); },n*CFG.gap+500);
+  setTimeout(()=>{ const step=Math.max(14,Math.min(46,1500/coins.length)); coins.forEach((k,i)=>setTimeout(()=>{
     const c=k.c, tx=br.left+br.width*.3, ty=br.top+br.height*.5;
     c.animate([{transform:`translate(calc(-50% + ${k.lx-ox}px),calc(-50% + ${k.ly-oy}px)) scale(1)`,opacity:1,filter:'brightness(1)'},
       {transform:`translate(calc(-50% + ${(k.lx-ox)*.4+(tx-ox)*.3}px),calc(-50% + ${(k.ly-oy+ty-oy)/2-50}px)) scale(1.25)`,opacity:1,filter:'brightness(1.6)',offset:.45},
-      {transform:`translate(calc(-50% + ${tx-ox}px),calc(-50% + ${ty-oy}px)) scale(.35)`,opacity:.2,filter:'brightness(2)'}],{duration:520,easing:'cubic-bezier(.5,0,.8,.5)',fill:'forwards'}).onfinish=()=>{ c.remove(); Snd.coinConv(i); bal.classList.remove('cpulse'); void bal.offsetWidth; bal.classList.add('cpulse'); coinSpark(tx,ty,1); };
-  },i*42)); },spitEnd+380);
+      {transform:`translate(calc(-50% + ${tx-ox}px),calc(-50% + ${ty-oy}px)) scale(.35)`,opacity:.2,filter:'brightness(2)'}],{duration:520,easing:'cubic-bezier(.5,0,.8,.5)',fill:'forwards'}).onfinish=()=>{ c.remove(); if(i%2===0||coins.length<20) Snd.coinConv(Math.min(i,40)); bal.classList.remove('cpulse'); void bal.offsetWidth; bal.classList.add('cpulse'); if(i%3===0) coinSpark(tx,ty,1); };
+  },i*step)); },spitEnd+250);
 }
 async function doSpin(){
   if(away||welcomeOpen()) return;

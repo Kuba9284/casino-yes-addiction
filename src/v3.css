@@ -365,3 +365,6 @@ body.nocoin #coinSlot{display:none}
 #frame.coinGlow{box-shadow:0 0 0 2px rgba(255,214,120,.7),0 0 28px 6px rgba(255,190,70,.55); transition:box-shadow .2s}
 #gBal.cpulse{animation:balPulse .38s cubic-bezier(.3,1.5,.5,1)}
 @keyframes balPulse{0%{transform:scale(1);filter:none}35%{transform:scale(1.12);filter:drop-shadow(0 0 10px rgba(255,205,90,.95))}100%{transform:scale(1);filter:none}}
+
+.pcoin.gem{border-radius:4px; transform-origin:center; background:linear-gradient(135deg,#e8fbff,#6fd4ff 45%,#2a7fd0); box-shadow:0 0 0 2px #1d5a9a,0 0 14px 3px rgba(120,210,255,.8); clip-path:polygon(50% 0,100% 38%,50% 100%,0 38%)}
+.cflash{position:fixed; inset:0; z-index:58; pointer-events:none; opacity:0; background:radial-gradient(circle at 50% 55%,rgba(255,236,160,.95),rgba(255,190,60,.45) 45%,transparent 75%)}
