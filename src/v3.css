@@ -368,3 +368,13 @@ body.nocoin #coinSlot{display:none}
 
 .pcoin.gem{border-radius:4px; transform-origin:center; background:linear-gradient(135deg,#e8fbff,#6fd4ff 45%,#2a7fd0); box-shadow:0 0 0 2px #1d5a9a,0 0 14px 3px rgba(120,210,255,.8); clip-path:polygon(50% 0,100% 38%,50% 100%,0 38%)}
 .cflash{position:fixed; inset:0; z-index:58; pointer-events:none; opacity:0; background:radial-gradient(circle at 50% 55%,rgba(255,236,160,.95),rgba(255,190,60,.45) 45%,transparent 75%)}
+
+#coinSlot .csL.win{color:#fff3b8; animation:csWin .28s steps(2) infinite; text-shadow:0 0 12px rgba(255,220,110,1),0 0 22px rgba(255,160,40,.9)}
+@keyframes csWin{0%{opacity:1;transform:scale(1.08)}50%{opacity:.45;transform:scale(1)}}
+#cabinet.payGlow{box-shadow:0 0 0 2px #ffd777,0 0 0 5px #0e0902,0 0 60px 8px rgba(255,200,90,.65),0 28px 80px rgba(0,0,0,.75),inset 0 0 40px rgba(0,0,0,.75); transition:box-shadow .25s}
+.cticker{position:fixed; z-index:62; transform:translate(-50%,0); font:900 22px/1 var(--ui); letter-spacing:.02em; color:#fff3b8; text-shadow:0 0 10px rgba(255,200,80,.95),0 2px 0 #7a5210,0 0 22px rgba(255,150,30,.7); pointer-events:none; white-space:nowrap}
+.cticker.big{font-size:32px; color:#fff; text-shadow:0 0 14px #ffd777,0 0 28px #ffb02e,0 3px 0 #7a5210}
+.cbeam{position:fixed; z-index:57; width:520px; height:520px; pointer-events:none; transform-origin:50% 100%; mix-blend-mode:screen; opacity:0;
+  background:repeating-conic-gradient(from -90deg at 50% 100%,rgba(255,226,140,.55) 0 5deg,transparent 5deg 14deg); -webkit-mask:radial-gradient(circle at 50% 100%,#000,transparent 70%); mask:radial-gradient(circle at 50% 100%,#000,transparent 70%)}
+.pcoin.glint::after{content:''; position:absolute; inset:-3px; border-radius:50%; background:radial-gradient(circle,rgba(255,255,255,.95) 0 12%,transparent 40%); opacity:0; animation:cGlint 1.6s ease-in-out var(--gd,0s) infinite}
+@keyframes cGlint{0%,70%,100%{opacity:0;transform:scale(.4)}82%{opacity:1;transform:scale(1.1)}}

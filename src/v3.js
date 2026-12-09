@@ -379,6 +379,8 @@ const Snd=(()=>{
     },
     tensionStop(){ if(!ctx) return; unduck(); if(!tens) return; const x=tens, t=ctx.currentTime; tens=null;
       x.g.gain.cancelScheduledValues(t); x.g.gain.setTargetAtTime(0,t,.04); x.hb.gain.setTargetAtTime(0,t,.04); setTimeout(()=>{ try{x.o.stop(); x.lfo.stop();}catch(e){} },300); },
+    chaching(big){ if(!ctx) return; tone(1568,.5,'sine',.06,0); tone(2093,.7,'sine',.06,.09); tone(3136,.5,'triangle',.035,.09); nb(.08,.25,5200,2,.0,'highpass'); if(big){ tone(2637,.8,'sine',.05,.2); tone(3951,.6,'triangle',.03,.22); } },
+    drawerOpen(){ if(!ctx) return; nb(.25,.18,320,.9,0,'lowpass'); tone(180,.12,'sawtooth',.03,0); },
     whoosh(){ if(!ctx) return; nb(.3,.16,1300,.8,0,'bandpass'); nb(.22,.1,2800,.9,.05,'bandpass'); },
     hopper(len){ if(!ctx) return; nb(Math.min(2.4,len),.16,240,.9,0,'lowpass'); for(let i=0;i<Math.min(22,len*14);i++) tone(150+Math.random()*40,.03,'square',.03,i*.07); },
     coinLand(){ if(!ctx) return; const f=2500+Math.random()*1900; tone(f,.07,'triangle',.05,0); tone(f*1.5,.1,'sine',.025,.01); },
@@ -752,9 +754,10 @@ async function present(out,pay,bet,o){
   const ban=$('#banner'); $('#banner .tier').textContent=title; $('#banner .amt').textContent=fmt(0); $('#banner .bsub').textContent=o.mult>1?'x'+o.mult+' multiplier':SUBS[vr(SUBS.length)];
   ban.className='show t-'+tier; void ban.offsetWidth; hl(wins.flatMap(cellsOf).concat(scatCells(out))); flash(); shake(lvl); Snd.win(tier); cab.classList.add('fast'); jelly(cab,'jig');
   const c=frameCenter(); burst(Math.round(8+lvl*14),c.x,c.y,6+lvl*3,'spark');
-  if(lvl>=.65) burst(Math.round(10+lvl*22),c.x,c.y,9+lvl*3,'coin'); if(lvl>=1) coinRain(1200+lvl*1300);
+  const og=ui.coin===false; /* with the coin slot on, the coins come from the machine itself (coinPayout) instead of the old side/top coin effects */
+  if(og&&lvl>=.65) burst(Math.round(10+lvl*22),c.x,c.y,9+lvl*3,'coin'); if(og&&lvl>=1) coinRain(1200+lvl*1300);
   if(lvl>=1){ ring(); scrFlash('#fff3b8',.2+lvl*.1); } if(lvl>=1.4){ $('#rays').classList.add('on'); burst(40,c.x,c.y,12,'conf'); }
-  if(lvl>=1.9){ document.body.classList.add('cine'); $('#stage').classList.add('chroma'); fountain(2600); setTimeout(()=>{ if(tok===state.presId){ shake(lvl*.7); flash(); ring(); burst(40,c.x,c.y,13,'coin'); } },1100); }
+  if(lvl>=1.9){ document.body.classList.add('cine'); $('#stage').classList.add('chroma'); if(og) fountain(2600); setTimeout(()=>{ if(tok===state.presId){ shake(lvl*.7); flash(); ring(); if(og) burst(40,c.x,c.y,13,'coin'); } },1100); }
   const dur=(tier==='win'?800:tier==='nice'?1200:tier==='big'?2400:tier==='super'?3400:tier==='mega'?4600:6500)*K;
   const from=state.balShown, target=state.bal; let lastTick=0; const winEl=$('#win');
   await tween(dur,k=>{ const txt=fmt(Math.floor(pay*easeOut3(k)*100)/100); winEl.textContent=txt; $('#banner .amt').textContent=txt; state.balShown=from+(target-from)*easeOut3(k); renderHUD();
@@ -820,7 +823,13 @@ function coinPayout(pay,bet,light){
   const CFG={win:{n:4,style:'drop',gap:110,sz:22},nice:{n:10,style:'cascade',gap:70,sz:22},big:{n:18,style:'spray',gap:48,sz:24},super:{n:30,style:'fountain',gap:36,sz:26},mega:{n:34,style:'fountain',rain:26,gap:30,sz:28,flash:.45},jackpot:{n:44,style:'fountain',rain:60,gap:24,sz:32,gem:.22,flash:.8}}[tier];
   let n=CFG.n, rain=CFG.rain||0; if(reduced){ n=Math.min(n,8); rain=0; }
   const sr=el.getBoundingClientRect(), bal=$('#gBal')||$('#bal'), br=bal.getBoundingClientRect(), ox=sr.left+sr.width/2, oy=sr.top+sr.height/2, W=innerWidth;
-  const floorY=sr.bottom-2, coins=[]; Snd.hopper(n*CFG.gap/1000+.25+(rain?1.4:0));
+  const floorY=sr.bottom-2, coins=[]; Snd.hopper(n*CFG.gap/1000+.25+(rain?1.4:0)); Snd.chaching(tier==='super'||tier==='mega'||tier==='jackpot'); Snd.drawerOpen();
+  /* immersion layer: winner lamps, a running payout counter, light beams out of the slot, haptic rattle */
+  const big=tier==='super'||tier==='mega'||tier==='jackpot', labs=[...el.querySelectorAll('.csL')], oldL=labs.map(l=>l.textContent); labs.forEach(l=>{ l.textContent=tier==='jackpot'?'JACKPOT':'Winner'; l.classList.add('win'); });
+  cab.classList.add('payGlow'); if(big){ const bm=document.createElement('div'); bm.className='cbeam'; bm.style.left=ox+'px'; bm.style.top=oy+'px'; document.body.appendChild(bm); bm.animate([{opacity:0,transform:'translate(-50%,-100%) rotate(0deg) scale(.4)'},{opacity:.85,offset:.15},{opacity:.85,offset:.8},{opacity:0,transform:'translate(-50%,-100%) rotate(40deg) scale(1.4)'}],{duration:Math.min(5200,n*CFG.gap+2200)}).onfinish=()=>bm.remove(); }
+  const tk=document.createElement('div'); tk.className='cticker'+(big?' big':''); tk.style.left=ox+'px'; tk.style.top=(sr.top-14)+'px'; tk.textContent=fmt(0); document.body.appendChild(tk);
+  tk.animate([{opacity:0,transform:'translate(-50%,10px) scale(.6)'},{opacity:1,transform:'translate(-50%,0) scale(1)'}],{duration:260,fill:'forwards',easing:'cubic-bezier(.3,1.6,.5,1)'});
+  let spawned=0; const tick=()=>{ spawned++; tk.textContent=fmt(Math.round(pay*Math.min(1,spawned/(n+rain)))); if(spawned%3===0) Hap.go(big?[14,10,14]:10); };
   el.classList.add('spit'); if(CFG.flash){ const f=document.createElement('div'); f.className='cflash'; document.body.appendChild(f); f.animate([{opacity:0},{opacity:CFG.flash,offset:.18},{opacity:0}],{duration:900}).onfinish=()=>f.remove(); }
   if(tier==='jackpot'||tier==='mega'){ shake(tier==='jackpot'?.9:.5); }
   const landSnd=()=>{ if(coins.length%2===0||n<20) Snd.coinLand(); };
@@ -839,13 +848,14 @@ function coinPayout(pay,bet,light){
       frames=[{transform:'translate(-50%,-50%) scale(.3)',opacity:0,offset:0},{transform:`translate(calc(-50% + ${side*.5}px),calc(-50% - ${up}px)) scale(1.25) rotateY(720deg)`,opacity:1,offset:.45,easing:'cubic-bezier(.35,0,.85,.55)'},{transform:`translate(calc(-50% + ${side}px),calc(-50% + ${ly-oy}px)) scale(1) rotateY(1620deg) rotateZ(${rot}deg)`,opacity:1,offset:.88},{transform:`translate(calc(-50% + ${side}px),calc(-50% + ${ly-oy-12}px)) scale(1)`,opacity:1,offset:.94},{transform:`translate(calc(-50% + ${side}px),calc(-50% + ${ly-oy}px)) scale(1) rotateZ(${rot}deg)`,opacity:1,offset:1}]; coins[coins.length-1].lx=ox+side; }
     else{ dur=560; const up=34+Math.random()*30;
       frames=[{transform:'translate(-50%,-50%) scale(.2)',opacity:0,offset:0},{transform:`translate(calc(-50% + ${(lx-ox)*.5}px),calc(-50% - ${up}px)) scale(1) rotateY(540deg)`,opacity:1,offset:.38,easing:'cubic-bezier(.4,0,.9,.6)'},{transform:`translate(calc(-50% + ${lx-ox}px),calc(-50% + ${ly-oy}px)) scale(1) rotateY(900deg) rotateZ(${rot}deg)`,opacity:1,offset:.8},{transform:`translate(calc(-50% + ${lx-ox}px),calc(-50% + ${ly-oy}px)) scale(1)`,opacity:1,offset:1}]; }
-    c.animate(frames,{duration:dur,fill:'forwards'}); setTimeout(landSnd,dur*.86);
+    c.animate(frames,{duration:dur,fill:'forwards'}); setTimeout(landSnd,dur*.86); setTimeout(()=>{ tick(); c.classList.add('glint'); c.style.setProperty('--gd',(Math.random()*2).toFixed(2)+'s'); },dur*.9);
     if(kind!=='rain'&&i%4===0) coinSpark(ox,oy,tier==='jackpot'?3:1);
   };
   for(let i=0;i<n;i++) setTimeout(()=>spawn('main',i),i*CFG.gap);
   for(let i=0;i<rain;i++) setTimeout(()=>spawn('rain',i),500+i*(2600/Math.max(1,rain)));
   const spitEnd=Math.max(n*CFG.gap+1000,rain?500+2600+1100:0);
-  setTimeout(()=>{ el.classList.remove('spit','flick'); },n*CFG.gap+500);
+  setTimeout(()=>{ el.classList.remove('spit','flick'); labs.forEach((l,i)=>{ l.textContent=oldL[i]; l.classList.remove('win'); }); cab.classList.remove('payGlow'); },Math.max(n*CFG.gap+500,rain?3600:0));
+  setTimeout(()=>{ tk.textContent=fmt(pay); tk.animate([{transform:'translate(-50%,0) scale(1.35)',offset:0},{transform:'translate(-50%,0) scale(1)',offset:.3},{transform:'translate(-50%,-34px) scale(.8)',opacity:0,offset:1}],{duration:1100,delay:200,fill:'forwards'}).onfinish=()=>tk.remove(); Snd.chaching(false); },spitEnd+120);
   setTimeout(()=>{ const step=Math.max(14,Math.min(46,1500/coins.length)); coins.forEach((k,i)=>setTimeout(()=>{
     const c=k.c, tx=br.left+br.width*.3, ty=br.top+br.height*.5;
     c.animate([{transform:`translate(calc(-50% + ${k.lx-ox}px),calc(-50% + ${k.ly-oy}px)) scale(1)`,opacity:1,filter:'brightness(1)'},
