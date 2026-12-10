@@ -1230,7 +1230,7 @@ body.mgOn #fx{z-index:126!important} body.mgOn #scr{z-index:121!important}
 #clExit{flex:0 0 auto; margin-left:2px; width:38px; height:38px; font-size:16px}
 .clMain{position:relative; flex:1 1 auto; min-height:0; display:flex; align-items:center; justify-content:center; animation:clUp .8s .2s cubic-bezier(.2,1.1,.3,1) both}
 @keyframes clUp{from{opacity:0; transform:translateY(60px) scale(.9)} to{opacity:1; transform:none}}
-#clCab{position:relative; box-sizing:border-box; width:min(calc(100vw - 72px),330px,calc(100vh - 330px)); padding:18px 16px 14px; border-radius:26px 26px 18px 18px; background:linear-gradient(170deg,#b3202f 0%,#7c0f1c 45%,#4d0710 100%); box-shadow:0 0 0 2px #ffd777,0 0 0 5px #3a0a10,0 0 0 7px #b78a2c,0 24px 60px rgba(0,0,0,.75),inset 0 2px 3px rgba(255,200,200,.35),inset 0 -14px 24px rgba(0,0,0,.45); transition:box-shadow .3s,transform .3s}
+#clCab{position:relative; box-sizing:border-box; width:var(--cabw,min(calc(100vw - 72px),330px,calc(100vh - 330px))); padding:18px 16px 14px; border-radius:26px 26px 18px 18px; background:linear-gradient(170deg,#b3202f 0%,#7c0f1c 45%,#4d0710 100%); box-shadow:0 0 0 2px #ffd777,0 0 0 5px #3a0a10,0 0 0 7px #b78a2c,0 24px 60px rgba(0,0,0,.75),inset 0 2px 3px rgba(255,200,200,.35),inset 0 -14px 24px rgba(0,0,0,.45); transition:box-shadow .3s,transform .3s}
 #clCab.tense{animation:clTense .18s linear infinite; box-shadow:0 0 0 2px #fff3b8,0 0 0 5px #3a0a10,0 0 0 7px #ffd777,0 0 70px 12px rgba(255,90,60,.7),0 24px 60px rgba(0,0,0,.75)}
 @keyframes clTense{0%{transform:translate(0,0)}25%{transform:translate(1.5px,-1px)}50%{transform:translate(-1px,1.5px)}75%{transform:translate(-1.5px,-1px)}100%{transform:translate(0,0)}}
 #clCab.payGlow{box-shadow:0 0 0 2px #ffd777,0 0 0 5px #3a0a10,0 0 0 7px #ffe9a8,0 0 80px 14px rgba(255,200,90,.7),0 24px 60px rgba(0,0,0,.75)}
@@ -1347,6 +1347,19 @@ body.clOn .pspark{z-index:141} body.clOn .cticker{z-index:142} body.clOn .clip{z
 .gtile em{font-size:clamp(8px,2.3vw,10px)!important}
 @media (max-height:700px){ .gtile span,.gtile.gwide .gtxt span{display:none!important} }
 .gtile span,.gtile.gwide .gtxt span{display:-webkit-box!important; -webkit-box-orient:vertical; overflow:hidden; line-height:1.25!important; max-height:2.5em}
+/* fit pass: art never makes a tile taller than its square */
+.gtile .gart,.gtile.gwide .gart,.gart:has(.mc){height:clamp(46px,17.5vw,96px)!important; margin:0!important}
+.gart .mc{width:clamp(32px,10.6vw,58px)!important; height:clamp(46px,15.4vw,84px)!important; font-size:clamp(17px,5.6vw,30px)!important}
+.gtile{gap:3px!important}
+@media (max-width:359px){ .gtile span,.gtile.gwide .gtxt span{display:none!important} }
+
+/* ---------- fit to the real height: collapsible paytable, shorter message line ---------- */
+.clPay{display:none} .clPay.open{display:grid; animation:clUp .4s cubic-bezier(.2,1.1,.3,1) both}
+.clPT{align-self:center; display:inline-flex; align-items:center; gap:8px; padding:6px 14px; border-radius:99px; border:1px solid rgba(255,214,120,.4); background:rgba(0,0,0,.4); color:#ffe7a1; font:800 10px/1 var(--ui,sans-serif); letter-spacing:.14em; text-transform:uppercase; transition:background .2s,transform .2s}
+.clPT i{width:7px; height:7px; border-right:2px solid #ffd777; border-bottom:2px solid #ffd777; transform:rotate(45deg) translate(-1px,-1px); transition:transform .3s} .clPT.on i{transform:rotate(225deg) translate(-1px,-1px)} .clPT:active{transform:scale(.94)}
+.clMain{min-height:120px}
+#classic{gap:6px}
+#clMsg{min-height:38px!important; display:flex; align-items:center; justify-content:center}
 /* ---------- INTRO ---------- */
 #intro{position:fixed; inset:0; z-index:300; overflow:hidden; touch-action:none; overscroll-behavior:none; color:#f6eccb; background:#050304; user-select:none; -webkit-user-select:none; font-family:var(--body,system-ui,sans-serif); transition:opacity .9s ease,transform .9s cubic-bezier(.6,0,.9,.4),filter .9s}
 body.introOn{overflow:hidden}
@@ -1723,8 +1736,8 @@ body.introOn{overflow:hidden}
 <div id="cb"><div><h1>COME BACK GAMBLE MORE!!!!!!</h1><p>Your big win is waiting for you</p><button class="btn" id="cbBtn">I&rsquo;m back &mdash; spin!</button></div></div>
 <div id="welcome"><h2>Welcome to</h2><h1>99G1C</h1><h2>99Gamblers1Claude</h2>
   <div class="games">
-    <button class="gtile" id="gSlots"><div class="gart"><svg viewBox="0 0 100 100"><use href="#s-SEVEN"/></svg><svg viewBox="0 0 100 100"><use href="#s-SEVEN"/></svg><svg viewBox="0 0 100 100"><use href="#s-SEVEN"/></svg></div><b>Slots</b><span>5 reels, 20 lines, wilds, free spins and a lucky wheel</span><em id="gSlotsStat"></em></button>
-    <button class="gtile" id="gBj"><div class="gart"><div class="mc">A&#9824;&#xFE0E;</div><div class="mc r">K&#9829;&#xFE0E;</div></div><b>Blackjack</b><span>3 to 2, double, split, insurance and win streaks</span><em id="gBjStat"></em></button>
+    <button class="gtile" id="gSlots"><div class="gart"><svg viewBox="0 0 100 100"><use href="#s-SEVEN"/></svg><svg viewBox="0 0 100 100"><use href="#s-SEVEN"/></svg><svg viewBox="0 0 100 100"><use href="#s-SEVEN"/></svg></div><b>Slots</b><span>5 reels, 20 lines, free spins, lucky wheel</span><em id="gSlotsStat"></em></button>
+    <button class="gtile" id="gBj"><div class="gart"><div class="mc">A&#9824;&#xFE0E;</div><div class="mc r">K&#9829;&#xFE0E;</div></div><b>Blackjack</b><span>Split, double, insurance, win streaks</span><em id="gBjStat"></em></button>
   </div>
   <button class="chip gold" id="olBtn">Online leaderboards</button> <span id="olStat" class="olstat">Offline mode</span>
   <div class="lobbal">Balance <span id="lobBal"></span></div>
@@ -3328,8 +3341,8 @@ function gmMount(){
    <div id="crRes"><div class="box"><h3 id="crResT"></h3><ol id="crResL"></ol><div class="tot" id="crResN"></div><button class="chip gold" id="crNext">Next race</button></div></div></div>`;
   while(w.firstChild) document.body.appendChild(w.firstChild);
   const g=$('.games'); if(g&&!$('#gRl')){
-    const a=document.createElement('button'); a.className='gtile'; a.id='gRl'; a.innerHTML='<div class="gart"><svg viewBox="0 0 100 100" width="88" height="88"><circle cx="50" cy="50" r="44" fill="#15151a" stroke="#e2bb62" stroke-width="4"/><circle cx="50" cy="50" r="30" fill="#b3122a" stroke="#e2bb62" stroke-width="2"/><circle cx="50" cy="50" r="14" fill="#0a7a3a" stroke="#e2bb62" stroke-width="3"/><circle cx="50" cy="12" r="5" fill="#fff"/></svg></div><b>Roulette</b><span>European wheel, one zero. Every win pays a 12% bonus</span><em id="gRlStat"></em>';
-    const c=document.createElement('button'); c.className='gtile'; c.id='gCr'; c.innerHTML='<div class="gart">'+crIcon()+'</div><b>Cat Racing</b><span>Six cats, live odds. Win, place, show, exacta, trifecta</span><em id="gCrStat"></em>';
+    const a=document.createElement('button'); a.className='gtile'; a.id='gRl'; a.innerHTML='<div class="gart"><svg viewBox="0 0 100 100" width="88" height="88"><circle cx="50" cy="50" r="44" fill="#15151a" stroke="#e2bb62" stroke-width="4"/><circle cx="50" cy="50" r="30" fill="#b3122a" stroke="#e2bb62" stroke-width="2"/><circle cx="50" cy="50" r="14" fill="#0a7a3a" stroke="#e2bb62" stroke-width="3"/><circle cx="50" cy="12" r="5" fill="#fff"/></svg></div><b>Roulette</b><span>One zero, every win pays 12% extra</span><em id="gRlStat"></em>';
+    const c=document.createElement('button'); c.className='gtile'; c.id='gCr'; c.innerHTML='<div class="gart">'+crIcon()+'</div><b>Cat Racing</b><span>Six cats, live odds, trifecta</span><em id="gCrStat"></em>';
     g.appendChild(a); g.appendChild(c); a.onclick=()=>gmEnter('rl'); c.onclick=()=>gmEnter('cr');
   }
   $('#rlLobby').onclick=$('#crLobby').onclick=gmLobby; $('#rlSound').onclick=$('#crSound').onclick=()=>$('#btnSound').click(); $('#rlMusic').onclick=$('#crMusic').onclick=()=>$('#btnMusic').click(); $('#rlMenu').onclick=$('#crMenu').onclick=()=>{ wake(); Snd.click(); openMenu(); };
@@ -3812,7 +3825,7 @@ function plMount(){ const w=document.createElement('div');
    <div class="gmc" id="plChips"></div>
    <div class="gmact"><button class="chip" id="plAuto">Auto</button><button class="chip" id="plX5">Drop x5</button><button class="chip gold" id="plDrop">Drop</button></div></footer></div>`;
   while(w.firstChild) document.body.appendChild(w.firstChild);
-  const g=$('.games'); if(g&&!$('#gPl')){ const a=document.createElement('button'); a.className='gtile gwide'; a.id='gPl'; a.innerHTML='<div class="gart">'+plIcon()+'</div><div class="gtxt"><b>Plinko</b><span>Drop the ball, chase the glowing edges. Three risk levels</span><em id="gPlStat"></em></div>'; g.appendChild(a); a.onclick=()=>gmEnter('pl'); }
+  const g=$('.games'); if(g&&!$('#gPl')){ const a=document.createElement('button'); a.className='gtile gwide'; a.id='gPl'; a.innerHTML='<div class="gart">'+plIcon()+'</div><div class="gtxt"><b>Plinko</b><span>Drop a ball, pick your risk</span><em id="gPlStat"></em></div>'; g.appendChild(a); a.onclick=()=>gmEnter('pl'); }
   $('#plLobby').onclick=()=>{ if(pl.balls.length||pl.bn){ pl.auto=false; plPaint(); toast('Wait for the balls to land'); Snd.err(); return; } gmLobby(); };
   $('#plSound').onclick=()=>$('#btnSound').click(); $('#plMusic').onclick=()=>$('#btnMusic').click(); $('#plMenu').onclick=()=>{ wake(); Snd.click(); openMenu(); };
 }
@@ -4115,23 +4128,26 @@ function clMount(){ if(cl.built) return; cl.built=true; const w=document.createE
      <div id="clTray" aria-hidden="true"><div class="ctDish"><div class="ctChute"></div></div></div>
    </div>
    </div></div>
-   <div class="clPay" id="clPay"></div>
    <div class="mgMsg" id="clMsg"></div>
+   <button type="button" class="clPT" id="clPT" aria-expanded="false">Paytable &amp; prizes <i></i></button><div class="clPay" id="clPay"></div>
    <footer class="clF"><div class="clCap">Choose your coin <b>(each coin is the cost of one pull)</b></div><div class="mgBal"><small>Balance</small><b class="gbal" id="clBalB"></b></div><div class="clCoins" id="clCoins"></div><button class="chip" id="clAuto" type="button" aria-pressed="false">AUTO</button><button class="chip gold" id="clPull" type="button">PULL</button></footer></div>`;
   document.body.appendChild(w.firstChild);
   clPayPaint();
   $$('.clReel').forEach((el,i)=>{ const st=$('.clStrip',el), rows=[clRnd(),clRnd(),clRnd()]; st.innerHTML=rows.map(clSym).map(s=>`<div class="clCell">${s}</div>`).join(''); cl.reels[i]={el,st,cur:rows}; });
-  $('#clExit').onclick=()=>{ wake(); clClose(); }; $('#clPull').onclick=()=>{ wake(); clAuto(false); clPull(); }; $('#clAuto').onclick=()=>{ wake(); Snd.click(); clAuto(); };
+  $('#clPT').onclick=()=>{ wake(); Snd.click(); clPayToggle(); }; addEventListener('resize',()=>{ if(cl.active) clFit(); }); $('#clExit').onclick=()=>{ wake(); clClose(); }; $('#clPull').onclick=()=>{ wake(); clAuto(false); clPull(); }; $('#clAuto').onclick=()=>{ wake(); Snd.click(); clAuto(); };
   const lv=$('#clLever'); let dy0=null; lv.onpointerdown=e=>{ dy0=e.clientY; try{ lv.setPointerCapture(e.pointerId); }catch(_){} };
   lv.onpointermove=e=>{ if(dy0==null||cl.busy) return; const d=Math.max(0,e.clientY-dy0); lv.style.setProperty('--lp',Math.min(70,d*1.8)+'deg'); lv.classList.add('drag'); if(d>38){ dy0=null; lv.classList.remove('drag'); lv.style.removeProperty('--lp'); wake(); clPull(); } }; lv.onpointerup=lv.onpointercancel=()=>{ lv.classList.remove('drag'); lv.style.removeProperty('--lp'); if(dy0!=null){ const was=dy0; dy0=null; wake(); clPull(); } };
   clCoinChips(); }
+function clFit(){ const cab=$('#clCab'), main=$('.clMain'), root=$('#classic'); if(!cab||!main||!root||root.hidden) return; const max=Math.max(150,Math.min(330,innerWidth-72)); let W=max; cab.style.setProperty('--cabw',W+'px');
+  for(let k=0;k<4;k++){ const over=cab.offsetHeight-(main.clientHeight-6); if(over<=1&&(W>=max||over>-3)) break; W=Math.max(150,Math.min(max,W-over)); cab.style.setProperty('--cabw',W+'px'); } }
+function clPayToggle(open){ const box=$('#clPay'), b=$('#clPT'); if(!box||!b) return; const on=open===undefined?!box.classList.contains('open'):!!open; box.classList.toggle('open',on); b.classList.toggle('on',on); b.setAttribute('aria-expanded',on); requestAnimationFrame(clFit); setTimeout(clFit,350); }
 function clPayPaint(){ const c=CL_COINS[clU().d], m=x=>clC(x*c);
   $('#clPay').innerHTML=Object.entries(CL_T3).map(([s,x])=>`<div class="clPR"><span>${clSym(s)}${clSym(s)}${clSym(s)}</span><b>x${x.toLocaleString('en-US')}</b><em>${m(x)}</em></div>`).join('')+`<div class="clPR wide"><span>Two cherries <b>x8</b> (${m(8)}) &middot; pair <b>x4</b> (${m(4)}) &middot; pair of 7s <b>x20</b> (${m(20)}) &middot; one cherry <b>x2</b> &middot; any 7 <b>x1</b></span></div>`; }
-function clCoinChips(){ const u=clU(), box=$('#clCoins'); box.innerHTML=''; CL_COINS.forEach((v,i)=>{ const b=document.createElement('button'); b.type='button'; b.className='clChip'+(u.d===i?' on':'')+(state.bal<v?' dim':''); b.innerHTML=`<i></i><span>${clK(v)}</span><small>${fmt(v)}</small>`; b.onclick=()=>{ if(cl.busy){ Snd.err(); return; } wake(); Snd.click(); u.d=i; save(); clCoinChips(); }; box.appendChild(b); }); const p=$('#clPull'); if(p) p.dataset.cost=fmt(CL_COINS[u.d]); clPayPaint(); const pb=$('#clPull'); if(pb) pb.innerHTML='PULL<small>costs '+fmt(CL_COINS[u.d])+'</small>'; const e=$('#clEng'); if(e) e.textContent='1 coin = '+fmt(CL_COINS[u.d]); const m=$('#clMsg'); if(m&&!cl.busy&&cl.active) m.textContent='Each pull costs '+fmt(CL_COINS[u.d])+'. Jackpot pays '+clC(CL_T3.SEVEN*CL_COINS[u.d]); }
+function clCoinChips(){ const u=clU(), box=$('#clCoins'); box.innerHTML=''; CL_COINS.forEach((v,i)=>{ const b=document.createElement('button'); b.type='button'; b.className='clChip'+(u.d===i?' on':'')+(state.bal<v?' dim':''); b.innerHTML=`<i></i><span>${clK(v)}</span><small>${fmt(v)}</small>`; b.onclick=()=>{ if(cl.busy){ Snd.err(); return; } wake(); Snd.click(); u.d=i; save(); clCoinChips(); }; box.appendChild(b); }); const p=$('#clPull'); if(p) p.dataset.cost=fmt(CL_COINS[u.d]); clPayPaint(); const pb=$('#clPull'); if(pb) pb.innerHTML='PULL<small>costs '+fmt(CL_COINS[u.d])+'</small>'; const e=$('#clEng'); if(e) e.textContent='1 coin = '+clK(CL_COINS[u.d]); const m=$('#clMsg'); if(m&&!cl.busy&&cl.active) m.textContent='Each pull costs '+fmt(CL_COINS[u.d])+'. Jackpot pays '+clC(CL_T3.SEVEN*CL_COINS[u.d]); }
 function clPaint(){ const u=clU(); $('#clPulls').textContent=u.pulls.toLocaleString('en-US'); $('#clWon').textContent=clC(cl.won); $('#clBest').textContent=clC(u.best||0); clCoinChips(); const p=$('#clPull'); p.disabled=cl.busy; p.innerHTML='PULL<small>costs '+fmt(CL_COINS[u.d])+'</small>'; const g=$('#gClStat'); if(g) g.textContent=u.pulls?u.pulls.toLocaleString('en-US')+' pulls played':'$250,000 a pull'; }
 function clOpen(){ if(cl.active) return; clMount(); if(typeof gmBusy==='function'&&gmBusy()){ toast('Finish the round first'); Snd.err(); return; } if(state.busy||state.fs){ toast('Finish the spin first'); Snd.err(); return; }
   cl.active=true; cl.won=0; const el=$('#classic'); el.hidden=false; el.className='opening'; document.body.classList.add('clOn'); setTimeout(()=>{ el.className='on'; },900); wake(); Snd.click(); renderHUD(); clPaint(); try{ Snd.setMode&&Snd.setMode('fs'); }catch(_){}
-  for(let i=0;i<6;i++) setTimeout(()=>Snd.tone(220*Math.pow(2,i/6),.18,'triangle',.05),200+i*90); clCoinChips(); }
+  for(let i=0;i<6;i++) setTimeout(()=>Snd.tone(220*Math.pow(2,i/6),.18,'triangle',.05),200+i*90); clPayToggle(innerHeight>=900); clCoinChips(); setTimeout(clFit,60); setTimeout(clFit,1000); }
 function clClose(){ if(!cl.active) return; cl.auto=false; if(cl.busy){ toast('Wait for the reels to stop'); Snd.err(); return; } const el=$('#classic'); el.className='closing'; Snd.click(); setTimeout(()=>{ el.hidden=true; el.className=''; cl.active=false; document.body.classList.remove('clOn'); try{ Snd.setMode&&Snd.setMode('base'); }catch(_){} state.balShown=state.bal; renderHUD(); lobbyStats&&lobbyStats(); clPaint(); save(); },800); }
 function clSpinReel(i,rows,dur,tense){ return new Promise(res=>{ const r=cl.reels[i], H=r.el.clientHeight/3, N=16+i*7+(tense?9:0); const fill=Array.from({length:N},clRnd), list=[...rows,...fill,...r.cur], start=-(list.length-3)*H;
     /* symbols travel DOWN the window: the strip starts at the bottom of a long column and slides to the top, landing on the new rows */
@@ -4162,7 +4178,7 @@ async function clPull(){ if(cl.busy) return; const u=clU(), cost=CL_COINS[u.d];
   cl.busy=false; save(); clPaint(); renderHUD(); if(!cl.active) return;
   if(cl.auto){ if(!cl.active||state.bal<cost||cl.tier==='mega'||cl.tier==='jackpot'){ clAuto(false); if(state.bal<cost) toast('Auto stopped: not enough for another coin'); } else setTimeout(()=>{ if(cl.auto&&cl.active&&!cl.busy) clPull(); },500); } cl.tier=null; }
 function clAuto(on){ cl.auto=on===undefined?!cl.auto:!!on; const b=$('#clAuto'); if(!b) return; b.textContent=cl.auto?'STOP':'AUTO'; b.classList.toggle('on',cl.auto); b.setAttribute('aria-pressed',cl.auto); if(cl.auto&&!cl.busy) clPull(); }
-{ const g=$('.games'); if(g&&!$('#gCl')){ const a=document.createElement('button'); a.className='gtile gwide'; a.id='gCl'; a.innerHTML='<div class="gart"><svg viewBox="0 0 120 70" width="120" height="70"><rect x="2" y="2" width="116" height="66" rx="10" fill="#2a0a12" stroke="#e2bb62" stroke-width="3"/><g transform="translate(8 12) scale(.34)">'+['SEVEN','SEVEN','SEVEN'].map((s,i)=>`<use href="#s-${s}" x="${i*105}" width="100" height="100"/>`).join('')+'</g></svg></div><div class="gtxt"><b>Classic 777</b><span>One arm bandit. A real lever, a coin per pull. Brutally expensive, absurdly generous</span><em id="gClStat"></em></div>'; g.appendChild(a); a.onclick=()=>{ if(!window.__olGate(()=>clOpen())) return; clOpen(); }; clPaint&&0; setTimeout(()=>{ const u=clU(); const e=$('#gClStat'); if(e) e.textContent=u.pulls?u.pulls.toLocaleString('en-US')+' pulls played':'$250,000 a pull'; },0); } }
+{ const g=$('.games'); if(g&&!$('#gCl')){ const a=document.createElement('button'); a.className='gtile gwide'; a.id='gCl'; a.innerHTML='<div class="gart"><svg viewBox="0 0 120 70" width="120" height="70"><rect x="2" y="2" width="116" height="66" rx="10" fill="#2a0a12" stroke="#e2bb62" stroke-width="3"/><g transform="translate(8 12) scale(.34)">'+['SEVEN','SEVEN','SEVEN'].map((s,i)=>`<use href="#s-${s}" x="${i*105}" width="100" height="100"/>`).join('')+'</g></svg></div><div class="gtxt"><b>Classic 777</b><span>One arm bandit. Pricey, huge payouts</span><em id="gClStat"></em></div>'; g.appendChild(a); a.onclick=()=>{ if(!window.__olGate(()=>clOpen())) return; clOpen(); }; clPaint&&0; setTimeout(()=>{ const u=clU(); const e=$('#gClStat'); if(e) e.textContent=u.pulls?u.pulls.toLocaleString('en-US')+' pulls played':'$250,000 a pull'; },0); } }
 window.CLK={eval:clEval,open:clOpen,pull:clPull,state:cl,rnd:clRnd};
 /* ============================== INTRO (scroll-driven landing) ============================== */
 /* A full-screen story shown before the welcome screen. The wheel / swipe / arrow keys do not scroll, they change the scene.

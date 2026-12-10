@@ -154,7 +154,7 @@ function plMount(){ const w=document.createElement('div');
    <div class="gmc" id="plChips"></div>
    <div class="gmact"><button class="chip" id="plAuto">Auto</button><button class="chip" id="plX5">Drop x5</button><button class="chip gold" id="plDrop">Drop</button></div></footer></div>`;
   while(w.firstChild) document.body.appendChild(w.firstChild);
-  const g=$('.games'); if(g&&!$('#gPl')){ const a=document.createElement('button'); a.className='gtile gwide'; a.id='gPl'; a.innerHTML='<div class="gart">'+plIcon()+'</div><div class="gtxt"><b>Plinko</b><span>Drop the ball, chase the glowing edges. Three risk levels</span><em id="gPlStat"></em></div>'; g.appendChild(a); a.onclick=()=>gmEnter('pl'); }
+  const g=$('.games'); if(g&&!$('#gPl')){ const a=document.createElement('button'); a.className='gtile gwide'; a.id='gPl'; a.innerHTML='<div class="gart">'+plIcon()+'</div><div class="gtxt"><b>Plinko</b><span>Drop a ball, pick your risk</span><em id="gPlStat"></em></div>'; g.appendChild(a); a.onclick=()=>gmEnter('pl'); }
   $('#plLobby').onclick=()=>{ if(pl.balls.length||pl.bn){ pl.auto=false; plPaint(); toast('Wait for the balls to land'); Snd.err(); return; } gmLobby(); };
   $('#plSound').onclick=()=>$('#btnSound').click(); $('#plMusic').onclick=()=>$('#btnMusic').click(); $('#plMenu').onclick=()=>{ wake(); Snd.click(); openMenu(); };
 }

@@ -22,7 +22,7 @@
 #clExit{flex:0 0 auto; margin-left:2px; width:38px; height:38px; font-size:16px}
 .clMain{position:relative; flex:1 1 auto; min-height:0; display:flex; align-items:center; justify-content:center; animation:clUp .8s .2s cubic-bezier(.2,1.1,.3,1) both}
 @keyframes clUp{from{opacity:0; transform:translateY(60px) scale(.9)} to{opacity:1; transform:none}}
-#clCab{position:relative; box-sizing:border-box; width:min(calc(100vw - 72px),330px,calc(100vh - 330px)); padding:18px 16px 14px; border-radius:26px 26px 18px 18px; background:linear-gradient(170deg,#b3202f 0%,#7c0f1c 45%,#4d0710 100%); box-shadow:0 0 0 2px #ffd777,0 0 0 5px #3a0a10,0 0 0 7px #b78a2c,0 24px 60px rgba(0,0,0,.75),inset 0 2px 3px rgba(255,200,200,.35),inset 0 -14px 24px rgba(0,0,0,.45); transition:box-shadow .3s,transform .3s}
+#clCab{position:relative; box-sizing:border-box; width:var(--cabw,min(calc(100vw - 72px),330px,calc(100vh - 330px))); padding:18px 16px 14px; border-radius:26px 26px 18px 18px; background:linear-gradient(170deg,#b3202f 0%,#7c0f1c 45%,#4d0710 100%); box-shadow:0 0 0 2px #ffd777,0 0 0 5px #3a0a10,0 0 0 7px #b78a2c,0 24px 60px rgba(0,0,0,.75),inset 0 2px 3px rgba(255,200,200,.35),inset 0 -14px 24px rgba(0,0,0,.45); transition:box-shadow .3s,transform .3s}
 #clCab.tense{animation:clTense .18s linear infinite; box-shadow:0 0 0 2px #fff3b8,0 0 0 5px #3a0a10,0 0 0 7px #ffd777,0 0 70px 12px rgba(255,90,60,.7),0 24px 60px rgba(0,0,0,.75)}
 @keyframes clTense{0%{transform:translate(0,0)}25%{transform:translate(1.5px,-1px)}50%{transform:translate(-1px,1.5px)}75%{transform:translate(-1.5px,-1px)}100%{transform:translate(0,0)}}
 #clCab.payGlow{box-shadow:0 0 0 2px #ffd777,0 0 0 5px #3a0a10,0 0 0 7px #ffe9a8,0 0 80px 14px rgba(255,200,90,.7),0 24px 60px rgba(0,0,0,.75)}
@@ -139,3 +139,16 @@ body.clOn .pspark{z-index:141} body.clOn .cticker{z-index:142} body.clOn .clip{z
 .gtile em{font-size:clamp(8px,2.3vw,10px)!important}
 @media (max-height:700px){ .gtile span,.gtile.gwide .gtxt span{display:none!important} }
 .gtile span,.gtile.gwide .gtxt span{display:-webkit-box!important; -webkit-box-orient:vertical; overflow:hidden; line-height:1.25!important; max-height:2.5em}
+/* fit pass: art never makes a tile taller than its square */
+.gtile .gart,.gtile.gwide .gart,.gart:has(.mc){height:clamp(46px,17.5vw,96px)!important; margin:0!important}
+.gart .mc{width:clamp(32px,10.6vw,58px)!important; height:clamp(46px,15.4vw,84px)!important; font-size:clamp(17px,5.6vw,30px)!important}
+.gtile{gap:3px!important}
+@media (max-width:359px){ .gtile span,.gtile.gwide .gtxt span{display:none!important} }
+
+/* ---------- fit to the real height: collapsible paytable, shorter message line ---------- */
+.clPay{display:none} .clPay.open{display:grid; animation:clUp .4s cubic-bezier(.2,1.1,.3,1) both}
+.clPT{align-self:center; display:inline-flex; align-items:center; gap:8px; padding:6px 14px; border-radius:99px; border:1px solid rgba(255,214,120,.4); background:rgba(0,0,0,.4); color:#ffe7a1; font:800 10px/1 var(--ui,sans-serif); letter-spacing:.14em; text-transform:uppercase; transition:background .2s,transform .2s}
+.clPT i{width:7px; height:7px; border-right:2px solid #ffd777; border-bottom:2px solid #ffd777; transform:rotate(45deg) translate(-1px,-1px); transition:transform .3s} .clPT.on i{transform:rotate(225deg) translate(-1px,-1px)} .clPT:active{transform:scale(.94)}
+.clMain{min-height:120px}
+#classic{gap:6px}
+#clMsg{min-height:38px!important; display:flex; align-items:center; justify-content:center}
