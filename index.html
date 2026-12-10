@@ -636,6 +636,47 @@ body.nocoin #coinTray{display:none}
 
 .pcoin::before,#coinSlot .csCoin::before{-webkit-mask:radial-gradient(circle,transparent 0 66%,#000 67%); mask:radial-gradient(circle,transparent 0 66%,#000 67%); transform:translateZ(-1.5px)}
 
+/* classic machine reuses the coin hardware */
+/* ---------- coin slot ---------- */
+#clSlot{position:relative; display:flex; align-items:center; justify-content:center; gap:12px; height:30px; margin-top:8px}
+#clSlot .csL{font:800 9px/1 var(--ui); letter-spacing:.28em; text-transform:uppercase; color:#e9c36a; text-shadow:0 0 8px rgba(255,190,70,.8); animation:csBlink 1.6s ease-in-out infinite}
+#clSlot .csL.r{animation-delay:.8s}
+#clSlot .csPlate{position:relative; z-index:3; width:52px; height:26px; border-radius:7px; background:linear-gradient(160deg,#f2d27a,#9a6d1b 55%,#d9a93e); box-shadow:0 0 0 1.5px #3b2a08,0 2px 5px rgba(0,0,0,.6),inset 0 1px 1px rgba(255,255,255,.55); display:grid; place-items:center; transition:filter .15s}
+#clSlot .csSlit{width:30px; height:5px; border-radius:3px; background:#050301; box-shadow:inset 0 1px 2px #000,0 0 0 1px #6b4a10,0 0 10px rgba(255,170,40,.45); transition:box-shadow .15s,background .15s}
+#clSlot.hit .csPlate{animation:csThump .34s cubic-bezier(.3,1.6,.5,1)}
+#clSlot.hit .csSlit{background:#ffd777; box-shadow:0 0 0 1px #ffe9a8,0 0 18px 4px rgba(255,200,80,.95)}
+#clSlot .csCoin{position:absolute; left:50%; top:50%; width:26px; height:26px; margin:-13px 0 0 -13px; border-radius:50%; z-index:2; opacity:0; pointer-events:none;
+  background:radial-gradient(circle at 35% 30%,#fff3b0,#f0bf3a 45%,#a8741a 80%); box-shadow:0 0 0 2px #7a5210,inset 0 0 0 3px rgba(255,235,150,.55),0 3px 8px rgba(0,0,0,.6); font:900 13px/26px var(--ui); color:#8a5c10; text-align:center}
+#clSlot .csCoin::after{content:'$'}
+#clSlot.spit .csSlit{background:#ffd777; box-shadow:0 0 0 1px #ffe9a8,0 0 16px 3px rgba(255,200,80,.9)}
+#clSlot.spit .csPlate{animation:csRumble .09s linear infinite}
+#clSlot.flick .csL{opacity:1}
+#clSlot .csL.win{color:#fff3b8; animation:csWin .28s steps(2) infinite; text-shadow:0 0 12px rgba(255,220,110,1),0 0 22px rgba(255,160,40,.9)}
+#clCab.payGlow{box-shadow:0 0 0 2px #ffd777,0 0 0 5px #0e0902,0 0 60px 8px rgba(255,200,90,.65),0 28px 80px rgba(0,0,0,.75),inset 0 0 40px rgba(0,0,0,.75); transition:box-shadow .25s}
+/* ---------- realism pass: coin acceptor on top, payout tray at the bottom ---------- */
+#clSlot{margin:0 0 8px; height:38px}
+#clSlot .csPlate{width:92px; height:36px; border-radius:9px; flex-direction:column; gap:2px; padding-top:3px; display:flex; align-items:center; justify-content:flex-start;
+  background:linear-gradient(165deg,#f7e7a8 0%,#c8962f 30%,#8b5f14 62%,#d9ae48 100%); box-shadow:0 0 0 1.5px #2c1d05,0 3px 7px rgba(0,0,0,.65),inset 0 1px 1px rgba(255,255,255,.7),inset 0 -2px 3px rgba(60,35,5,.6)}
+#clSlot .csPlate::before,#clSlot .csPlate::after{content:''; position:absolute; top:5px; width:5px; height:5px; border-radius:50%; background:radial-gradient(circle at 35% 30%,#fff,#777 60%,#222); box-shadow:0 0 0 1px #2c1d05}
+#clSlot .csPlate::before{left:6px}
+#clSlot .csPlate::after{right:6px}
+#clSlot .csBezel{width:56px; height:12px; border-radius:6px; background:linear-gradient(180deg,#bdbdc0,#fafafa 40%,#6e6e74); box-shadow:0 0 0 1px #1d1405,inset 0 1px 1px #fff; display:grid; place-items:center; margin-top:1px}
+#clSlot .csSlit{width:44px; height:5px}
+#clSlot .csEng{font:800 6.5px/1 var(--ui); letter-spacing:.2em; text-transform:uppercase; color:#5b3d08; text-shadow:0 1px 0 rgba(255,238,170,.8); margin-top:2px}
+#clSlot .csLed{position:absolute; top:-5px; left:50%; width:9px; height:9px; margin-left:-4.5px; border-radius:50%; background:radial-gradient(circle at 35% 30%,#ffb0a8,#e0261b 55%,#6b0b06); box-shadow:0 0 0 1.5px #2c1d05,0 0 9px 2px rgba(255,60,40,.8); animation:csLedBlink 1.1s ease-in-out infinite; z-index:4}
+#clSlot.hit .csLed,#clSlot.spit .csLed{background:radial-gradient(circle at 35% 30%,#d6ffd0,#3ee05a 55%,#0b6b1a); box-shadow:0 0 0 1.5px #2c1d05,0 0 14px 4px rgba(70,255,100,.9); animation:none; opacity:1}
+#clTray{position:relative; height:40px; margin-top:8px; display:flex; justify-content:center}
+#clTray .ctDish{position:relative; width:78%; height:100%; border-radius:6px 6px 18px 18px; background:linear-gradient(180deg,#0c0803,#251806 55%,#3a280a); box-shadow:0 0 0 2px #6b4a10,0 0 0 4px #2a1c06,inset 0 6px 10px rgba(0,0,0,.95),inset 0 -2px 3px rgba(255,200,90,.25),0 3px 8px rgba(0,0,0,.6)}
+#clTray .ctChute{position:absolute; left:50%; top:-6px; width:46px; height:9px; margin-left:-23px; border-radius:4px; background:#040201; box-shadow:0 0 0 2px #b78a2c,0 0 0 3.5px #2a1c06,inset 0 2px 3px #000; transition:box-shadow .15s}
+#clTray.spit .ctChute{box-shadow:0 0 0 2px #ffd777,0 0 16px 5px rgba(255,200,80,.9),inset 0 2px 3px #000}
+#clTray.spit .ctDish{animation:csRumble .09s linear infinite}
+/* coins: thicker, reeded edge, embossed face */
+.pcoin,#clSlot .csCoin{transform-style:preserve-3d; background:radial-gradient(circle at 34% 28%,#fff7c8 0,#f8d870 20%,#dba52e 50%,#a26a14 82%,#7c4e0c 100%);
+  box-shadow:inset 0 0 0 2px #b8861f,inset 0 0 0 3.4px #fbe9a0,inset 0 0 0 4.6px #a7741a,0 0 0 1px #4f3306,0 4px 6px rgba(0,0,0,.55); color:#a8741a; text-shadow:0 1px 0 #fff0a8,0 -1px 0 #6f4a0c; font-weight:900}
+.pcoin::before,#clSlot .csCoin::before{content:''; position:absolute; inset:0; border-radius:50%; background:repeating-conic-gradient(#f1cd66 0 5deg,#8d5d12 5deg 10deg); transform:translateZ(-3px); box-shadow:0 0 0 1px #3d2605}
+#clSlot .csCoin::after{content:'$'}
+.pcoin::before,#clSlot .csCoin::before{-webkit-mask:radial-gradient(circle,transparent 0 66%,#000 67%); mask:radial-gradient(circle,transparent 0 66%,#000 67%); transform:translateZ(-1.5px)}
+
 /* ---------- lobby (game chooser) ---------- */
 #welcome{overflow:auto; align-content:start; padding-block:max(24px,5vh)}
 #welcome h1{font-size:clamp(46px,11vw,120px)}
@@ -1165,6 +1206,95 @@ html[data-bg] .logo b{filter:drop-shadow(0 0 9px var(--brass))}
 @media (max-height:700px){ .mgBoard{min-height:200px} .mgFeed{max-height:64px} .mgFeed div:nth-child(n+3){display:none} }
 @media (prefers-reduced-motion:reduce){ .mgBg{animation:none} #mgSpin{animation:none} }
 body.mgOn #fx{z-index:126!important} body.mgOn #scr{z-index:121!important}
+/* ---------- CLASSIC 777 one arm bandit ---------- */
+#classic{position:fixed; inset:0; z-index:120; display:flex; flex-direction:column; gap:8px; padding:calc(env(safe-area-inset-top,0px) + 10px) 12px calc(env(safe-area-inset-bottom,0px) + 12px); background:radial-gradient(ellipse at 50% 28%,#4a0f1c 0%,#1d0610 58%,#070206 100%); color:var(--ink,#f3e9c7); overflow:hidden; user-select:none; -webkit-user-select:none; --cw:min(20.5vw,86px,12vh)}
+#classic[hidden]{display:none!important}
+#classic.opening{animation:clOpen 1s cubic-bezier(.2,.9,.2,1) both}
+#classic.closing{animation:clClose .8s cubic-bezier(.5,0,.8,.3) both; pointer-events:none}
+@keyframes clOpen{from{opacity:0; transform:translateY(60px) scale(.82); filter:blur(8px) brightness(2.2)} to{opacity:1; transform:none; filter:none}}
+@keyframes clClose{from{opacity:1; transform:none} to{opacity:0; transform:translateY(80px) scale(.6); filter:blur(6px) brightness(2)}}
+.clBg{position:absolute; inset:0; pointer-events:none; background:repeating-linear-gradient(115deg,rgba(255,214,120,.05) 0 2px,transparent 2px 22px); animation:clBgS 12s linear infinite}
+@keyframes clBgS{to{background-position:220px 0}}
+.clRays{position:absolute; left:50%; top:34%; width:150vmax; height:150vmax; margin:-75vmax 0 0 -75vmax; pointer-events:none; opacity:.35; background:repeating-conic-gradient(rgba(255,200,90,.16) 0 6deg,transparent 6deg 18deg); animation:clRay 40s linear infinite; -webkit-mask:radial-gradient(circle,#000 0,transparent 40%); mask:radial-gradient(circle,#000 0,transparent 40%)}
+@keyframes clRay{to{transform:rotate(360deg)}}
+#classic>*{position:relative; z-index:1}
+#classic>.clBg,#classic>.clRays{position:absolute}
+.clH{display:flex; flex-wrap:nowrap; align-items:center; gap:9px; min-height:44px; animation:clDown .6s .1s cubic-bezier(.2,.9,.2,1) both}
+@keyframes clDown{from{opacity:0; transform:translateY(-24px)} to{opacity:1; transform:none}}
+.clT{display:grid; margin-right:auto}
+.clT b{font:900 24px/1 'Barlow Condensed','Arial Narrow',sans-serif; letter-spacing:.08em; color:#ffe7a1; text-shadow:0 0 14px rgba(255,200,90,.85),0 0 30px rgba(255,60,60,.55)}
+.clT small{font:700 9px/1.2 var(--ui,sans-serif); letter-spacing:.34em; color:#e9a0a0}
+.clS{display:grid; text-align:right}
+.clS span{white-space:nowrap; font:800 16px/1 'Barlow Condensed','Arial Narrow',sans-serif; color:#fff3b8}
+.clS small{font:700 8px/1.3 var(--ui,sans-serif); letter-spacing:.2em; text-transform:uppercase; color:#b98a8a}
+#clExit{flex:0 0 auto; margin-left:2px; width:38px; height:38px; font-size:16px}
+.clMain{position:relative; flex:1 1 auto; min-height:0; display:flex; align-items:center; justify-content:center; padding-right:34px; animation:clUp .8s .2s cubic-bezier(.2,1.1,.3,1) both}
+@keyframes clUp{from{opacity:0; transform:translateY(60px) scale(.9)} to{opacity:1; transform:none}}
+#clCab{position:relative; padding:18px 16px 14px; border-radius:26px 26px 18px 18px; background:linear-gradient(170deg,#b3202f 0%,#7c0f1c 45%,#4d0710 100%); box-shadow:0 0 0 2px #ffd777,0 0 0 5px #3a0a10,0 0 0 7px #b78a2c,0 24px 60px rgba(0,0,0,.75),inset 0 2px 3px rgba(255,200,200,.35),inset 0 -14px 24px rgba(0,0,0,.45); transition:box-shadow .3s,transform .3s}
+#clCab.tense{animation:clTense .18s linear infinite; box-shadow:0 0 0 2px #fff3b8,0 0 0 5px #3a0a10,0 0 0 7px #ffd777,0 0 70px 12px rgba(255,90,60,.7),0 24px 60px rgba(0,0,0,.75)}
+@keyframes clTense{0%{transform:translate(0,0)}25%{transform:translate(1.5px,-1px)}50%{transform:translate(-1px,1.5px)}75%{transform:translate(-1.5px,-1px)}100%{transform:translate(0,0)}}
+#clCab.payGlow{box-shadow:0 0 0 2px #ffd777,0 0 0 5px #3a0a10,0 0 0 7px #ffe9a8,0 0 80px 14px rgba(255,200,90,.7),0 24px 60px rgba(0,0,0,.75)}
+.clBulbs{position:absolute; left:20px; right:20px; height:8px; background:radial-gradient(circle,#fff6c4 0 2.5px,#ffb12a 3px,transparent 4.5px) 0 0/16px 8px repeat-x; filter:drop-shadow(0 0 4px #ffc447); animation:clBlink .7s steps(2) infinite}
+.clBulbs.t{top:5px} .clBulbs.b{bottom:3px; animation-delay:.35s}
+@keyframes clBlink{50%{opacity:.35}}
+#clSlot{margin:0 0 10px}
+#clWin{position:relative; border-radius:12px; padding:8px; background:linear-gradient(180deg,#d9a93e,#7b5210 50%,#e9c36a); box-shadow:inset 0 0 0 2px #2c1d05,0 2px 0 #ffe9a8; transition:box-shadow .3s}
+#clWin.hit{animation:clHit .5s ease-in-out infinite alternate}
+@keyframes clHit{from{box-shadow:inset 0 0 0 2px #2c1d05,0 0 16px 2px rgba(255,220,100,.7)} to{box-shadow:inset 0 0 0 2px #2c1d05,0 0 44px 10px rgba(255,220,100,1)}}
+.clReels{display:flex; gap:6px; background:#050204; padding:5px; border-radius:8px; box-shadow:inset 0 0 14px #000}
+.clReel{position:relative; width:var(--cw); height:calc(var(--cw)*3); overflow:hidden; border-radius:5px; background:linear-gradient(180deg,#d9d2c4,#fff 18%,#fff 82%,#d9d2c4); box-shadow:inset 0 0 12px rgba(0,0,0,.55)}
+.clReel::after{content:''; position:absolute; inset:0; pointer-events:none; background:linear-gradient(180deg,rgba(0,0,0,.55),transparent 24%,transparent 76%,rgba(0,0,0,.55))}
+.clReel.mv .clStrip{filter:blur(2.2px)}
+.clStrip{will-change:transform}
+.clCell{height:var(--cw); display:grid; place-items:center; position:relative}
+.clSym{width:86%; height:86%; filter:drop-shadow(0 2px 2px rgba(0,0,0,.35))}
+.clCell.win{animation:clCellWin .4s ease-in-out infinite alternate; z-index:2}
+.clCell.win::before{content:''; position:absolute; inset:0; background:radial-gradient(circle,rgba(255,230,120,.85),transparent 70%)}
+@keyframes clCellWin{from{transform:scale(1)} to{transform:scale(1.14) rotate(-3deg)}}
+.clLine{position:absolute; left:4px; right:4px; top:50%; height:3px; margin-top:-1.5px; background:#ff3a3a; box-shadow:0 0 8px #ff3a3a; pointer-events:none; opacity:.8; z-index:3}
+#clWin.hit .clLine{background:#ffe27a; box-shadow:0 0 14px #ffe27a; animation:clBlink .2s steps(2) infinite}
+.clArr{position:absolute; top:50%; width:0; height:0; margin-top:-7px; border:7px solid transparent; z-index:3; filter:drop-shadow(0 0 3px #000)}
+.clArr.l{left:-2px; border-left-color:#ffdf80; border-right:0} .clArr.r{right:-2px; border-right-color:#ffdf80; border-left:0}
+.clGlass{position:absolute; inset:8px; pointer-events:none; border-radius:8px; z-index:4; background:linear-gradient(115deg,rgba(255,255,255,.22),transparent 28%,transparent 70%,rgba(255,255,255,.08))}
+.clAmt{position:absolute; left:50%; top:50%; z-index:6; transform:translate(-50%,-50%) scale(.4); opacity:0; pointer-events:none; white-space:pre; text-align:center; padding:8px 14px; border-radius:12px; font:900 24px/1.1 'Barlow Condensed','Arial Narrow',sans-serif; letter-spacing:.06em; color:#fff3b8; background:rgba(20,4,8,.82); border:2px solid #ffd777; text-shadow:0 0 14px rgba(255,200,90,.9); transition:opacity .25s,transform .45s cubic-bezier(.2,1.6,.4,1)}
+.clAmt.on{opacity:1; transform:translate(-50%,-50%) scale(1)}
+.clAmt.t-big,.clAmt.t-super{font-size:26px; box-shadow:0 0 30px rgba(255,200,90,.8)}
+.clAmt.t-mega,.clAmt.t-jackpot{font-size:30px; box-shadow:0 0 50px 8px rgba(255,200,90,1); animation:clAmtP .35s ease-in-out infinite alternate}
+@keyframes clAmtP{to{transform:translate(-50%,-50%) scale(1.12)}}
+#clTray{margin-top:12px}
+#clLever{position:absolute; right:-30px; top:50%; width:40px; height:150px; margin-top:-90px; touch-action:none; cursor:grab; perspective:300px; z-index:2}
+.clMount{position:absolute; left:2px; top:36px; width:18px; height:54px; border-radius:6px; background:linear-gradient(90deg,#444,#eee 45%,#555); box-shadow:0 0 0 1.5px #1a1a1a,0 3px 6px rgba(0,0,0,.6)}
+.clRod{position:absolute; left:8px; top:0; width:8px; height:76px; margin-left:3px; transform-origin:50% 100%; transform-style:preserve-3d; top:-0px; background:linear-gradient(90deg,#777,#fff 45%,#666); border-radius:4px; box-shadow:0 0 0 1px #222; transform-origin:50% 88%; top:12px}
+.clBall{position:absolute; left:50%; top:-22px; width:30px; height:30px; margin-left:-15px; border-radius:50%; background:radial-gradient(circle at 34% 28%,#ff9a9a,#e01c2c 40%,#6a0510 100%); box-shadow:0 0 0 1.5px #2a0208,0 4px 8px rgba(0,0,0,.6),0 0 14px rgba(255,60,60,.6)}
+#clLever.pull .clRod{animation:clPull .85s cubic-bezier(.4,0,.2,1)}
+@keyframes clPull{0%{transform:rotateX(0)} 26%{transform:rotateX(78deg)} 34%{transform:rotateX(74deg)} 70%{transform:rotateX(-8deg)} 85%{transform:rotateX(3deg)} 100%{transform:rotateX(0)}}
+#clLever:not(.pull) .clBall{animation:clBob 1.8s ease-in-out infinite}
+@keyframes clBob{50%{transform:translateY(-3px)}}
+.clPay{display:grid; grid-template-columns:repeat(4,1fr); gap:4px; padding:5px 6px; border-radius:10px; background:rgba(0,0,0,.4); border:1px solid rgba(255,214,120,.25)}
+.clPR{display:flex; flex-direction:column; align-items:center; gap:1px; font:800 10px/1.1 'Barlow Condensed','Arial Narrow',sans-serif; color:#ffe7a1}
+.clPR span{display:flex}.clPR .clSym{width:14px; height:14px; filter:none}
+.clPR.wide{grid-column:1/-1; font:700 9px/1.3 var(--ui,sans-serif); color:#e7c9c9; letter-spacing:.02em}
+.clPR.wide b{color:#ffe7a1}
+.clPR.wide span{display:block; text-align:center}
+#clMsg{min-height:18px; text-align:center; font:700 13px/1.3 var(--ui,sans-serif); color:#ffe7a1; letter-spacing:.04em; transition:transform .25s}
+.clF{display:flex; flex-wrap:wrap; align-items:center; gap:8px 10px; animation:clUp .8s .35s cubic-bezier(.2,1.1,.3,1) both}
+.clCoins{order:-1; flex:1 0 100%; display:flex; gap:8px; justify-content:center}
+.clChip{position:relative; flex:1 1 0; max-width:80px; display:flex; flex-direction:column; align-items:center; gap:2px; min-width:44px; padding:5px 4px 4px; border-radius:10px; border:1.5px solid rgba(255,214,120,.35); background:rgba(0,0,0,.35); color:#ffe7a1; font:800 11px/1 'Barlow Condensed','Arial Narrow',sans-serif; transition:transform .18s cubic-bezier(.3,1.6,.5,1),border-color .2s,background .2s}
+.clChip i{width:22px; height:22px; border-radius:50%; background:radial-gradient(circle at 34% 28%,#fff7c8 0,#f8d870 20%,#dba52e 50%,#a26a14 82%); box-shadow:inset 0 0 0 2px #b8861f,inset 0 0 0 3.4px #fbe9a0,0 0 0 1px #4f3306,0 2px 4px rgba(0,0,0,.5)}
+.clChip.on{transform:translateY(-4px) scale(1.08); border-color:#ffd777; background:rgba(120,20,30,.65); box-shadow:0 0 14px rgba(255,200,90,.6)}
+.clChip.dim{opacity:.45}
+.clChip:active{transform:scale(.92)}
+#clPull{position:relative; margin-left:auto; min-width:150px; text-align:center; display:grid; gap:1px; padding:8px 18px; font:900 15px/1 'Barlow Condensed','Arial Narrow',sans-serif; letter-spacing:.1em; animation:rdy .9s ease-in-out infinite alternate}
+#clPull small{font:800 9px/1 var(--ui,sans-serif); letter-spacing:.04em}
+#clPull:disabled{animation:none}
+#clSlot.deny .csPlate{animation:csRumble .08s linear 5}
+#clSlot.deny .csLed{background:radial-gradient(circle at 35% 30%,#ffb0a8,#ff2a1b 55%,#6b0b06)!important; box-shadow:0 0 14px 4px rgba(255,40,30,.9)!important}
+.gtile#gCl .gart svg{display:block}
+@media (max-height:700px){ #classic{--cw:min(21vw,80px,12.5vh)} .clPay{display:none} }
+@media (prefers-reduced-motion:reduce){ .clBg,.clRays,.clBulbs{animation:none} }
+/* coin fx must sit above the full-screen overlay */
+body.clOn .pcoin,body.clOn .pspark,body.clOn .cflash,body.clOn .cbeam,body.clOn .cticker,body.clOn .clip,body.clOn .pfloorsh{z-index:140}
+body.clOn .pspark{z-index:141} body.clOn .cticker{z-index:142} body.clOn .clip{z-index:141}
 
 </style>
 
@@ -1649,6 +1779,8 @@ function applyPreset(id,quiet){
 }
 
 /* ============================== SOUND ============================== */
+/* real coin-on-coin clinks recorded by the owner (mp3, ~11 KB). Onsets (seconds): .06 .25 .385 .485 .535 .655 .705 .795 */
+const COIN_CLINK_B64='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VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVUxBTUUzLjEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVf/7UsTRAIaEAv0gBGABLABVCBCMAVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVMQU1FMy4xMDBVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//tSxKGDwAABpAAAACAAADSAAAAEVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVUxBTUUzLjEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/+1DEogPAAAGkAAAAIAAANIAAAARVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//tSxKGDwAABpAAAACAAADSAAAAEVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVU=';
 const Snd=(()=>{
   let jzBus=null,ctx=null,master=null,sfx=null,mus=null,revSend=null,arpBus=null,noise=null,outNode=null,sirOut=null;
   let vol=.6,muted=false,mvol=.5,mmuted=false,alarmVol=1,whirr=null,tens=null,duckTimer=0,sir=null,hushed=false;
@@ -1662,6 +1794,7 @@ const Snd=(()=>{
     if(ctx){ if(ctx.state==='suspended') ctx.resume(); return; }
     try{ ctx=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){ return; }
     master=ctx.createGain(); master.gain.value=muted?0:vol;
+    loadClink();
     const comp=ctx.createDynamicsCompressor(); master.connect(comp); comp.connect(ctx.destination); outNode=comp;
     sirOut=ctx.createGain(); sirOut.gain.value=muted?0:1; sirOut.connect(comp);
     sfx=ctx.createGain(); sfx.connect(master);
@@ -1682,6 +1815,9 @@ const Snd=(()=>{
   function setMusicVol(v){ mvol=v; if(mus) mus.gain.setTargetAtTime(musBase(),ctx.currentTime,.05); }
   function setMusicMuted(m){ mmuted=m; if(mus) mus.gain.setTargetAtTime(musBase(),ctx.currentTime,.05); }
   function hush(h){ hushed=h; if(!ctx) return; const t=ctx.currentTime; sfx.gain.setTargetAtTime(sfxBase(),t,.03); mus.gain.setTargetAtTime(musBase(),t,.05); }
+  let clinkBuf=null; const CL_ON=[.06,.25,.385,.485,.535,.655,.705,.795];
+  function loadClink(){ if(clinkBuf||!ctx) return; try{ const s=atob(COIN_CLINK_B64), a=new Uint8Array(s.length); for(let i=0;i<s.length;i++) a[i]=s.charCodeAt(i); const pr=ctx.decodeAudioData(a.buffer,x=>{ clinkBuf=x; },()=>{}); if(pr&&pr.catch) pr.catch(()=>{}); }catch(e){} }
+  function sample(when,off,dur,rate,gain){ if(!ctx||!clinkBuf) return false; const t=ctx.currentTime+(when||0), s=ctx.createBufferSource(), g=ctx.createGain(); s.buffer=clinkBuf; s.playbackRate.value=rate||1; g.gain.setValueAtTime(gain||1,t); g.gain.setValueAtTime(gain||1,t+Math.max(.01,dur*.7)); g.gain.linearRampToValueAtTime(.0001,t+dur); s.connect(g); g.connect(sfx); s.start(t,off,dur+.02); return true; }
   function tone(f,dur,type,v,when,slide,dest){
     if(!ctx) return; const t=ctx.currentTime+(when||0), o=ctx.createOscillator(), g=ctx.createGain(); o.type=type||'sine'; o.frequency.setValueAtTime(f,t);
     if(slide) o.frequency.exponentialRampToValueAtTime(Math.max(20,f*slide),t+dur);
@@ -1831,12 +1967,15 @@ const Snd=(()=>{
     eject(){ if(!ctx) return; tone(105,.06,'sine',.1,0); nb(.025,.12,900,1,0,'lowpass'); },
     coinConv(i){ if(!ctx) return; tone(1500+i*55,.06,'square',.03,0); tone(2300+i*75,.12,'sine',.035,.015); },
     spinUp(){ if(!ctx) return; for(let i=0;i<9;i++) tone(900+i*140,.025,'square',.025,i*(.05-i*.003)); },
-    coinClink(t,v){ if(!ctx) return; v=v||1; const base=.93+Math.random()*.16; [2870,3790,5210,6840,8900].forEach((f,i)=>tone(f*base,.05+(i<3?.09:.04)+Math.random()*.04,'sine',(.034-i*.004)*v,t)); nb(.012,.18*v,7600,1,t,'highpass'); },
+    clinkReady(){ return !!clinkBuf; },
+    coinSample(when,off,dur,rate,gain){ return sample(when,off,dur,rate,gain); },
+    coinClink(t,v){ if(!ctx) return; v=v||1; if(clinkBuf){ const o=CL_ON[Math.floor(Math.random()*CL_ON.length)]; sample(t,Math.max(0,o-.012),.16,.93+Math.random()*.16,Math.min(1.6,v*1.25)); return; }
+      const base=.93+Math.random()*.16; [2870,3790,5210,6840,8900].forEach((f,i)=>tone(f*base,.05+(i<3?.09:.04)+Math.random()*.04,'sine',(.034-i*.004)*v,t)); nb(.012,.18*v,7600,1,t,'highpass'); },
     coinIn(fast){ if(!ctx) return; const k=fast?.5:1;
       tone(3100,.06,'square',.04,0,1.0); Snd.coinClink(.01,.9);                         /* coin taps the bezel */
       nb(.2*k+.06,.1,2400,2.5,.14*k,'bandpass'); [.17,.2,.235].forEach(t=>tone(1900+Math.random()*500,.03,'square',.02,t*k)); /* slides down the chute */
       nb(.07,.3,1100,1.4,.33*k); tone(1400,.05,'square',.04,.33*k,.5);                   /* acceptor gate */
-      [.42,.47,.51,.545,.57,.59,.605].forEach((t,i)=>Snd.coinClink(t*k,.95-i*.09));      /* lands on the other coins in the hopper */
+      if(!sample(.30*k,0,1.3*(fast?.55:1),fast?1.8:1,1.15)) [.42,.47,.51,.545,.57,.59,.605].forEach((t,i)=>Snd.coinClink(t*k,.95-i*.09)); /* falls onto the other coins: the recorded clinks */
       tone(95,.2,'sine',.4,.40*k,.5); nb(.12,.22,280,.9,.40*k,'lowpass');                /* thunk */
       tone(1318,.35,'triangle',.04,.62*k); },
     coin(){ const f=2300+Math.random()*1400; tone(f,.09,'square',.035,0,1.15); tone(f*1.5,.14,'sine',.05,.045); },
@@ -2241,13 +2380,14 @@ async function spinCore(out){
 function showBroke(){ openModal({title:'Out of credits',html:`<p>Your balance is below the minimum bet of ${fmt(BETS[0])}.</p>`,actions:[{id:'reload',label:'Reload '+fmt(START),cls:'btn',fn:()=>{ state.bal=START; state.balShown=START; state.sessionStart=START; setBet(Math.min(state.bet,BETS[2])); closeModal(); renderHUD(); renderDebug(); save(); }}]}); }
 function coinPiece(cls){ const c=document.createElement('div'); c.className='pcoin '+(cls||''); c.textContent='$'; document.body.appendChild(c); return c; }
 function coinSpark(x,y,n){ for(let i=0;i<n;i++){ const s=document.createElement('i'); s.className='pspark'; s.style.cssText=`left:${x}px;top:${y}px`; document.body.appendChild(s); const dx=(Math.random()-.5)*46, dy=(Math.random()-.9)*40; s.animate([{transform:'translate(0,0) scale(1)',opacity:1},{transform:`translate(${dx}px,${dy}px) scale(0)`,opacity:0}],{duration:420+Math.random()*260,easing:'ease-out'}).onfinish=()=>s.remove(); } }
-async function coinInsert(fast){
-  const el=$('#coinSlot'); if(ui.coin===false||!el||document.body.classList.contains('nocoin')) return;
+async function coinInsert(fast,ex){
+  const el=ex?ex.slot:$('#coinSlot'); if(!el||(!ex&&(ui.coin===false||document.body.classList.contains('nocoin')))) return;
+  const cabE=ex?ex.cab:cab, frameE=ex?ex.frame:$('#frame');
   const coin=$('.csCoin',el), D=fast?340:1000; wake();
-  const sr=el.getBoundingClientRect(), br=($('#spin')||el).getBoundingClientRect();
+  const sr=el.getBoundingClientRect(), br=(ex?ex.from:($('#spin')||el)).getBoundingClientRect();
   const sx=sr.left+sr.width/2, sy=sr.top+sr.height/2, dx0=(br.left+br.width/2)-sx, dy0=(br.top+br.height/2)-sy;
   if(!fast){ Snd.click&&Snd.click(); await sleep(70); }
-  Snd.whoosh(); Snd.coinIn(fast); cab.classList.add('fast'); $('#frame')&&$('#frame').classList.add('coinGlow');
+  Snd.whoosh(); Snd.coinIn(fast); cabE.classList.add('fast'); frameE&&frameE.classList.add('coinGlow');
   try{ coin.style.opacity=1; coin.animate([
     {transform:`translate(${dx0}px,${dy0}px) scale(.6) rotateY(0deg)`,opacity:0,offset:0},
     {transform:`translate(${dx0*.55}px,${dy0*.45-70}px) scale(1.5) rotateY(540deg) rotateZ(-30deg)`,opacity:1,offset:.28},
@@ -2258,22 +2398,23 @@ async function coinInsert(fast){
     {transform:'translate(0,6px) scale(.15,1)',opacity:1,offset:.93},
     {transform:'translate(0,16px) scale(.1,1)',opacity:0,offset:1}].map(f=>Object.assign(f,{transform:'perspective(420px) '+f.transform})),{duration:D,easing:'cubic-bezier(.35,.1,.6,1)',fill:'forwards'}); }catch(e){}
   if(!fast){ for(let i=0;i<5;i++) setTimeout(()=>{ const r=coin.getBoundingClientRect(); coinSpark(r.left+r.width/2,r.top+r.height/2,2); },D*(.15+i*.1)); }
-  await sleep(D*.82); el.classList.add('hit'); shake(.26); coinSpark(sx,sy,fast?4:9); try{ jelly(cab,'jig'); }catch(e){}
+  await sleep(D*.82); el.classList.add('hit'); shake(.26); coinSpark(sx,sy,fast?4:9); try{ jelly(cabE,'jig'); }catch(e){}
   if(!fast){ Snd.spinUp(); }
-  await sleep(D*.18+(fast?40:110)); el.classList.remove('hit'); coin.style.opacity=0; cab.classList.remove('fast'); $('#frame')&&$('#frame').classList.remove('coinGlow');
+  await sleep(D*.18+(fast?40:110)); el.classList.remove('hit'); coin.style.opacity=0; cabE.classList.remove('fast'); frameE&&frameE.classList.remove('coinGlow');
 }
 /* a win: every tier has its own coin show. win = a few coins dropped in the tray, nice = a coin cascade, big = a spray, super = a fountain,
    mega = fountain + coin rain from the top, jackpot = gold flash, big coins and gems, a storm that lasts seconds. Then the pile flies into the balance. */
-function coinPayout(pay,bet,light){
-  const el=$('#coinSlot'); if(ui.coin===false||!el||document.body.classList.contains('nocoin')||document.hidden) return;
+function coinPayout(pay,bet,light,ex){
+  const el=ex?ex.slot:$('#coinSlot'); if(!el||document.hidden||(!ex&&(ui.coin===false||document.body.classList.contains('nocoin')))) return;
+  const cabE=ex?ex.cab:cab;
   let tier=tierOf(pay,bet); if(light) tier=(tier==='win'||tier==='nice')?tier:'nice';
   const CFG={win:{n:4,style:'drop',gap:110,sz:22},nice:{n:10,style:'cascade',gap:70,sz:22},big:{n:18,style:'spray',gap:48,sz:24},super:{n:30,style:'fountain',gap:36,sz:26},mega:{n:34,style:'fountain',rain:26,gap:30,sz:28,flash:.45},jackpot:{n:44,style:'fountain',rain:60,gap:24,sz:32,gem:.22,flash:.8}}[tier];
   let n=CFG.n, rain=CFG.rain||0; if(reduced){ n=Math.min(n,8); rain=0; }
-  const tray=$('#coinTray'), dish=$('.ctDish',tray), chute=$('.ctChute',tray), sr=dish.getBoundingClientRect(), cr=chute.getBoundingClientRect(), bal=$('#gBal')||$('#bal'), br=bal.getBoundingClientRect(), ox=cr.left+cr.width/2, oy=cr.top+cr.height/2, W=innerWidth, halfW=Math.max(40,sr.width/2-16);
+  const tray=ex?ex.tray:$('#coinTray'), dish=$('.ctDish',tray), chute=$('.ctChute',tray), sr=dish.getBoundingClientRect(), cr=chute.getBoundingClientRect(), bal=ex?ex.bal:($('#gBal')||$('#bal')), br=bal.getBoundingClientRect(), ox=cr.left+cr.width/2, oy=cr.top+cr.height/2, W=innerWidth, halfW=Math.max(40,sr.width/2-16);
   const floorY=sr.bottom-10, coins=[]; Snd.hopper(n*CFG.gap/1000+.25+(rain?1.4:0)); Snd.chaching(tier==='super'||tier==='mega'||tier==='jackpot'); Snd.drawerOpen();
   /* immersion layer: winner lamps, a running payout counter, light beams out of the slot, haptic rattle */
   const big=tier==='super'||tier==='mega'||tier==='jackpot', labs=[...el.querySelectorAll('.csL')], oldL=labs.map(l=>l.textContent); labs.forEach(l=>{ l.textContent=tier==='jackpot'?'JACKPOT':'Winner'; l.classList.add('win'); });
-  cab.classList.add('payGlow'); if(big){ const bm=document.createElement('div'); bm.className='cbeam'; bm.style.left=ox+'px'; bm.style.top=oy+'px'; document.body.appendChild(bm); bm.animate([{opacity:0,transform:'translate(-50%,-100%) rotate(0deg) scale(.4)'},{opacity:.85,offset:.15},{opacity:.85,offset:.8},{opacity:0,transform:'translate(-50%,-100%) rotate(40deg) scale(1.4)'}],{duration:Math.min(5200,n*CFG.gap+2200)}).onfinish=()=>bm.remove(); }
+  cabE.classList.add('payGlow'); if(big){ const bm=document.createElement('div'); bm.className='cbeam'; bm.style.left=ox+'px'; bm.style.top=oy+'px'; document.body.appendChild(bm); bm.animate([{opacity:0,transform:'translate(-50%,-100%) rotate(0deg) scale(.4)'},{opacity:.85,offset:.15},{opacity:.85,offset:.8},{opacity:0,transform:'translate(-50%,-100%) rotate(40deg) scale(1.4)'}],{duration:Math.min(5200,n*CFG.gap+2200)}).onfinish=()=>bm.remove(); }
   const tk=document.createElement('div'); tk.className='cticker'+(big?' big':''); tk.style.left=ox+'px'; tk.style.top=(sr.top-14)+'px'; tk.textContent=fmt(0); document.body.appendChild(tk);
   tk.animate([{opacity:0,transform:'translate(-50%,10px) scale(.6)'},{opacity:1,transform:'translate(-50%,0) scale(1)'}],{duration:260,fill:'forwards',easing:'cubic-bezier(.3,1.6,.5,1)'});
   let spawned=0; const tick=()=>{ spawned++; tk.textContent=fmt(Math.round(pay*Math.min(1,spawned/(n+rain)))); if(spawned%3===0) Hap.go(big?[14,10,14]:10); };
@@ -2301,7 +2442,7 @@ function coinPayout(pay,bet,light){
   for(let i=0;i<n;i++) setTimeout(()=>spawn('main',i),i*CFG.gap);
   for(let i=0;i<rain;i++) setTimeout(()=>spawn('rain',i),500+i*(2600/Math.max(1,rain)));
   const spitEnd=Math.max(n*CFG.gap+1000,rain?500+2600+1100:0);
-  setTimeout(()=>{ el.classList.remove('spit','flick'); tray.classList.remove('spit'); labs.forEach((l,i)=>{ l.textContent=oldL[i]; l.classList.remove('win'); }); cab.classList.remove('payGlow'); },Math.max(n*CFG.gap+500,rain?3600:0));
+  setTimeout(()=>{ el.classList.remove('spit','flick'); tray.classList.remove('spit'); labs.forEach((l,i)=>{ l.textContent=oldL[i]; l.classList.remove('win'); }); cabE.classList.remove('payGlow'); },Math.max(n*CFG.gap+500,rain?3600:0));
   setTimeout(()=>{ tk.textContent=fmt(pay); tk.animate([{transform:'translate(-50%,0) scale(1.35)',offset:0},{transform:'translate(-50%,0) scale(1)',offset:.3},{transform:'translate(-50%,-34px) scale(.8)',opacity:0,offset:1}],{duration:1100,delay:200,fill:'forwards'}).onfinish=()=>tk.remove(); Snd.chaching(false); },spitEnd+120);
   setTimeout(()=>{ const step=Math.max(14,Math.min(46,1500/coins.length)); coins.forEach((k,i)=>setTimeout(()=>{
     const c=k.c, tx=br.left+br.width*.3, ty=br.top+br.height*.5;
@@ -2952,7 +3093,7 @@ async function gmWin(pay,bet,from){
   ban.classList.add('out'); $('#rays').classList.remove('on'); await sleep(450); if(tok===state.presId) ban.className=''; return tok===state.presId;
 }
 function gmWinClear(){ state.presId++; $('#banner').className=''; $('#rays').classList.remove('on'); }
-function gmBusy(){ return !!(rl.busy||cr.busy||pl.balls.length||pl.bn||(typeof mg!=='undefined'&&(mg.active||mg.offering))); }
+function gmBusy(){ return !!(rl.busy||cr.busy||pl.balls.length||pl.bn||(typeof mg!=='undefined'&&(mg.active||mg.offering))||(typeof cl!=='undefined'&&cl.active)); }
 function gmEnter(g){
   wake(); Snd.click(); if(!window.__olGate(()=>gmEnter(g))) return; game=g; $('#welcome').className='gone';
   $('#stage').hidden=true; $('#bj').hidden=true; ['rl','cr','pl'].forEach(k=>{ const e=$('#'+k); if(e) e.hidden=g!==k; }); const host=$('#'+g+'fx'); ['banner','flash','ring','rays'].forEach(id=>host.appendChild($('#'+id)));
@@ -3302,7 +3443,7 @@ setInterval(()=>{ if(document.hidden||!Snd.nb||!Snd.tone||ui.sfx<=0) return; con
   window.__dbgRefresh=()=>{ rlDbg(); crDbg(); if(window.__plDbg) __plDbg(); };
   window.__dbgRefresh();
 })();
-window.GMK={coinPayout,crNew,rlResolve,RL_PAY,CR_TYPES,slotsDecide:(bet)=>decideOutcome(bet,null,{fs:false}),slotsRound:(bet)=>{ const o=decideOutcome(bet,null,{fs:false}); let pay=o.ev.total, left=o.ev.spins||0, mult=1, guard=0; while(left>0&&guard++<200){ left--; const q=decideOutcome(bet,null,{fs:true}); pay+=q.ev.total*mult; if(q.ev.scat>=3) left+=5; if(left>0) mult=fsMult(mult+1); } return pay; },applyPreset,PRESETS};
+window.GMK={clinkReady:()=>Snd.clinkReady(),coinPayout,crNew,rlResolve,RL_PAY,CR_TYPES,slotsDecide:(bet)=>decideOutcome(bet,null,{fs:false}),slotsRound:(bet)=>{ const o=decideOutcome(bet,null,{fs:false}); let pay=o.ev.total, left=o.ev.spins||0, mult=1, guard=0; while(left>0&&guard++<200){ left--; const q=decideOutcome(bet,null,{fs:true}); pay+=q.ev.total*mult; if(q.ev.scat>=3) left+=5; if(left>0) mult=fsMult(mult+1); } return pay; },applyPreset,PRESETS};
 /* ============================== PLINKO ============================== */
 /* The result is decided when the ball is dropped (fair binomial path, or a debug-forced slot); the animation then follows that path. */
 const PL_ROWS=[8,10,12,14,16], PL_RISKS=[['low','Low'],['med','Medium'],['high','High']], PL_RTP=.97;
@@ -3733,6 +3874,77 @@ function mgLoop(){ if(mg.raf) return; let last=performance.now(); const f=now=>{
   const h3=D.grp('Slots','Mega maths'); const out=D.note('Slots',''); D.btn(h3,'Simulate 5000 spins',()=>{ let s=0,hit=0,mx=0; for(let i=0;i<5000;i++){ const e=mgEval(mgGrid(),1); s+=e.total; if(e.total>0) hit++; if(e.total>mx) mx=e.total; } out.textContent='5000 mega spins: average win '+(s/5000).toFixed(2)+'x bet, hit rate '+(hit/50).toFixed(1)+'%, best '+mx.toFixed(0)+'x'; });
   function closeDbgForMega(){ try{ toggleDebug(); }catch(_){} } })();
 setTimeout(()=>{ try{ const m=ui.mg; if(m&&m.left>0&&!mg.active&&!mg.offering) megaOffer(m.left,true); }catch(_){} },6000);
+/* ============================== CLASSIC 777 ============================== */
+/* A classic one arm bandit: three reels, one payline, a real lever. One coin costs a lot and the payouts are absurd (about 600% return, a win on ~78% of pulls). */
+const CL_W={SEVEN:4,DIAMOND:6,BELL:9,BAR:12,LEMON:15,CHERRY:20,PLUM:20}, CL_S=Object.keys(CL_W), CL_TW=CL_S.reduce((a,s)=>a+CL_W[s],0);
+const CL_T3={SEVEN:7777,DIAMOND:1200,BELL:350,BAR:160,LEMON:80,CHERRY:40,PLUM:25};
+const CL_COINS=[250000,1000000,5000000,25000000], CL_NAME={SEVEN:'Seven',DIAMOND:'Diamond',BELL:'Bell',BAR:'Bar',LEMON:'Lemon',CHERRY:'Cherry',PLUM:'Plum'};
+function clRnd(){ let x=Math.random()*CL_TW; for(const s of CL_S){ x-=CL_W[s]; if(x<0) return s; } return 'PLUM'; }
+function clEval(a){ const [x,y,z]=a, ch=a.filter(s=>s==='CHERRY').length, all=[1,1,1];
+  if(x===y&&y===z) return {mult:CL_T3[x],name:'Three '+CL_NAME[x]+'s',cells:all,triple:true};
+  if(ch===2) return {mult:8,name:'Two cherries',cells:a.map(s=>s==='CHERRY'?1:0)};
+  if(x===y||y===z){ const s=x===y?x:y; return {mult:s==='SEVEN'?20:4,name:'Pair of '+CL_NAME[s]+'s',cells:a.map((q,i)=>(x===y?i<2:i>0)?1:0)}; }
+  if(ch===1) return {mult:2,name:'A cherry',cells:a.map(s=>s==='CHERRY'?1:0)};
+  if(a.includes('SEVEN')) return {mult:1,name:'A lucky seven',cells:a.map(s=>s==='SEVEN'?1:0)};
+  return {mult:0,name:'',cells:[0,0,0]}; }
+const cl={active:false,busy:false,d:0,pulls:0,won:0,reels:[],built:false};
+const clC=n=>{ n=Math.round(n); if(n<1e6) return fmt(n); const u=[[1e15,'Q'],[1e12,'T'],[1e9,'B'],[1e6,'M']].find(x=>n>=x[0]); return '$'+(n/u[0]).toFixed(n/u[0]>=100?0:2).replace(/\.?0+$/,'')+u[1]; };
+const clU=()=>{ ui.cl=Object.assign({d:0,pulls:0,won:0},ui.cl||{}); return ui.cl; };
+const clSym=s=>`<svg class="clSym" viewBox="0 0 100 100"><use href="#s-${s}"/></svg>`;
+const clEx=()=>({slot:$('#clSlot'),tray:$('#clTray'),cab:$('#clCab'),frame:$('#clWin'),from:$('#clPull'),bal:$('#clBalB')});
+function clMount(){ if(cl.built) return; cl.built=true; const w=document.createElement('div');
+  w.innerHTML=`<div id="classic" hidden><div class="clBg"></div><div class="clRays"></div>
+   <header class="clH"><div class="clT"><b>CLASSIC 777</b><small>ONE ARM BANDIT</small></div><div class="clS"><span id="clPulls">0</span><small>pulls</small></div><div class="clS"><span id="clWon">$0</span><small>won</small></div><button class="ibtn" id="clExit" type="button" aria-label="Leave">&#x2715;</button></header>
+   <div class="clMain"><div id="clCab"><div class="clBulbs t"></div><div class="clBulbs b"></div>
+     <div id="clSlot" aria-hidden="true"><span class="csL">Insert coin</span><div class="csPlate"><i class="csLed"></i><div class="csBezel"><div class="csSlit"></div></div><b class="csEng">1 coin = 1 pull</b></div><span class="csL r">Insert coin</span><div class="csCoin"></div></div>
+     <div id="clWin"><div class="clReels">${[0,1,2].map(i=>`<div class="clReel" data-i="${i}"><div class="clStrip"></div></div>`).join('')}</div><div class="clLine"></div><i class="clArr l"></i><i class="clArr r"></i><div class="clGlass"></div><div class="clAmt" id="clAmt"></div></div>
+     <div id="clTray" aria-hidden="true"><div class="ctDish"><div class="ctChute"></div></div></div>
+   </div>
+   <div id="clLever" role="button" aria-label="Pull the lever"><div class="clMount"></div><div class="clRod"><div class="clBall"></div></div></div></div>
+   <div class="clPay" id="clPay"></div>
+   <div class="mgMsg" id="clMsg">Pick a coin and pull the lever</div>
+   <footer class="clF"><div class="mgBal"><small>Balance</small><b class="gbal" id="clBalB"></b></div><div class="clCoins" id="clCoins"></div><button class="chip gold" id="clPull" type="button">PULL</button></footer></div>`;
+  document.body.appendChild(w.firstChild);
+  $('#clPay').innerHTML=Object.entries(CL_T3).map(([s,m])=>`<div class="clPR"><span>${clSym(s)}${clSym(s)}${clSym(s)}</span><b>x${m.toLocaleString('en-US')}</b></div>`).join('')+'<div class="clPR wide"><span>Two cherries <b>x8</b> &middot; pair <b>x4</b> &middot; pair of 7s <b>x20</b> &middot; one cherry <b>x2</b> &middot; any 7 <b>x1</b></span></div>';
+  $$('.clReel').forEach((el,i)=>{ const st=$('.clStrip',el), rows=[clRnd(),clRnd(),clRnd()]; st.innerHTML=rows.map(clSym).map(s=>`<div class="clCell">${s}</div>`).join(''); cl.reels[i]={el,st,cur:rows}; });
+  $('#clExit').onclick=()=>{ wake(); clClose(); }; $('#clPull').onclick=()=>{ wake(); clPull(); };
+  const lv=$('#clLever'); let dy0=null; lv.onpointerdown=e=>{ dy0=e.clientY; try{ lv.setPointerCapture(e.pointerId); }catch(_){} };
+  lv.onpointermove=e=>{ if(dy0!=null&&e.clientY-dy0>38){ dy0=null; wake(); clPull(); } }; lv.onpointerup=lv.onpointercancel=()=>{ if(dy0!=null){ dy0=null; wake(); clPull(); } };
+  clCoinChips(); }
+function clCoinChips(){ const u=clU(), box=$('#clCoins'); box.innerHTML=''; CL_COINS.forEach((v,i)=>{ const b=document.createElement('button'); b.type='button'; b.className='clChip'+(u.d===i?' on':'')+(state.bal<v?' dim':''); b.innerHTML=`<i></i><span>${plFmtM(v/1000,true)}</span>`; b.onclick=()=>{ if(cl.busy){ Snd.err(); return; } wake(); Snd.click(); u.d=i; save(); clCoinChips(); }; box.appendChild(b); }); const p=$('#clPull'); if(p) p.dataset.cost=fmt(CL_COINS[u.d]); }
+function clPaint(){ const u=clU(); $('#clPulls').textContent=u.pulls.toLocaleString('en-US'); $('#clWon').textContent=clC(cl.won); clCoinChips(); const p=$('#clPull'); p.disabled=cl.busy; p.innerHTML='PULL<small>'+fmt(CL_COINS[u.d])+'</small>'; const g=$('#gClStat'); if(g) g.textContent=u.pulls?u.pulls.toLocaleString('en-US')+' pulls played':'$250,000 a pull'; }
+function clOpen(){ if(cl.active) return; clMount(); if(typeof gmBusy==='function'&&gmBusy()){ toast('Finish the round first'); Snd.err(); return; } if(state.busy||state.fs){ toast('Finish the spin first'); Snd.err(); return; }
+  cl.active=true; cl.won=0; const el=$('#classic'); el.hidden=false; el.className='opening'; document.body.classList.add('clOn'); setTimeout(()=>{ el.className='on'; },900); wake(); Snd.click(); renderHUD(); clPaint(); try{ Snd.setMode&&Snd.setMode('fs'); }catch(_){}
+  for(let i=0;i<6;i++) setTimeout(()=>Snd.tone(220*Math.pow(2,i/6),.18,'triangle',.05),200+i*90); $('#clMsg').textContent='Pick a coin and pull the lever'; }
+function clClose(){ if(!cl.active) return; if(cl.busy){ toast('Wait for the reels to stop'); Snd.err(); return; } const el=$('#classic'); el.className='closing'; Snd.click(); setTimeout(()=>{ el.hidden=true; el.className=''; cl.active=false; document.body.classList.remove('clOn'); try{ Snd.setMode&&Snd.setMode('base'); }catch(_){} state.balShown=state.bal; renderHUD(); lobbyStats&&lobbyStats(); clPaint(); save(); },800); }
+function clSpinReel(i,rows,dur,tense){ return new Promise(res=>{ const r=cl.reels[i], H=r.el.clientHeight/3, N=16+i*7+(tense?9:0); const fill=Array.from({length:N},clRnd), list=[...r.cur,...fill,...rows], end=-(list.length-3)*H;
+    r.st.innerHTML=list.map(s=>`<div class="clCell">${clSym(s)}</div>`).join(''); r.el.classList.add('mv'); const tk=[]; const n=Math.round(dur/85); for(let k=0;k<n;k++) tk.push(dur*(1-Math.pow(1-k/n,1.7)));
+    tk.forEach((t,k)=>setTimeout(()=>{ Snd.tone(900+(k%3)*120,.02,'square',.018); },t));
+    const a=r.st.animate([{transform:'translateY(0)',easing:'ease-out'},{transform:'translateY(12px)',offset:.07,easing:'cubic-bezier(.4,0,.3,1)'},{transform:`translateY(${end-16}px)`,offset:.93,easing:'ease-out'},{transform:`translateY(${end}px)`}],{duration:dur,fill:'forwards'});
+    setTimeout(()=>r.el.classList.remove('mv'),dur*.8);
+    a.onfinish=()=>{ r.st.innerHTML=rows.map(s=>`<div class="clCell">${clSym(s)}</div>`).join(''); a.cancel(); r.cur=rows; Snd.tone(130,.14,'sine',.26); Snd.nb(.05,.2,600,1,0,'lowpass'); Snd.coinClink(.02,.5); jelly(r.el,'jig'); Hap.go(14); res(); }; }); }
+async function clPull(){ if(cl.busy) return; const u=clU(), cost=CL_COINS[u.d];
+  if(state.bal<cost){ Snd.err(); toast('One coin costs '+fmt(cost)); const s=$('#clSlot'); jelly(s,'jig'); s.classList.add('deny'); setTimeout(()=>s.classList.remove('deny'),500); return; }
+  cl.busy=true; state.bal-=cost; u.pulls++; tweenBal(state.bal,300); renderHUD(); clPaint(); const ex=clEx(); $('#clMsg').textContent='Coin in...'; $$('.clCell.win').forEach(c=>c.classList.remove('win')); $('#clWin').classList.remove('hit');
+  await coinInsert(false,ex);
+  const lv=$('#clLever'); lv.classList.remove('pull'); void lv.offsetWidth; lv.classList.add('pull'); Snd.tone(70,.3,'sawtooth',.2,0,.5); Snd.nb(.14,.26,300,.9,0,'lowpass'); setTimeout(()=>{ Snd.tone(1500,.04,'square',.05); Snd.tone(95,.2,'sine',.35,.02); Hap.go([18,30,22]); shake(.35); },230);
+  const rows=[0,1,2].map(()=>[clRnd(),clRnd(),clRnd()]), mid=rows.map(r=>r[1]);
+  const tense=mid[0]===mid[1]&&['SEVEN','DIAMOND','BELL'].includes(mid[0]);
+  $('#clMsg').textContent='Come on...'; Snd.spinUp&&Snd.spinUp();
+  const base=1500; const ps=[clSpinReel(0,rows[0],base,false),clSpinReel(1,rows[1],base+520,false)];
+  let third; if(tense){ setTimeout(()=>{ $('#clCab').classList.add('tense'); $('#clMsg').textContent='Hold your breath...'; for(let k=0;k<14;k++) setTimeout(()=>Snd.tone(300+k*60,.12,'sawtooth',.03),k*95); },base+520-200); third=clSpinReel(2,rows[2],base+520+1500,true); } else third=clSpinReel(2,rows[2],base+1040,false);
+  ps.push(third); await Promise.all(ps); $('#clCab').classList.remove('tense');
+  const ev=clEval(mid), pay=Math.min(ev.mult*cost,9e17-state.bal); u.pulls+=0;
+  if(pay>0){ state.bal+=pay; cl.won+=pay; const tier=tierOf(pay,cost); u.won=(u.won||0)+pay;
+    ev.cells.forEach((on,i)=>{ if(on){ const c=$$('.clCell',cl.reels[i].st)[1]; c&&c.classList.add('win'); } }); $('#clWin').classList.add('hit');
+    $('#clMsg').textContent=ev.name+' pays x'+ev.mult.toLocaleString('en-US'); Snd.win(tier); flash(); shake(TIERS[tier][1]*.8); burst(Math.round(10+TIERS[tier][1]*14),innerWidth/2,innerHeight*.4,6+TIERS[tier][1]*3,'spark'); jelly($('#clCab'),'jig');
+    const amt=$('#clAmt'); amt.textContent=TIERS[tier][0]+'\n'+fmt(0); amt.className='clAmt on t-'+tier; const t0=performance.now(), D=Math.min(2600,700+TIERS[tier][1]*900); (function cu(){ const k=Math.min(1,(performance.now()-t0)/D); amt.textContent=TIERS[tier][0]+'\n'+fmt(Math.round(pay*(1-Math.pow(1-k,3)))); if(k<1) requestAnimationFrame(cu); })();
+    coinPayout(pay,cost,false,ex); tweenBal(state.bal,1400); clPaint();
+    await sleep({win:2200,nice:3200,big:5000,super:6800,mega:8200,jackpot:10500}[tier]); $('#clAmt').className='clAmt'; $('#clWin').classList.remove('hit');
+  } else { $('#clMsg').textContent='No luck. Pull again'; await sleep(500); }
+  cl.busy=false; save(); clPaint(); renderHUD(); if(!cl.active) return; if(!pay) $('#clMsg').textContent='Pull the lever'; else $('#clMsg').textContent='Pull again?'; }
+{ const g=$('.games'); if(g&&!$('#gCl')){ const a=document.createElement('button'); a.className='gtile gwide'; a.id='gCl'; a.innerHTML='<div class="gart"><svg viewBox="0 0 120 70" width="120" height="70"><rect x="2" y="2" width="116" height="66" rx="10" fill="#2a0a12" stroke="#e2bb62" stroke-width="3"/><g transform="translate(8 12) scale(.34)">'+['SEVEN','SEVEN','SEVEN'].map((s,i)=>`<use href="#s-${s}" x="${i*105}" width="100" height="100"/>`).join('')+'</g></svg></div><div class="gtxt"><b>Classic 777</b><span>One arm bandit. Three reels, a real lever, a coin per pull. Brutally expensive, absurdly generous</span><em id="gClStat"></em></div>'; g.appendChild(a); a.onclick=()=>{ if(!window.__olGate(()=>clOpen())) return; clOpen(); }; clPaint&&0; setTimeout(()=>{ const u=clU(); const e=$('#gClStat'); if(e) e.textContent=u.pulls?u.pulls.toLocaleString('en-US')+' pulls played':'$250,000 a pull'; },0); } }
+window.CLK={eval:clEval,open:clOpen,pull:clPull,state:cl,rnd:clRnd};
 
 /* ============================== ONLINE (experimental) ============================== */
 let icReceive=()=>{};

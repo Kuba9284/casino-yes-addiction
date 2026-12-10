@@ -26,7 +26,7 @@ async function gmWin(pay,bet,from){
   ban.classList.add('out'); $('#rays').classList.remove('on'); await sleep(450); if(tok===state.presId) ban.className=''; return tok===state.presId;
 }
 function gmWinClear(){ state.presId++; $('#banner').className=''; $('#rays').classList.remove('on'); }
-function gmBusy(){ return !!(rl.busy||cr.busy||pl.balls.length||pl.bn||(typeof mg!=='undefined'&&(mg.active||mg.offering))); }
+function gmBusy(){ return !!(rl.busy||cr.busy||pl.balls.length||pl.bn||(typeof mg!=='undefined'&&(mg.active||mg.offering))||(typeof cl!=='undefined'&&cl.active)); }
 function gmEnter(g){
   wake(); Snd.click(); if(!window.__olGate(()=>gmEnter(g))) return; game=g; $('#welcome').className='gone';
   $('#stage').hidden=true; $('#bj').hidden=true; ['rl','cr','pl'].forEach(k=>{ const e=$('#'+k); if(e) e.hidden=g!==k; }); const host=$('#'+g+'fx'); ['banner','flash','ring','rays'].forEach(id=>host.appendChild($('#'+id)));
@@ -376,4 +376,4 @@ setInterval(()=>{ if(document.hidden||!Snd.nb||!Snd.tone||ui.sfx<=0) return; con
   window.__dbgRefresh=()=>{ rlDbg(); crDbg(); if(window.__plDbg) __plDbg(); };
   window.__dbgRefresh();
 })();
-window.GMK={coinPayout,crNew,rlResolve,RL_PAY,CR_TYPES,slotsDecide:(bet)=>decideOutcome(bet,null,{fs:false}),slotsRound:(bet)=>{ const o=decideOutcome(bet,null,{fs:false}); let pay=o.ev.total, left=o.ev.spins||0, mult=1, guard=0; while(left>0&&guard++<200){ left--; const q=decideOutcome(bet,null,{fs:true}); pay+=q.ev.total*mult; if(q.ev.scat>=3) left+=5; if(left>0) mult=fsMult(mult+1); } return pay; },applyPreset,PRESETS};
+window.GMK={clinkReady:()=>Snd.clinkReady(),coinPayout,crNew,rlResolve,RL_PAY,CR_TYPES,slotsDecide:(bet)=>decideOutcome(bet,null,{fs:false}),slotsRound:(bet)=>{ const o=decideOutcome(bet,null,{fs:false}); let pay=o.ev.total, left=o.ev.spins||0, mult=1, guard=0; while(left>0&&guard++<200){ left--; const q=decideOutcome(bet,null,{fs:true}); pay+=q.ev.total*mult; if(q.ev.scat>=3) left+=5; if(left>0) mult=fsMult(mult+1); } return pay; },applyPreset,PRESETS};

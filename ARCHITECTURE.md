@@ -9,7 +9,7 @@
 1. HTML head and body are taken from the shell and patched with `rep(old, new)` (asserting each anchor exists).
 2. CSS is appended in order: `v3.css`, `bj.css`, `games.css`, `plinko.css`, `mega.css`.
 3. JavaScript starts from `v3.js`. Two markers are replaced by splicing in other modules:
-   - `/*@@BJ@@*/` becomes `bj.js`, `games.js`, `plinko.js`, then `mega.js`.
+   - `/*@@BJ@@*/` becomes `bj.js`, `games.js`, `plinko.js`, `mega.js`, then `classic.js`.
    - `/*@@ONLINE@@*/` becomes `online.js` followed by `admin.js`. In `admin.js` the placeholder `/*@@ADMPUB@@*/null` is replaced by the public key from `admin_pub.json`.
 4. The result is written to `src/99g1c.html` (a fragment, git-ignored) and wrapped into `index.html` with a minimal head.
 
@@ -115,3 +115,5 @@ There is no test runner in the repository. Changes are verified with Playwright 
 - The RNG is client side, so none of this is secure against a determined player; it is a toy.
 - Cat races are private to each player. A shared table would conflict with per-player forcing.
 - Values reported by clients (balances, wins) cannot be verified.
+
+`classic.js` mounts `#classic`, a full-screen overlay (z-index 120) with `#clSlot` (coin acceptor), `#clWin` (3 reel window, WAAPI strip animation), `#clTray` and a lever. It reuses `coinInsert(false, ex)` and `coinPayout(pay, bet, false, ex)` from `v3.js` by passing its own element set (`ex`); while it is open `body.clOn` lifts the coin effects above the overlay. `clEval` is the pure payout function (exposed with `clRnd` as `window.CLK`). It does not touch the slots stats that drive the drawdown assist, and the balance is clamped below 9e17.
