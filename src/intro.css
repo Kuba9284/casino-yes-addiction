@@ -1,0 +1,103 @@
+/* ---------- INTRO ---------- */
+#intro{position:fixed; inset:0; z-index:300; overflow:hidden; touch-action:none; overscroll-behavior:none; color:#f6eccb; background:#050304; user-select:none; -webkit-user-select:none; font-family:var(--body,system-ui,sans-serif); transition:opacity .9s ease,transform .9s cubic-bezier(.6,0,.9,.4),filter .9s}
+body.introOn{overflow:hidden}
+#intro.leaving{opacity:0; transform:scale(1.5); filter:blur(10px) brightness(2); pointer-events:none}
+.inBg{position:absolute; inset:0; transition:background 1s; background:radial-gradient(ellipse at 50% 30%,#3a1a52 0,#12061f 55%,#050304 100%)}
+#intro[data-s="1"] .inBg{background:radial-gradient(ellipse at 50% 30%,#103f5e 0,#06182a 55%,#030609 100%)}
+#intro[data-s="2"] .inBg{background:radial-gradient(ellipse at 50% 30%,#0f5a35 0,#05241a 55%,#020806 100%)}
+#intro[data-s="3"] .inBg{background:radial-gradient(ellipse at 50% 30%,#6a3a12 0,#271205 55%,#080402 100%)}
+#intro[data-s="4"] .inBg{background:radial-gradient(ellipse at 50% 30%,#7a1424 0,#2a0610 55%,#080204 100%)}
+#intro[data-s="5"] .inBg{background:radial-gradient(ellipse at 50% 30%,#4b1a7a 0,#180a2e 55%,#05030a 100%)}
+#intro[data-s="6"] .inBg{background:radial-gradient(ellipse at 50% 35%,#7a5a14 0,#2a1d05 55%,#080602 100%)}
+.inDust{position:absolute; inset:0; pointer-events:none}
+.inDust i{position:absolute; bottom:-10px; width:calc(6px*var(--s)); height:calc(6px*var(--s)); border-radius:50%; background:#ffd777; box-shadow:0 0 10px #ffc447; opacity:0; animation:inUp linear infinite}
+@keyframes inUp{0%{transform:translateY(0); opacity:0} 15%{opacity:.8} 100%{transform:translateY(-110vh) translateX(30px); opacity:0}}
+.inH{position:absolute; left:0; right:0; top:0; z-index:5; display:flex; align-items:center; justify-content:space-between; padding:calc(env(safe-area-inset-top,0px) + 12px) max(16px,env(safe-area-inset-right,0px)) 10px max(16px,env(safe-area-inset-left,0px)); animation:inDown .9s .1s cubic-bezier(.2,.9,.2,1) both}
+@keyframes inDown{from{opacity:0; transform:translateY(-30px)}}
+.inLogo{font:italic 900 26px/1 var(--display,Georgia,serif); letter-spacing:.03em; background:linear-gradient(#fff6c8,#f0c04e 55%,#a8731a); -webkit-background-clip:text; background-clip:text; color:transparent; filter:drop-shadow(0 2px 8px rgba(255,190,70,.5))}
+.inEnter{position:relative; display:inline-flex; align-items:center; gap:8px; padding:11px 18px; border-radius:99px; border:1.5px solid #fff0b0; background:linear-gradient(#fff0b0,#d9a93c); color:#2b1a02; font:800 12px/1 var(--ui,system-ui,sans-serif); letter-spacing:.14em; text-transform:uppercase; box-shadow:0 0 0 0 rgba(255,210,100,.7),0 6px 18px rgba(0,0,0,.5); animation:inPulse 1.8s ease-out infinite; transition:transform .2s cubic-bezier(.3,1.6,.5,1); cursor:pointer}
+.inEnter span{display:inline-block; transition:transform .25s} .inEnter:hover span{transform:translateX(4px)} .inEnter:active{transform:scale(.94)}
+@keyframes inPulse{0%{box-shadow:0 0 0 0 rgba(255,210,100,.65),0 6px 18px rgba(0,0,0,.5)} 70%,100%{box-shadow:0 0 0 14px rgba(255,210,100,0),0 6px 18px rgba(0,0,0,.5)}}
+.inEnter.big{padding:16px 30px; font-size:15px; margin-top:22px}
+.inScenes{position:absolute; inset:0}
+.inSc{position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:22px; padding:calc(env(safe-area-inset-top,0px) + 70px) 28px calc(env(safe-area-inset-bottom,0px) + 70px); text-align:center; opacity:0; pointer-events:none; transform:translateY(14vh) scale(1.08); filter:blur(12px); transition:opacity .8s ease,transform .95s cubic-bezier(.2,.85,.2,1),filter .8s ease}
+.inSc.before{transform:translateY(-14vh) scale(.88)}
+.inSc.cur{opacity:1; pointer-events:auto; transform:translateY(var(--dy,0px)); filter:none}
+.inSc.drag{transition:none}
+.inSc [data-a]{opacity:0; transform:translateY(34px) scale(.96); transition:opacity .2s,transform .2s}
+.inSc.cur [data-a]{opacity:1; transform:none; transition:opacity .8s calc(.3s + var(--i)*.12s),transform .9s calc(.3s + var(--i)*.12s) cubic-bezier(.2,1.25,.3,1)}
+.inVis{display:grid; place-items:center; min-height:min(38vh,310px); width:100%}
+.inTxt{max-width:520px; display:grid; gap:10px; justify-items:center}
+.inTxt small{font:700 11px/1.2 var(--ui,system-ui,sans-serif); letter-spacing:.3em; text-transform:uppercase; color:#e2bb62}
+.inTxt h1{margin:0; font:italic 900 clamp(64px,22vw,150px)/.95 var(--display,Georgia,serif); background:linear-gradient(#fff6c8,#f0c04e 55%,#a8731a); -webkit-background-clip:text; background-clip:text; color:transparent; filter:drop-shadow(0 6px 24px rgba(255,180,60,.45))}
+.inTxt h2{margin:0; font:italic 900 clamp(30px,8.4vw,54px)/1.02 var(--display,Georgia,serif); text-wrap:balance; background:linear-gradient(#fff6c8,#f0c04e 60%,#b58021); -webkit-background-clip:text; background-clip:text; color:transparent}
+.inTxt p{margin:0; font:500 15px/1.55 var(--body,system-ui,sans-serif); color:#d9cfae; text-wrap:pretty}
+.inDots{position:absolute; right:max(10px,env(safe-area-inset-right,0px)); top:50%; transform:translateY(-50%); z-index:5; display:grid; gap:4px}
+.inDots button{width:22px; height:22px; border:0; background:none; padding:0; position:relative; cursor:pointer}
+.inDots button::after{content:''; position:absolute; left:50%; top:50%; width:7px; height:7px; margin:-3.5px; border-radius:50%; background:rgba(255,226,150,.35); transition:all .35s cubic-bezier(.3,1.6,.5,1)}
+.inDots button.on::after{height:22px; margin-top:-11px; border-radius:4px; background:#ffd777; box-shadow:0 0 10px #ffc447}
+.inHint{position:absolute; left:0; right:0; bottom:calc(env(safe-area-inset-bottom,0px) + 16px); z-index:5; display:grid; justify-items:center; gap:6px; font:700 10px/1 var(--ui,system-ui,sans-serif); letter-spacing:.34em; text-transform:uppercase; color:#e2bb62; transition:opacity .5s; pointer-events:none}
+.inHint i{width:14px; height:14px; border-right:2px solid #ffd777; border-bottom:2px solid #ffd777; transform:rotate(45deg); animation:inBob 1.3s ease-in-out infinite}
+@keyframes inBob{50%{transform:translateY(6px) rotate(45deg)}}
+#intro.last .inHint{opacity:0}
+.inProg{position:absolute; left:0; right:0; top:0; height:3px; z-index:6; background:rgba(255,255,255,.06)} .inProg b{display:block; height:100%; background:linear-gradient(90deg,#ffd777,#ff8a5c); transform-origin:0 50%; transition:transform .8s cubic-bezier(.2,.9,.2,1); box-shadow:0 0 10px #ffc447}
+/* hero */
+.inHero{position:relative; width:min(78vw,320px); height:min(34vh,260px)}
+.inFloat{position:absolute; width:26%; filter:drop-shadow(0 8px 14px rgba(0,0,0,.55)); animation:inFl 4.2s ease-in-out infinite}
+.inFloat svg{display:block; width:100%}
+.inFloat.a{left:34%; top:2%; width:36%; animation-delay:-.4s} .inFloat.b{left:2%; top:22%; animation-delay:-1.6s} .inFloat.c{left:68%; top:44%; animation-delay:-2.4s} .inFloat.d{left:8%; top:62%; width:22%; animation-delay:-3s} .inFloat.e{left:44%; top:60%; width:24%; animation-delay:-1s}
+@keyframes inFl{0%,100%{transform:translateY(0) rotate(-4deg)} 50%{transform:translateY(-16px) rotate(5deg)}}
+.inCoin{position:absolute; left:50%; top:50%; width:64px; height:64px; margin:-32px 0 0 -32px; border-radius:50%; background:radial-gradient(circle at 34% 28%,#fff7c8 0,#f8d870 20%,#dba52e 50%,#a26a14 82%); box-shadow:inset 0 0 0 3px #b8861f,inset 0 0 0 5px #fbe9a0,0 0 40px 10px rgba(255,190,70,.5); animation:inSpinC 3s linear infinite; opacity:.9; z-index:-1}
+@keyframes inSpinC{to{transform:perspective(300px) rotateY(360deg)}}
+/* reels */
+.inSlots,.inCabWin{position:relative; display:flex; gap:6px; padding:8px; border-radius:14px; background:linear-gradient(#e9c36a,#7b5210 50%,#e9c36a); box-shadow:0 0 0 2px #2c1d05,0 0 40px rgba(255,200,90,.35),0 14px 30px rgba(0,0,0,.6)}
+.inReel{position:relative; width:min(15.5vw,62px); aspect-ratio:1/3; overflow:hidden; border-radius:6px; background:linear-gradient(#d9d2c4,#fff 20%,#fff 80%,#d9d2c4); box-shadow:inset 0 0 10px rgba(0,0,0,.5)}
+.inReel::after{content:''; position:absolute; inset:0; background:linear-gradient(rgba(0,0,0,.5),transparent 28%,transparent 72%,rgba(0,0,0,.5))}
+.inStrip{display:flex; flex-direction:column; animation:inRoll linear infinite; filter:blur(1.6px)}
+.inStrip b{display:block; width:100%; aspect-ratio:1/1; padding:10%; box-sizing:border-box} .inStrip svg{width:100%; height:100%; display:block}
+@keyframes inRoll{to{transform:translateY(-50%)}}
+.inPayline{position:absolute; left:4px; right:4px; top:50%; height:3px; margin-top:-1.5px; background:#ff3a3a; box-shadow:0 0 8px #ff3a3a; z-index:3}
+/* tables */
+.inTables{display:flex; gap:22px; align-items:center; justify-content:center; flex-wrap:wrap}
+.inCards{position:relative; width:130px; height:150px}
+.inCard{position:absolute; width:78px; height:112px; border-radius:9px; background:#fffaf0; color:#14100c; box-shadow:0 8px 18px rgba(0,0,0,.6),inset 0 0 0 1px #d8cdb4; display:grid; place-items:center; align-content:center; font:900 34px/1 var(--display,Georgia,serif); top:14px}
+.inCard.red{color:#c4232c} .inCard span{font-size:30px}
+.inCard.c1{left:6px; animation:inDeal1 3.4s cubic-bezier(.2,.9,.2,1) infinite} .inCard.c2{left:44px; animation:inDeal2 3.4s cubic-bezier(.2,.9,.2,1) infinite}
+@keyframes inDeal1{0%{transform:translate(120px,-120px) rotate(40deg); opacity:0} 14%,90%{transform:rotate(-9deg); opacity:1} 100%{opacity:0}}
+@keyframes inDeal2{0%,16%{transform:translate(120px,-120px) rotate(40deg); opacity:0} 32%,90%{transform:rotate(9deg); opacity:1} 100%{opacity:0}}
+.inBadge{position:absolute; right:-6px; bottom:0; padding:6px 12px; border-radius:99px; background:#ffd777; color:#2b1a02; font:900 20px/1 var(--ui,system-ui,sans-serif); box-shadow:0 0 18px rgba(255,200,90,.9); opacity:0; animation:inBadge 3.4s infinite}
+@keyframes inBadge{0%,34%{opacity:0; transform:scale(.3)} 42%,88%{opacity:1; transform:scale(1)} 100%{opacity:0}}
+.inWheel{position:relative; width:140px; height:140px; border-radius:50%; box-shadow:0 0 0 5px #6b4a10,0 0 0 8px #e2bb62,0 10px 28px rgba(0,0,0,.6); animation:inRot 9s linear infinite}
+.inWheel u{position:absolute; inset:34%; border-radius:50%; background:radial-gradient(circle at 35% 30%,#ffe9a0,#9a6d1b); box-shadow:0 0 0 3px #3b2a08}
+.inBall{position:absolute; left:50%; top:3px; width:9px; height:9px; margin-left:-4.5px; border-radius:50%; background:#fff; box-shadow:0 0 6px #fff; animation:inRotB 2.2s linear infinite; transform-origin:50% 67px}
+@keyframes inRot{to{transform:rotate(360deg)}} @keyframes inRotB{to{transform:rotate(-720deg)}}
+/* cats + plinko */
+.inTrack{position:relative; width:160px; padding:6px 0; border-radius:10px; background:rgba(0,0,0,.35); box-shadow:inset 0 0 0 1.5px rgba(255,214,120,.35)}
+.inLane{position:relative; height:30px; border-bottom:1px dashed rgba(255,214,120,.22); overflow:hidden} .inLane:last-of-type{border:0}
+.inLane i{position:absolute; left:0; top:2px; font-style:normal; font-size:22px; filter:drop-shadow(0 0 6px var(--c)); animation:inRun ease-in-out infinite}
+@keyframes inRun{0%{transform:translateX(0)} 100%{transform:translateX(124px)}}
+.inFinish{position:absolute; right:4px; top:0; bottom:0; width:8px; background:repeating-conic-gradient(#fff 0 25%,#111 0 50%) 0 0/8px 8px}
+.inPlinko{position:relative; width:150px; height:178px; border-radius:12px; background:rgba(0,0,0,.35); box-shadow:inset 0 0 0 1.5px rgba(255,214,120,.35); overflow:hidden}
+.pg{position:absolute; width:7px; height:7px; margin:-3.5px; border-radius:50%; background:#ffe9a8; box-shadow:0 0 6px #ffc447}
+.pb{position:absolute; width:12px; height:12px; margin:-6px; border-radius:50%; background:radial-gradient(circle at 35% 30%,#fff,#ff6a6a 60%,#a01818); box-shadow:0 0 10px #ff6a6a}
+/* classic */
+.inCab{position:relative; padding:20px 18px 16px; border-radius:22px; background:linear-gradient(170deg,#b3202f,#7c0f1c 50%,#4d0710); box-shadow:0 0 0 2px #ffd777,0 0 0 5px #3a0a10,0 0 40px rgba(255,80,80,.35),0 16px 36px rgba(0,0,0,.6)}
+.inCab .inReel.s{width:min(17vw,66px)}
+.inSlotPlate{position:absolute; left:50%; top:-3px; width:70px; height:16px; margin-left:-35px; border-radius:8px; background:linear-gradient(#f7e7a8,#8b5f14); box-shadow:0 0 0 1.5px #2c1d05} .inSlotPlate::after{content:''; position:absolute; left:14px; right:14px; top:5px; height:5px; border-radius:3px; background:#050301; animation:inLed 1.6s steps(2) infinite}
+@keyframes inLed{50%{background:#ffd777; box-shadow:0 0 10px #ffc447}}
+.inLever{position:absolute; right:-24px; top:30px; width:12px; height:70px; transform-origin:50% 92%; animation:inPullL 2.6s ease-in-out infinite; perspective:200px}
+.inLever::before{content:''; position:absolute; left:2px; top:6px; width:8px; height:64px; border-radius:4px; background:linear-gradient(90deg,#777,#fff 45%,#666)} .inLever i{position:absolute; left:-6px; top:-14px; width:24px; height:24px; border-radius:50%; background:radial-gradient(circle at 34% 28%,#ff9a9a,#e01c2c 40%,#6a0510); box-shadow:0 3px 8px rgba(0,0,0,.6)}
+@keyframes inPullL{0%,55%,100%{transform:rotateX(0)} 25%{transform:rotateX(70deg)} 35%{transform:rotateX(70deg)}}
+/* mega */
+.inMega{display:grid; grid-template-columns:repeat(20,1fr); gap:1.5px; width:min(62vw,230px); aspect-ratio:20/26; padding:5px; border-radius:10px; background:#08040f; box-shadow:0 0 0 2px #e2bb62,0 0 40px rgba(180,100,255,.55),0 14px 30px rgba(0,0,0,.6)}
+.inMega i{border-radius:1.5px; background:hsl(var(--h) 80% 55%); animation:inTw 2.4s ease-in-out infinite; animation-delay:var(--d)}
+@keyframes inTw{0%,100%{opacity:.25; transform:scale(.7)} 50%{opacity:1; transform:scale(1)}}
+/* cta */
+.inBigCoin{width:min(44vw,170px); aspect-ratio:1; border-radius:50%; display:grid; place-items:center; background:radial-gradient(circle at 34% 28%,#fff7c8 0,#f8d870 20%,#dba52e 50%,#a26a14 82%,#7c4e0c 100%); box-shadow:inset 0 0 0 6px #b8861f,inset 0 0 0 10px #fbe9a0,0 0 60px 14px rgba(255,190,70,.55),0 20px 40px rgba(0,0,0,.6); animation:inCoin 3.2s linear infinite}
+.inBigCoin b{font:900 min(24vw,96px)/1 var(--display,Georgia,serif); color:#a8741a; text-shadow:0 2px 0 #fff0a8,0 -2px 0 #6f4a0c}
+@keyframes inCoin{to{transform:perspective(500px) rotateY(360deg)}}
+.inSpark{position:absolute; width:10px; height:10px; border-radius:50%; background:#ffd777; box-shadow:0 0 12px #ffc447; animation:inSp .9s ease-out forwards; z-index:9}
+@keyframes inSp{to{transform:translate(var(--x),var(--y)) scale(.2); opacity:0}}
+@media (min-width:820px){ .inSc{flex-direction:row; gap:6vw; padding-left:12vw; padding-right:12vw; text-align:left} .inTxt{justify-items:start} .inVis{width:auto; flex:0 0 auto} .inHero{width:300px} }
+@media (max-height:640px){ .inVis{min-height:0; transform:scale(.8)} .inSc{gap:8px} }
+@media (prefers-reduced-motion:reduce){ .inDust i,.inFloat,.inStrip,.inCard,.inWheel,.inBall,.inMega i,.inBigCoin,.inLever{animation-duration:12s} }

@@ -19,12 +19,12 @@ const clEx=()=>({slot:$('#clSlot'),tray:$('#clTray'),cab:$('#clCab'),frame:$('#c
 function clMount(){ if(cl.built) return; cl.built=true; const w=document.createElement('div');
   w.innerHTML=`<div id="classic" hidden><div class="clBg"></div><div class="clRays"></div>
    <header class="clH"><div class="clT"><b>CLASSIC 777</b><small>ONE ARM BANDIT</small></div><div class="clS"><span id="clPulls">0</span><small>pulls</small></div><div class="clS"><span id="clWon">$0</span><small>won</small></div><button class="ibtn" id="clExit" type="button" aria-label="Leave">&#x2715;</button></header>
-   <div class="clMain"><div id="clCab"><div class="clBulbs t"></div><div class="clBulbs b"></div>
+   <div class="clMain"><div class="clRig"><div id="clCab"><div class="clBulbs t"></div><div class="clBulbs b"></div>
      <div id="clSlot" aria-hidden="true"><span class="csL">Insert coin</span><div class="csPlate"><i class="csLed"></i><div class="csBezel"><div class="csSlit"></div></div><b class="csEng">1 coin = 1 pull</b></div><span class="csL r">Insert coin</span><div class="csCoin"></div></div>
      <div id="clWin"><div class="clReels">${[0,1,2].map(i=>`<div class="clReel" data-i="${i}"><div class="clStrip"></div></div>`).join('')}</div><div class="clLine"></div><i class="clArr l"></i><i class="clArr r"></i><div class="clGlass"></div><div class="clAmt" id="clAmt"></div></div>
      <div id="clTray" aria-hidden="true"><div class="ctDish"><div class="ctChute"></div></div></div>
    </div>
-   <div id="clLever" role="button" aria-label="Pull the lever"><div class="clMount"></div><div class="clRod"><div class="clBall"></div></div></div></div>
+   <div id="clLever" role="button" aria-label="Pull the lever"><div class="clMount"></div><div class="clRod"><div class="clBall"></div></div></div></div></div>
    <div class="clPay" id="clPay"></div>
    <div class="mgMsg" id="clMsg">Pick a coin and pull the lever</div>
    <footer class="clF"><div class="mgBal"><small>Balance</small><b class="gbal" id="clBalB"></b></div><div class="clCoins" id="clCoins"></div><button class="chip gold" id="clPull" type="button">PULL</button></footer></div>`;
@@ -46,7 +46,7 @@ function clSpinReel(i,rows,dur,tense){ return new Promise(res=>{ const r=cl.reel
     tk.forEach((t,k)=>setTimeout(()=>{ Snd.tone(900+(k%3)*120,.02,'square',.018); },t));
     const a=r.st.animate([{transform:'translateY(0)',easing:'ease-out'},{transform:'translateY(12px)',offset:.07,easing:'cubic-bezier(.4,0,.3,1)'},{transform:`translateY(${end-16}px)`,offset:.93,easing:'ease-out'},{transform:`translateY(${end}px)`}],{duration:dur,fill:'forwards'});
     setTimeout(()=>r.el.classList.remove('mv'),dur*.8);
-    a.onfinish=()=>{ r.st.innerHTML=rows.map(s=>`<div class="clCell">${clSym(s)}</div>`).join(''); a.cancel(); r.cur=rows; Snd.tone(130,.14,'sine',.26); Snd.nb(.05,.2,600,1,0,'lowpass'); Snd.coinClink(.02,.5); jelly(r.el,'jig'); Hap.go(14); res(); }; }); }
+    a.onfinish=()=>{ r.st.innerHTML=rows.map(s=>`<div class="clCell">${clSym(s)}</div>`).join(''); a.cancel(); r.cur=rows; Snd.tone(130,.14,'sine',.26); Snd.nb(.05,.2,600,1,0,'lowpass'); jelly(r.el,'jig'); Hap.go(14); res(); }; }); }
 async function clPull(){ if(cl.busy) return; const u=clU(), cost=CL_COINS[u.d];
   if(state.bal<cost){ Snd.err(); toast('One coin costs '+fmt(cost)); const s=$('#clSlot'); jelly(s,'jig'); s.classList.add('deny'); setTimeout(()=>s.classList.remove('deny'),500); return; }
   cl.busy=true; state.bal-=cost; u.pulls++; tweenBal(state.bal,300); renderHUD(); clPaint(); const ex=clEx(); $('#clMsg').textContent='Coin in...'; $$('.clCell.win').forEach(c=>c.classList.remove('win')); $('#clWin').classList.remove('hit');

@@ -389,7 +389,8 @@ const Snd=(()=>{
     drawerOpen(){ if(!ctx) return; nb(.25,.18,320,.9,0,'lowpass'); tone(180,.12,'sawtooth',.03,0); },
     whoosh(){ if(!ctx) return; nb(.3,.16,1300,.8,0,'bandpass'); nb(.22,.1,2800,.9,.05,'bandpass'); },
     hopper(len){ if(!ctx) return; nb(Math.min(2.4,len),.16,240,.9,0,'lowpass'); for(let i=0;i<Math.min(22,len*14);i++) tone(150+Math.random()*40,.03,'square',.03,i*.07); },
-    coinLand(){ if(!ctx) return; Snd.coinClink(0,.7); if(Math.random()<.7) Snd.coinClink(.05+Math.random()*.06,.45); },
+    coinTink(t,v){ if(!ctx) return; v=v||1; const base=.93+Math.random()*.16; [2870,3790,5210,6840,8900].forEach((f,i)=>tone(f*base,.05+(i<3?.09:.04)+Math.random()*.04,'sine',(.03-i*.004)*v,t)); nb(.012,.16*v,7600,1,t,'highpass'); },
+    coinLand(){ if(!ctx) return; Snd.coinTink(0,.7); if(Math.random()<.7) Snd.coinTink(.05+Math.random()*.06,.45); },
     eject(){ if(!ctx) return; tone(105,.06,'sine',.1,0); nb(.025,.12,900,1,0,'lowpass'); },
     coinConv(i){ if(!ctx) return; tone(1500+i*55,.06,'square',.03,0); tone(2300+i*75,.12,'sine',.035,.015); },
     spinUp(){ if(!ctx) return; for(let i=0;i<9;i++) tone(900+i*140,.025,'square',.025,i*(.05-i*.003)); },
@@ -397,13 +398,15 @@ const Snd=(()=>{
     coinSample(when,off,dur,rate,gain){ return sample(when,off,dur,rate,gain); },
     coinClink(t,v){ if(!ctx) return; v=v||1; if(clinkBuf){ const o=CL_ON[Math.floor(Math.random()*CL_ON.length)]; sample(t,Math.max(0,o-.012),.16,.93+Math.random()*.16,Math.min(1.6,v*1.25)); return; }
       const base=.93+Math.random()*.16; [2870,3790,5210,6840,8900].forEach((f,i)=>tone(f*base,.05+(i<3?.09:.04)+Math.random()*.04,'sine',(.034-i*.004)*v,t)); nb(.012,.18*v,7600,1,t,'highpass'); },
-    coinIn(fast){ if(!ctx) return; const k=fast?.5:1;
-      tone(3100,.06,'square',.04,0,1.0); Snd.coinClink(.01,.9);                         /* coin taps the bezel */
-      nb(.2*k+.06,.1,2400,2.5,.14*k,'bandpass'); [.17,.2,.235].forEach(t=>tone(1900+Math.random()*500,.03,'square',.02,t*k)); /* slides down the chute */
-      nb(.07,.3,1100,1.4,.33*k); tone(1400,.05,'square',.04,.33*k,.5);                   /* acceptor gate */
-      if(!sample(.30*k,0,1.3*(fast?.55:1),fast?1.8:1,1.15)) [.42,.47,.51,.545,.57,.59,.605].forEach((t,i)=>Snd.coinClink(t*k,.95-i*.09)); /* falls onto the other coins: the recorded clinks */
-      tone(95,.2,'sine',.4,.40*k,.5); nb(.12,.22,280,.9,.40*k,'lowpass');                /* thunk */
-      tone(1318,.35,'triangle',.04,.62*k); },
+    coinIn(fast){ if(!ctx) return; const T=fast?.28:.82;   /* T = the moment the coin reaches the slit; the recorded clink belongs only to that moment */
+      nb(.3,.1,2200,1.2,0,'bandpass');                                                    /* coin flies through the air: soft air only, no clink yet */
+      tone(3100,.05,'square',.035,T-.01,1.0);                                              /* tick on the bezel */
+      nb(.2*(fast?.5:1)+.06,.1,2400,2.5,T+.02,'bandpass'); [.04,.07,.105].forEach(t=>tone(1900+Math.random()*500,.03,'square',.02,T+t*(fast?.5:1))); /* slides down the chute */
+      nb(.07,.3,1100,1.4,T+.15*(fast?.5:1)); tone(1400,.05,'square',.04,T+.15*(fast?.5:1),.5);   /* acceptor gate */
+      const L=T+.2*(fast?.5:1);
+      if(!sample(L,0,1.3*(fast?.55:1),fast?1.8:1,1.15)) [.0,.05,.09,.125,.15,.17,.185].forEach((t,i)=>Snd.coinTink(L+t,.95-i*.09));   /* falls onto the other coins */
+      tone(95,.2,'sine',.4,L+.1,.5); nb(.12,.22,280,.9,L+.1,'lowpass');                    /* thunk */
+      tone(1318,.35,'triangle',.04,L+.22); },
     coin(){ const f=2300+Math.random()*1400; tone(f,.09,'square',.035,0,1.15); tone(f*1.5,.14,'sine',.05,.045); },
     tick(p){ tone(800+p*900,.03,'square',.03); },
     wheelTick(){ tone(1300,.03,'square',.05); nb(.03,.1,2500,1,0); },
