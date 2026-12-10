@@ -76,7 +76,7 @@
 .clChip.on{transform:translateY(-4px) scale(1.08); border-color:#ffd777; background:rgba(120,20,30,.65); box-shadow:0 0 14px rgba(255,200,90,.6)}
 .clChip.dim{opacity:.45}
 .clChip:active{transform:scale(.92)}
-#clPull{position:relative; margin-left:auto; min-width:150px; text-align:center; display:grid; gap:1px; padding:8px 18px; font:900 15px/1 'Barlow Condensed','Arial Narrow',sans-serif; letter-spacing:.1em; animation:rdy .9s ease-in-out infinite alternate}
+#clPull{position:relative; min-width:130px; text-align:center; display:grid; gap:1px; padding:8px 18px; font:900 15px/1 'Barlow Condensed','Arial Narrow',sans-serif; letter-spacing:.1em; animation:rdy .9s ease-in-out infinite alternate}
 #clPull small{font:800 9px/1 var(--ui,sans-serif); letter-spacing:.04em}
 #clPull:disabled{animation:none}
 #clSlot.deny .csPlate{animation:csRumble .08s linear 5}
@@ -114,3 +114,28 @@ body.clOn .pspark{z-index:141} body.clOn .cticker{z-index:142} body.clOn .clip{z
 .gtile,.gtile.gwide{overflow:hidden; min-height:0}
 .gtile.gwide .gart,.gtile .gart{height:clamp(36px,10vw,56px)}
 .gtile.gwide .gtxt span{-webkit-line-clamp:2}
+
+/* ---------- clearer money, AUTO, paytable amounts ---------- */
+.clCap{flex:1 0 100%; order:-2; text-align:center; font:800 11px/1.2 var(--ui,sans-serif); letter-spacing:.16em; text-transform:uppercase; color:#ffe7a1} .clCap b{display:block; margin-top:2px; font-weight:600; letter-spacing:.04em; text-transform:none; color:#c9a8a8}
+.clChip{gap:1px} .clChip span{font:900 16px/1 'Barlow Condensed','Arial Narrow',sans-serif; letter-spacing:.02em; color:#fff3b8} .clChip small{font:700 8px/1 var(--ui,sans-serif); letter-spacing:.02em; color:#c9a8a8} .clChip i{width:26px; height:26px}
+.clChip.on small{color:#ffe7a1}
+.clPR em{font:700 9px/1 var(--ui,sans-serif); font-style:normal; color:#a8e6b4; letter-spacing:.02em}
+#clAuto{padding:8px 12px; font:900 12px/1 'Barlow Condensed','Arial Narrow',sans-serif; letter-spacing:.14em; min-width:62px} #clAuto.on{background:linear-gradient(#ff8a7a,#c4232c); color:#fff; box-shadow:0 0 16px rgba(255,80,80,.7); animation:rdy .6s ease-in-out infinite alternate}
+#clPull{min-width:130px}
+.clS{min-width:0}
+#clMsg{min-height:30px; padding:0 14px}
+.clF .mgBal{margin-right:auto}
+.clT b{font-size:21px} .clS span{font-size:14px} .clH{gap:8px}
+/* ---------- bigger lobby tiles and icons ---------- */
+.games{width:min(520px,100%)!important; gap:12px}
+#welcome{padding-left:12px!important; padding-right:12px!important}
+.gtile,.gtile.gwide{padding:10px 8px 12px!important; gap:4px}
+.gtile .gart,.gtile.gwide .gart{height:clamp(58px,19vw,92px)!important}
+.gtile .gart svg,.gtile.gwide .gart svg{height:100%!important; width:auto!important; max-width:100%}
+.gart .mc{width:clamp(40px,12.5vw,60px)!important; height:clamp(58px,18vw,86px)!important; font-size:clamp(20px,6.4vw,30px)!important}
+.gart:has(.mc){height:clamp(64px,21vw,98px)!important}
+.gtile b,.gtile.gwide .gtxt b{font-size:clamp(20px,6vw,28px)!important}
+.gtile span,.gtile.gwide .gtxt span{font-size:clamp(10px,2.9vw,12.5px)!important; -webkit-line-clamp:2!important}
+.gtile em{font-size:clamp(8px,2.3vw,10px)!important}
+@media (max-height:700px){ .gtile span,.gtile.gwide .gtxt span{display:none!important} }
+.gtile span,.gtile.gwide .gtxt span{display:-webkit-box!important; -webkit-box-orient:vertical; overflow:hidden; line-height:1.25!important; max-height:2.5em}

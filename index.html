@@ -1284,7 +1284,7 @@ body.mgOn #fx{z-index:126!important} body.mgOn #scr{z-index:121!important}
 .clChip.on{transform:translateY(-4px) scale(1.08); border-color:#ffd777; background:rgba(120,20,30,.65); box-shadow:0 0 14px rgba(255,200,90,.6)}
 .clChip.dim{opacity:.45}
 .clChip:active{transform:scale(.92)}
-#clPull{position:relative; margin-left:auto; min-width:150px; text-align:center; display:grid; gap:1px; padding:8px 18px; font:900 15px/1 'Barlow Condensed','Arial Narrow',sans-serif; letter-spacing:.1em; animation:rdy .9s ease-in-out infinite alternate}
+#clPull{position:relative; min-width:130px; text-align:center; display:grid; gap:1px; padding:8px 18px; font:900 15px/1 'Barlow Condensed','Arial Narrow',sans-serif; letter-spacing:.1em; animation:rdy .9s ease-in-out infinite alternate}
 #clPull small{font:800 9px/1 var(--ui,sans-serif); letter-spacing:.04em}
 #clPull:disabled{animation:none}
 #clSlot.deny .csPlate{animation:csRumble .08s linear 5}
@@ -1322,6 +1322,31 @@ body.clOn .pspark{z-index:141} body.clOn .cticker{z-index:142} body.clOn .clip{z
 .gtile,.gtile.gwide{overflow:hidden; min-height:0}
 .gtile.gwide .gart,.gtile .gart{height:clamp(36px,10vw,56px)}
 .gtile.gwide .gtxt span{-webkit-line-clamp:2}
+
+/* ---------- clearer money, AUTO, paytable amounts ---------- */
+.clCap{flex:1 0 100%; order:-2; text-align:center; font:800 11px/1.2 var(--ui,sans-serif); letter-spacing:.16em; text-transform:uppercase; color:#ffe7a1} .clCap b{display:block; margin-top:2px; font-weight:600; letter-spacing:.04em; text-transform:none; color:#c9a8a8}
+.clChip{gap:1px} .clChip span{font:900 16px/1 'Barlow Condensed','Arial Narrow',sans-serif; letter-spacing:.02em; color:#fff3b8} .clChip small{font:700 8px/1 var(--ui,sans-serif); letter-spacing:.02em; color:#c9a8a8} .clChip i{width:26px; height:26px}
+.clChip.on small{color:#ffe7a1}
+.clPR em{font:700 9px/1 var(--ui,sans-serif); font-style:normal; color:#a8e6b4; letter-spacing:.02em}
+#clAuto{padding:8px 12px; font:900 12px/1 'Barlow Condensed','Arial Narrow',sans-serif; letter-spacing:.14em; min-width:62px} #clAuto.on{background:linear-gradient(#ff8a7a,#c4232c); color:#fff; box-shadow:0 0 16px rgba(255,80,80,.7); animation:rdy .6s ease-in-out infinite alternate}
+#clPull{min-width:130px}
+.clS{min-width:0}
+#clMsg{min-height:30px; padding:0 14px}
+.clF .mgBal{margin-right:auto}
+.clT b{font-size:21px} .clS span{font-size:14px} .clH{gap:8px}
+/* ---------- bigger lobby tiles and icons ---------- */
+.games{width:min(520px,100%)!important; gap:12px}
+#welcome{padding-left:12px!important; padding-right:12px!important}
+.gtile,.gtile.gwide{padding:10px 8px 12px!important; gap:4px}
+.gtile .gart,.gtile.gwide .gart{height:clamp(58px,19vw,92px)!important}
+.gtile .gart svg,.gtile.gwide .gart svg{height:100%!important; width:auto!important; max-width:100%}
+.gart .mc{width:clamp(40px,12.5vw,60px)!important; height:clamp(58px,18vw,86px)!important; font-size:clamp(20px,6.4vw,30px)!important}
+.gart:has(.mc){height:clamp(64px,21vw,98px)!important}
+.gtile b,.gtile.gwide .gtxt b{font-size:clamp(20px,6vw,28px)!important}
+.gtile span,.gtile.gwide .gtxt span{font-size:clamp(10px,2.9vw,12.5px)!important; -webkit-line-clamp:2!important}
+.gtile em{font-size:clamp(8px,2.3vw,10px)!important}
+@media (max-height:700px){ .gtile span,.gtile.gwide .gtxt span{display:none!important} }
+.gtile span,.gtile.gwide .gtxt span{display:-webkit-box!important; -webkit-box-orient:vertical; overflow:hidden; line-height:1.25!important; max-height:2.5em}
 /* ---------- INTRO ---------- */
 #intro{position:fixed; inset:0; z-index:300; overflow:hidden; touch-action:none; overscroll-behavior:none; color:#f6eccb; background:#050304; user-select:none; -webkit-user-select:none; font-family:var(--body,system-ui,sans-serif); transition:opacity .9s ease,transform .9s cubic-bezier(.6,0,.9,.4),filter .9s}
 body.introOn{overflow:hidden}
@@ -2602,7 +2627,7 @@ function coinPayout(pay,bet,light,ex){
   /* immersion layer: winner lamps, a running payout counter, light beams out of the slot, haptic rattle */
   const big=tier==='super'||tier==='mega'||tier==='jackpot', labs=[...el.querySelectorAll('.csL')], oldL=labs.map(l=>l.textContent); labs.forEach(l=>{ l.textContent=tier==='jackpot'?'JACKPOT':'Winner'; l.classList.add('win'); });
   cabE.classList.add('payGlow'); if(big){ const bm=document.createElement('div'); bm.className='cbeam'; bm.style.left=ox+'px'; bm.style.top=oy+'px'; document.body.appendChild(bm); bm.animate([{opacity:0,transform:'translate(-50%,-100%) rotate(0deg) scale(.4)'},{opacity:.85,offset:.15},{opacity:.85,offset:.8},{opacity:0,transform:'translate(-50%,-100%) rotate(40deg) scale(1.4)'}],{duration:Math.min(5200,n*CFG.gap+2200)}).onfinish=()=>bm.remove(); }
-  const tk=document.createElement('div'); tk.className='cticker'+(big?' big':''); tk.style.left=ox+'px'; tk.style.top=(sr.top-14)+'px'; tk.textContent=fmt(0); document.body.appendChild(tk);
+  const tk=document.createElement('div'); tk.className='cticker'+(big?' big':''); tk.style.left=ox+'px'; tk.style.top=(sr.top-14)+'px'; tk.textContent=fmt(0); /* the coin show no longer draws its own running total: the win banner is the single counter */
   tk.animate([{opacity:0,transform:'translate(-50%,10px) scale(.6)'},{opacity:1,transform:'translate(-50%,0) scale(1)'}],{duration:260,fill:'forwards',easing:'cubic-bezier(.3,1.6,.5,1)'});
   let spawned=0; const tick=()=>{ spawned++; tk.textContent=fmt(Math.round(pay*Math.min(1,spawned/(n+rain)))); if(spawned%3===0) Hap.go(big?[14,10,14]:10); };
   el.classList.add('spit'); tray.classList.add('spit'); const lip=document.createElement('div'); lip.className='clip'; lip.style.cssText=`left:${sr.left-2}px;top:${sr.bottom-13}px;width:${sr.width+4}px;height:15px`; document.body.appendChild(lip); if(CFG.flash){ const f=document.createElement('div'); f.className='cflash'; document.body.appendChild(f); f.animate([{opacity:0},{opacity:CFG.flash,offset:.18},{opacity:0}],{duration:900}).onfinish=()=>f.remove(); }
@@ -4076,39 +4101,43 @@ function clEval(a){ const [x,y,z]=a, ch=a.filter(s=>s==='CHERRY').length, all=[1
   return {mult:0,name:'',cells:[0,0,0]}; }
 const cl={active:false,busy:false,d:0,pulls:0,won:0,reels:[],built:false};
 const clC=n=>{ n=Math.round(n); if(n<1e6) return fmt(n); const u=[[1e15,'Q'],[1e12,'T'],[1e9,'B'],[1e6,'M']].find(x=>n>=x[0]); return '$'+(n/u[0]).toFixed(n/u[0]>=100?0:2).replace(/\.?0+$/,'')+u[1]; };
-const clU=()=>{ ui.cl=Object.assign({d:0,pulls:0,won:0},ui.cl||{}); return ui.cl; };
+const clK=v=>v>=1e6?'$'+(v/1e6)+'M':'$'+(v/1e3)+'K';
+const clU=()=>{ if(!ui.cl||typeof ui.cl!=='object') ui.cl={}; const u=ui.cl; if(!(u.d>=0&&u.d<CL_COINS.length)) u.d=0; if(!(u.pulls>0)) u.pulls=0; if(!(u.won>0)) u.won=0; if(!(u.best>0)) u.best=0; return u; };
 const clSym=s=>`<svg class="clSym" viewBox="0 0 100 100"><use href="#s-${s}"/></svg>`;
 const clEx=()=>({slot:$('#clSlot'),tray:$('#clTray'),cab:$('#clCab'),frame:$('#clWin'),from:$('#clPull'),bal:$('#clBalB')});
 function clMount(){ if(cl.built) return; cl.built=true; const w=document.createElement('div');
   w.innerHTML=`<div id="classic" hidden><div class="clBg"></div><div class="clRays"></div>
-   <header class="clH"><div class="clT"><b>CLASSIC 777</b><small>ONE ARM BANDIT</small></div><div class="clS"><span id="clPulls">0</span><small>pulls</small></div><div class="clS"><span id="clWon">$0</span><small>won</small></div><button class="ibtn" id="clExit" type="button" aria-label="Leave">&#x2715;</button></header>
+   <header class="clH"><div class="clT"><b>CLASSIC 777</b><small>ONE ARM BANDIT</small></div><div class="clS"><span id="clPulls">0</span><small>pulls</small></div><div class="clS"><span id="clWon">$0</span><small>won</small></div><div class="clS"><span id="clBest">$0</span><small>best</small></div><button class="ibtn" id="clExit" type="button" aria-label="Leave">&#x2715;</button></header>
    <div class="clMain"><div class="clRig"><div id="clCab"><div class="clBulbs t"></div><div class="clBulbs b"></div>
      <div id="clLever" role="button" aria-label="Pull the lever"><div class="clMount"></div><div class="clRod"><div class="clBall"></div></div></div>
-     <div id="clSlot" aria-hidden="true"><span class="csL">Insert coin</span><div class="csPlate"><i class="csLed"></i><div class="csBezel"><div class="csSlit"></div></div><b class="csEng">1 coin = 1 pull</b></div><span class="csL r">Insert coin</span><div class="csCoin"></div></div>
+     <div id="clSlot" aria-hidden="true"><span class="csL">Insert coin</span><div class="csPlate"><i class="csLed"></i><div class="csBezel"><div class="csSlit"></div></div><b class="csEng" id="clEng">1 coin = 1 pull</b></div><span class="csL r">Insert coin</span><div class="csCoin"></div></div>
      <div id="clWin"><div class="clReels">${[0,1,2].map(i=>`<div class="clReel" data-i="${i}"><div class="clStrip"></div></div>`).join('')}</div><div class="clLine"></div><i class="clArr l"></i><i class="clArr r"></i><div class="clGlass"></div><div class="clAmt" id="clAmt"></div></div>
      <div id="clTray" aria-hidden="true"><div class="ctDish"><div class="ctChute"></div></div></div>
    </div>
    </div></div>
    <div class="clPay" id="clPay"></div>
-   <div class="mgMsg" id="clMsg">Pick a coin and pull the lever</div>
-   <footer class="clF"><div class="mgBal"><small>Balance</small><b class="gbal" id="clBalB"></b></div><div class="clCoins" id="clCoins"></div><button class="chip gold" id="clPull" type="button">PULL</button></footer></div>`;
+   <div class="mgMsg" id="clMsg"></div>
+   <footer class="clF"><div class="clCap">Choose your coin <b>(each coin is the cost of one pull)</b></div><div class="mgBal"><small>Balance</small><b class="gbal" id="clBalB"></b></div><div class="clCoins" id="clCoins"></div><button class="chip" id="clAuto" type="button" aria-pressed="false">AUTO</button><button class="chip gold" id="clPull" type="button">PULL</button></footer></div>`;
   document.body.appendChild(w.firstChild);
-  $('#clPay').innerHTML=Object.entries(CL_T3).map(([s,m])=>`<div class="clPR"><span>${clSym(s)}${clSym(s)}${clSym(s)}</span><b>x${m.toLocaleString('en-US')}</b></div>`).join('')+'<div class="clPR wide"><span>Two cherries <b>x8</b> &middot; pair <b>x4</b> &middot; pair of 7s <b>x20</b> &middot; one cherry <b>x2</b> &middot; any 7 <b>x1</b></span></div>';
+  clPayPaint();
   $$('.clReel').forEach((el,i)=>{ const st=$('.clStrip',el), rows=[clRnd(),clRnd(),clRnd()]; st.innerHTML=rows.map(clSym).map(s=>`<div class="clCell">${s}</div>`).join(''); cl.reels[i]={el,st,cur:rows}; });
-  $('#clExit').onclick=()=>{ wake(); clClose(); }; $('#clPull').onclick=()=>{ wake(); clPull(); };
+  $('#clExit').onclick=()=>{ wake(); clClose(); }; $('#clPull').onclick=()=>{ wake(); clAuto(false); clPull(); }; $('#clAuto').onclick=()=>{ wake(); Snd.click(); clAuto(); };
   const lv=$('#clLever'); let dy0=null; lv.onpointerdown=e=>{ dy0=e.clientY; try{ lv.setPointerCapture(e.pointerId); }catch(_){} };
   lv.onpointermove=e=>{ if(dy0==null||cl.busy) return; const d=Math.max(0,e.clientY-dy0); lv.style.setProperty('--lp',Math.min(70,d*1.8)+'deg'); lv.classList.add('drag'); if(d>38){ dy0=null; lv.classList.remove('drag'); lv.style.removeProperty('--lp'); wake(); clPull(); } }; lv.onpointerup=lv.onpointercancel=()=>{ lv.classList.remove('drag'); lv.style.removeProperty('--lp'); if(dy0!=null){ const was=dy0; dy0=null; wake(); clPull(); } };
   clCoinChips(); }
-function clCoinChips(){ const u=clU(), box=$('#clCoins'); box.innerHTML=''; CL_COINS.forEach((v,i)=>{ const b=document.createElement('button'); b.type='button'; b.className='clChip'+(u.d===i?' on':'')+(state.bal<v?' dim':''); b.innerHTML=`<i></i><span>${plFmtM(v/1000,true)}</span>`; b.onclick=()=>{ if(cl.busy){ Snd.err(); return; } wake(); Snd.click(); u.d=i; save(); clCoinChips(); }; box.appendChild(b); }); const p=$('#clPull'); if(p) p.dataset.cost=fmt(CL_COINS[u.d]); }
-function clPaint(){ const u=clU(); $('#clPulls').textContent=u.pulls.toLocaleString('en-US'); $('#clWon').textContent=clC(cl.won); clCoinChips(); const p=$('#clPull'); p.disabled=cl.busy; p.innerHTML='PULL<small>'+fmt(CL_COINS[u.d])+'</small>'; const g=$('#gClStat'); if(g) g.textContent=u.pulls?u.pulls.toLocaleString('en-US')+' pulls played':'$250,000 a pull'; }
+function clPayPaint(){ const c=CL_COINS[clU().d], m=x=>clC(x*c);
+  $('#clPay').innerHTML=Object.entries(CL_T3).map(([s,x])=>`<div class="clPR"><span>${clSym(s)}${clSym(s)}${clSym(s)}</span><b>x${x.toLocaleString('en-US')}</b><em>${m(x)}</em></div>`).join('')+`<div class="clPR wide"><span>Two cherries <b>x8</b> (${m(8)}) &middot; pair <b>x4</b> (${m(4)}) &middot; pair of 7s <b>x20</b> (${m(20)}) &middot; one cherry <b>x2</b> &middot; any 7 <b>x1</b></span></div>`; }
+function clCoinChips(){ const u=clU(), box=$('#clCoins'); box.innerHTML=''; CL_COINS.forEach((v,i)=>{ const b=document.createElement('button'); b.type='button'; b.className='clChip'+(u.d===i?' on':'')+(state.bal<v?' dim':''); b.innerHTML=`<i></i><span>${clK(v)}</span><small>${fmt(v)}</small>`; b.onclick=()=>{ if(cl.busy){ Snd.err(); return; } wake(); Snd.click(); u.d=i; save(); clCoinChips(); }; box.appendChild(b); }); const p=$('#clPull'); if(p) p.dataset.cost=fmt(CL_COINS[u.d]); clPayPaint(); const pb=$('#clPull'); if(pb) pb.innerHTML='PULL<small>costs '+fmt(CL_COINS[u.d])+'</small>'; const e=$('#clEng'); if(e) e.textContent='1 coin = '+fmt(CL_COINS[u.d]); const m=$('#clMsg'); if(m&&!cl.busy&&cl.active) m.textContent='Each pull costs '+fmt(CL_COINS[u.d])+'. Jackpot pays '+clC(CL_T3.SEVEN*CL_COINS[u.d]); }
+function clPaint(){ const u=clU(); $('#clPulls').textContent=u.pulls.toLocaleString('en-US'); $('#clWon').textContent=clC(cl.won); $('#clBest').textContent=clC(u.best||0); clCoinChips(); const p=$('#clPull'); p.disabled=cl.busy; p.innerHTML='PULL<small>costs '+fmt(CL_COINS[u.d])+'</small>'; const g=$('#gClStat'); if(g) g.textContent=u.pulls?u.pulls.toLocaleString('en-US')+' pulls played':'$250,000 a pull'; }
 function clOpen(){ if(cl.active) return; clMount(); if(typeof gmBusy==='function'&&gmBusy()){ toast('Finish the round first'); Snd.err(); return; } if(state.busy||state.fs){ toast('Finish the spin first'); Snd.err(); return; }
   cl.active=true; cl.won=0; const el=$('#classic'); el.hidden=false; el.className='opening'; document.body.classList.add('clOn'); setTimeout(()=>{ el.className='on'; },900); wake(); Snd.click(); renderHUD(); clPaint(); try{ Snd.setMode&&Snd.setMode('fs'); }catch(_){}
-  for(let i=0;i<6;i++) setTimeout(()=>Snd.tone(220*Math.pow(2,i/6),.18,'triangle',.05),200+i*90); $('#clMsg').textContent='Pick a coin and pull the lever'; }
-function clClose(){ if(!cl.active) return; if(cl.busy){ toast('Wait for the reels to stop'); Snd.err(); return; } const el=$('#classic'); el.className='closing'; Snd.click(); setTimeout(()=>{ el.hidden=true; el.className=''; cl.active=false; document.body.classList.remove('clOn'); try{ Snd.setMode&&Snd.setMode('base'); }catch(_){} state.balShown=state.bal; renderHUD(); lobbyStats&&lobbyStats(); clPaint(); save(); },800); }
-function clSpinReel(i,rows,dur,tense){ return new Promise(res=>{ const r=cl.reels[i], H=r.el.clientHeight/3, N=16+i*7+(tense?9:0); const fill=Array.from({length:N},clRnd), list=[...r.cur,...fill,...rows], end=-(list.length-3)*H;
+  for(let i=0;i<6;i++) setTimeout(()=>Snd.tone(220*Math.pow(2,i/6),.18,'triangle',.05),200+i*90); clCoinChips(); }
+function clClose(){ if(!cl.active) return; cl.auto=false; if(cl.busy){ toast('Wait for the reels to stop'); Snd.err(); return; } const el=$('#classic'); el.className='closing'; Snd.click(); setTimeout(()=>{ el.hidden=true; el.className=''; cl.active=false; document.body.classList.remove('clOn'); try{ Snd.setMode&&Snd.setMode('base'); }catch(_){} state.balShown=state.bal; renderHUD(); lobbyStats&&lobbyStats(); clPaint(); save(); },800); }
+function clSpinReel(i,rows,dur,tense){ return new Promise(res=>{ const r=cl.reels[i], H=r.el.clientHeight/3, N=16+i*7+(tense?9:0); const fill=Array.from({length:N},clRnd), list=[...rows,...fill,...r.cur], start=-(list.length-3)*H;
+    /* symbols travel DOWN the window: the strip starts at the bottom of a long column and slides to the top, landing on the new rows */
     r.st.innerHTML=list.map(s=>`<div class="clCell">${clSym(s)}</div>`).join(''); r.el.classList.add('mv'); const tk=[]; const n=Math.round(dur/85); for(let k=0;k<n;k++) tk.push(dur*(1-Math.pow(1-k/n,1.7)));
     tk.forEach((t,k)=>setTimeout(()=>{ Snd.tone(900+(k%3)*120,.02,'square',.018); },t));
-    const a=r.st.animate([{transform:'translateY(0)',easing:'ease-out'},{transform:'translateY(12px)',offset:.07,easing:'cubic-bezier(.4,0,.3,1)'},{transform:`translateY(${end-16}px)`,offset:.93,easing:'ease-out'},{transform:`translateY(${end}px)`}],{duration:dur,fill:'forwards'});
+    const a=r.st.animate([{transform:`translateY(${start}px)`,easing:'ease-out'},{transform:`translateY(${start-12}px)`,offset:.07,easing:'cubic-bezier(.4,0,.3,1)'},{transform:'translateY(16px)',offset:.93,easing:'ease-out'},{transform:'translateY(0px)'}],{duration:dur,fill:'forwards'});
     setTimeout(()=>r.el.classList.remove('mv'),dur*.8);
     a.onfinish=()=>{ r.st.innerHTML=rows.map(s=>`<div class="clCell">${clSym(s)}</div>`).join(''); a.cancel(); r.cur=rows; Snd.tone(130,.14,'sine',.26); Snd.nb(.05,.2,600,1,0,'lowpass'); jelly(r.el,'jig'); Hap.go(14); res(); }; }); }
 async function clPull(){ if(cl.busy) return; const u=clU(), cost=CL_COINS[u.d];
@@ -4123,14 +4152,16 @@ async function clPull(){ if(cl.busy) return; const u=clU(), cost=CL_COINS[u.d];
   let third; if(tense){ setTimeout(()=>{ $('#clCab').classList.add('tense'); $('#clMsg').textContent='Hold your breath...'; for(let k=0;k<14;k++) setTimeout(()=>Snd.tone(300+k*60,.12,'sawtooth',.03),k*95); },base+520-200); third=clSpinReel(2,rows[2],base+520+1500,true); } else third=clSpinReel(2,rows[2],base+1040,false);
   ps.push(third); await Promise.all(ps); $('#clCab').classList.remove('tense');
   const ev=clEval(mid), pay=Math.min(ev.mult*cost,9e17-state.bal); u.pulls+=0;
-  if(pay>0){ state.bal+=pay; cl.won+=pay; const tier=tierOf(pay,cost); u.won=(u.won||0)+pay;
+  if(pay>0){ state.bal+=pay; cl.won+=pay; const tier=tierOf(pay,cost); u.won=(u.won||0)+pay; if(pay>(u.best||0)) u.best=pay; cl.tier=tier;
     ev.cells.forEach((on,i)=>{ if(on){ const c=$$('.clCell',cl.reels[i].st)[1]; c&&c.classList.add('win'); } }); $('#clWin').classList.add('hit');
     $('#clMsg').textContent=ev.name+' pays x'+ev.mult.toLocaleString('en-US'); Snd.win(tier); flash(); shake(TIERS[tier][1]*.8); burst(Math.round(10+TIERS[tier][1]*14),innerWidth/2,innerHeight*.4,6+TIERS[tier][1]*3,'spark'); jelly($('#clCab'),'jig');
     const amt=$('#clAmt'); amt.textContent=TIERS[tier][0]+'\n'+fmt(0); amt.className='clAmt on t-'+tier; const t0=performance.now(), D=Math.min(2600,700+TIERS[tier][1]*900); (function cu(){ const k=Math.min(1,(performance.now()-t0)/D); amt.textContent=TIERS[tier][0]+'\n'+fmt(Math.round(pay*(1-Math.pow(1-k,3)))); if(k<1) requestAnimationFrame(cu); })();
     coinPayout(pay,cost,false,ex); tweenBal(state.bal,1400); clPaint();
     await sleep({win:2200,nice:3200,big:5000,super:6800,mega:8200,jackpot:10500}[tier]); $('#clAmt').className='clAmt'; $('#clWin').classList.remove('hit');
   } else { $('#clMsg').textContent='No luck. Pull again'; await sleep(500); }
-  cl.busy=false; save(); clPaint(); renderHUD(); if(!cl.active) return; if(!pay) $('#clMsg').textContent='Pull the lever'; else $('#clMsg').textContent='Pull again?'; }
+  cl.busy=false; save(); clPaint(); renderHUD(); if(!cl.active) return;
+  if(cl.auto){ if(!cl.active||state.bal<cost||cl.tier==='mega'||cl.tier==='jackpot'){ clAuto(false); if(state.bal<cost) toast('Auto stopped: not enough for another coin'); } else setTimeout(()=>{ if(cl.auto&&cl.active&&!cl.busy) clPull(); },500); } cl.tier=null; }
+function clAuto(on){ cl.auto=on===undefined?!cl.auto:!!on; const b=$('#clAuto'); if(!b) return; b.textContent=cl.auto?'STOP':'AUTO'; b.classList.toggle('on',cl.auto); b.setAttribute('aria-pressed',cl.auto); if(cl.auto&&!cl.busy) clPull(); }
 { const g=$('.games'); if(g&&!$('#gCl')){ const a=document.createElement('button'); a.className='gtile gwide'; a.id='gCl'; a.innerHTML='<div class="gart"><svg viewBox="0 0 120 70" width="120" height="70"><rect x="2" y="2" width="116" height="66" rx="10" fill="#2a0a12" stroke="#e2bb62" stroke-width="3"/><g transform="translate(8 12) scale(.34)">'+['SEVEN','SEVEN','SEVEN'].map((s,i)=>`<use href="#s-${s}" x="${i*105}" width="100" height="100"/>`).join('')+'</g></svg></div><div class="gtxt"><b>Classic 777</b><span>One arm bandit. A real lever, a coin per pull. Brutally expensive, absurdly generous</span><em id="gClStat"></em></div>'; g.appendChild(a); a.onclick=()=>{ if(!window.__olGate(()=>clOpen())) return; clOpen(); }; clPaint&&0; setTimeout(()=>{ const u=clU(); const e=$('#gClStat'); if(e) e.textContent=u.pulls?u.pulls.toLocaleString('en-US')+' pulls played':'$250,000 a pull'; },0); } }
 window.CLK={eval:clEval,open:clOpen,pull:clPull,state:cl,rnd:clRnd};
 /* ============================== INTRO (scroll-driven landing) ============================== */
@@ -4179,16 +4210,17 @@ window.CLK={eval:clEval,open:clOpen,pull:clPull,state:cl,rnd:clRnd};
   /* count-up numbers */
   function countUp(sc){ const b=sc.querySelector('.inStat b'); if(!b) return; const n=+b.dataset.n, x=b.dataset.x||'', t0=performance.now()+500, D=1500; cancelAnimationFrame(b._r); b.textContent='0'+x; const f=()=>{ const k=Math.max(0,Math.min(1,(performance.now()-t0)/D)); b.textContent=Math.round(n*(1-Math.pow(1-k,4))).toLocaleString('en-US')+x; if(k<1&&!ended) b._r=requestAnimationFrame(f); }; b._r=requestAnimationFrame(f); }
   /* reel loops: spin, land on the final symbols with a slight overshoot, flash, repeat */
-  function reelLoop(idx,root,finals,gap,winCb,pre){ const my=++tok[idx]; const reels=[...root.querySelectorAll('.inStrip.rl')]; const alive=()=>tok[idx]===my&&cur===idx&&!ended;
+  function reelLoop(idx,root,finals,gap,winCb,pre,down){ const my=++tok[idx]; const reels=[...root.querySelectorAll('.inStrip.rl')]; const alive=()=>tok[idx]===my&&cur===idx&&!ended;
     const round=()=>{ if(!alive()) return; root.classList.remove('hit'); pre&&pre();
-      reels.forEach((st,i)=>{ const L=16+i*5, list=[]; for(let k=0;k<L;k++) list.push(rnd(SYMS)); list.push(rnd(SYMS),finals[i],rnd(SYMS)); st.innerHTML=list.map(cell).join(''); const end=-(list.length-3)/list.length*100; const rm=st.closest('.inReel'); rm.classList.add('mv');
-        const a=st.animate([{transform:'translateY(0)'},{transform:`translateY(${end-2.2}%)`,offset:.93},{transform:`translateY(${end}%)`}],{duration:1500+i*430,easing:'cubic-bezier(.3,.05,.25,1)',fill:'forwards',delay:i*60}); setTimeout(()=>rm.classList.remove('mv'),1200+i*430);
+      reels.forEach((st,i)=>{ const L=16+i*5, list=[]; for(let k=0;k<L;k++) list.push(rnd(SYMS)); list.push(rnd(SYMS),finals[i],rnd(SYMS)); let kf; if(down){ list.length=0; list.push(rnd(SYMS),finals[i],rnd(SYMS)); for(let k=0;k<L;k++) list.push(rnd(SYMS)); st.innerHTML=list.map(cell).join(''); const st0=-(list.length-3)/list.length*100; kf=[{transform:`translateY(${st0}%)`},{transform:'translateY(2.2%)',offset:.93},{transform:'translateY(0%)'}]; } else { st.innerHTML=list.map(cell).join(''); const end=-(list.length-3)/list.length*100; kf=[{transform:'translateY(0)'},{transform:`translateY(${end-2.2}%)`,offset:.93},{transform:`translateY(${end}%)`}]; }
+        const rm=st.closest('.inReel'); rm.classList.add('mv');
+        const a=st.animate(kf,{duration:1500+i*430,easing:'cubic-bezier(.3,.05,.25,1)',fill:'forwards',delay:i*60}); setTimeout(()=>rm.classList.remove('mv'),1200+i*430);
         setTimeout(()=>{ if(alive()) snd('tone',140,.12,'sine',.18); },1560+i*430+60); });
       const T=1500+(reels.length-1)*430+120; later(()=>{ if(!alive()) return; root.classList.add('hit'); winCb&&winCb(); },T); later(round,T+gap); };
     round(); }
   function startScene(i){ const sc=scenes[i]; countUp(sc);
     if(i===1) reelLoop(1,ov.querySelector('#inS1'),['SEVEN','SEVEN','SEVEN','SEVEN','SEVEN'],2300,()=>{ burst(50,48,16,70); snd('chaching',true); try{ Hap.go([20,40]); }catch(_){} });
-    if(i===4){ const lv=ov.querySelector('.inLever'); reelLoop(4,ov.querySelector('#inS4'),['SEVEN','SEVEN','SEVEN'],2500,()=>{ burst(50,48,22,90); snd('chaching',true); try{ Hap.go([24,40,24]); }catch(_){} },()=>{ lv.classList.remove('pull'); void lv.offsetWidth; lv.classList.add('pull'); snd('tone',90,.25,'sawtooth',.12); }); }
+    if(i===4){ const lv=ov.querySelector('.inLever'); reelLoop(4,ov.querySelector('#inS4'),['SEVEN','SEVEN','SEVEN'],2500,()=>{ burst(50,48,22,90); snd('chaching',true); try{ Hap.go([24,40,24]); }catch(_){} },()=>{ lv.classList.remove('pull'); void lv.offsetWidth; lv.classList.add('pull'); snd('tone',90,.25,'sawtooth',.12); },true); }
     if(i===6){ burst(50,45,30,120); [523,659,784,1047,1319].forEach((f,k)=>setTimeout(()=>snd('tone',f,.35,'triangle',.05),k*90)); }
   }
   function ball(){ if(cur!==3||ended||document.hidden) return; const b=document.createElement('i'); b.className='pb'; pl.appendChild(b); let x=50, k=[{left:'50%',top:'-4%'}]; for(let r=0;r<7;r++){ x+=(Math.random()<.5?-1:1)*7.5; x=Math.max(14,Math.min(86,x)); k.push({left:x+'%',top:(12+r*11.5+6)+'%'}); } k.push({left:x+'%',top:'104%'}); const a=b.animate(k.map((f,i)=>Object.assign(f,{offset:i/(k.length-1)})),{duration:2300,easing:'linear'}); a.onfinish=()=>b.remove(); }

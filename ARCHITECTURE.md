@@ -121,3 +121,5 @@ There is no test runner in the repository. Changes are verified with Playwright 
 `intro.js` builds `#intro` (z-index 300) on load. It captures wheel, touch and key input (scene changes with a lock against trackpad inertia), shows a fixed "Enter the casino" button, and on enter plays a short exit animation and removes itself, leaving `#welcome` as the home page. It does nothing when `navigator.webdriver` is set (tests), unless the hash is `#intro`.
 
 Intro immersion: pointer/finger parallax (`--mx/--my` drive tilt, beams and a glow), letter-by-letter titles, count-up stat pills, a light sweep and a stage kick on every scene change, and looping reel scenes (slots and Classic 777) that spin, land on sevens and fire a win burst. The Classic lever is a child of `#clCab`, so it moves with every shake, and it follows the finger while dragged. All lobby tiles are forced square in `classic.css`.
+
+The coin payout show no longer draws its own running total (`tk` is detached): the win banner is the only counter on slots and Classic 777. Lobby tiles are enlarged in `classic.css` (full width up to 520px, bigger icons).

@@ -44,16 +44,17 @@
   /* count-up numbers */
   function countUp(sc){ const b=sc.querySelector('.inStat b'); if(!b) return; const n=+b.dataset.n, x=b.dataset.x||'', t0=performance.now()+500, D=1500; cancelAnimationFrame(b._r); b.textContent='0'+x; const f=()=>{ const k=Math.max(0,Math.min(1,(performance.now()-t0)/D)); b.textContent=Math.round(n*(1-Math.pow(1-k,4))).toLocaleString('en-US')+x; if(k<1&&!ended) b._r=requestAnimationFrame(f); }; b._r=requestAnimationFrame(f); }
   /* reel loops: spin, land on the final symbols with a slight overshoot, flash, repeat */
-  function reelLoop(idx,root,finals,gap,winCb,pre){ const my=++tok[idx]; const reels=[...root.querySelectorAll('.inStrip.rl')]; const alive=()=>tok[idx]===my&&cur===idx&&!ended;
+  function reelLoop(idx,root,finals,gap,winCb,pre,down){ const my=++tok[idx]; const reels=[...root.querySelectorAll('.inStrip.rl')]; const alive=()=>tok[idx]===my&&cur===idx&&!ended;
     const round=()=>{ if(!alive()) return; root.classList.remove('hit'); pre&&pre();
-      reels.forEach((st,i)=>{ const L=16+i*5, list=[]; for(let k=0;k<L;k++) list.push(rnd(SYMS)); list.push(rnd(SYMS),finals[i],rnd(SYMS)); st.innerHTML=list.map(cell).join(''); const end=-(list.length-3)/list.length*100; const rm=st.closest('.inReel'); rm.classList.add('mv');
-        const a=st.animate([{transform:'translateY(0)'},{transform:`translateY(${end-2.2}%)`,offset:.93},{transform:`translateY(${end}%)`}],{duration:1500+i*430,easing:'cubic-bezier(.3,.05,.25,1)',fill:'forwards',delay:i*60}); setTimeout(()=>rm.classList.remove('mv'),1200+i*430);
+      reels.forEach((st,i)=>{ const L=16+i*5, list=[]; for(let k=0;k<L;k++) list.push(rnd(SYMS)); list.push(rnd(SYMS),finals[i],rnd(SYMS)); let kf; if(down){ list.length=0; list.push(rnd(SYMS),finals[i],rnd(SYMS)); for(let k=0;k<L;k++) list.push(rnd(SYMS)); st.innerHTML=list.map(cell).join(''); const st0=-(list.length-3)/list.length*100; kf=[{transform:`translateY(${st0}%)`},{transform:'translateY(2.2%)',offset:.93},{transform:'translateY(0%)'}]; } else { st.innerHTML=list.map(cell).join(''); const end=-(list.length-3)/list.length*100; kf=[{transform:'translateY(0)'},{transform:`translateY(${end-2.2}%)`,offset:.93},{transform:`translateY(${end}%)`}]; }
+        const rm=st.closest('.inReel'); rm.classList.add('mv');
+        const a=st.animate(kf,{duration:1500+i*430,easing:'cubic-bezier(.3,.05,.25,1)',fill:'forwards',delay:i*60}); setTimeout(()=>rm.classList.remove('mv'),1200+i*430);
         setTimeout(()=>{ if(alive()) snd('tone',140,.12,'sine',.18); },1560+i*430+60); });
       const T=1500+(reels.length-1)*430+120; later(()=>{ if(!alive()) return; root.classList.add('hit'); winCb&&winCb(); },T); later(round,T+gap); };
     round(); }
   function startScene(i){ const sc=scenes[i]; countUp(sc);
     if(i===1) reelLoop(1,ov.querySelector('#inS1'),['SEVEN','SEVEN','SEVEN','SEVEN','SEVEN'],2300,()=>{ burst(50,48,16,70); snd('chaching',true); try{ Hap.go([20,40]); }catch(_){} });
-    if(i===4){ const lv=ov.querySelector('.inLever'); reelLoop(4,ov.querySelector('#inS4'),['SEVEN','SEVEN','SEVEN'],2500,()=>{ burst(50,48,22,90); snd('chaching',true); try{ Hap.go([24,40,24]); }catch(_){} },()=>{ lv.classList.remove('pull'); void lv.offsetWidth; lv.classList.add('pull'); snd('tone',90,.25,'sawtooth',.12); }); }
+    if(i===4){ const lv=ov.querySelector('.inLever'); reelLoop(4,ov.querySelector('#inS4'),['SEVEN','SEVEN','SEVEN'],2500,()=>{ burst(50,48,22,90); snd('chaching',true); try{ Hap.go([24,40,24]); }catch(_){} },()=>{ lv.classList.remove('pull'); void lv.offsetWidth; lv.classList.add('pull'); snd('tone',90,.25,'sawtooth',.12); },true); }
     if(i===6){ burst(50,45,30,120); [523,659,784,1047,1319].forEach((f,k)=>setTimeout(()=>snd('tone',f,.35,'triangle',.05),k*90)); }
   }
   function ball(){ if(cur!==3||ended||document.hidden) return; const b=document.createElement('i'); b.className='pb'; pl.appendChild(b); let x=50, k=[{left:'50%',top:'-4%'}]; for(let r=0;r<7;r++){ x+=(Math.random()<.5?-1:1)*7.5; x=Math.max(14,Math.min(86,x)); k.push({left:x+'%',top:(12+r*11.5+6)+'%'}); } k.push({left:x+'%',top:'104%'}); const a=b.animate(k.map((f,i)=>Object.assign(f,{offset:i/(k.length-1)})),{duration:2300,easing:'linear'}); a.onfinish=()=>b.remove(); }
