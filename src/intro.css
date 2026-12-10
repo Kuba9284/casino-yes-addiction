@@ -101,3 +101,57 @@ body.introOn{overflow:hidden}
 @media (min-width:820px){ .inSc{flex-direction:row; gap:6vw; padding-left:12vw; padding-right:12vw; text-align:left} .inTxt{justify-items:start} .inVis{width:auto; flex:0 0 auto} .inHero{width:300px} }
 @media (max-height:640px){ .inVis{min-height:0; transform:scale(.8)} .inSc{gap:8px} }
 @media (prefers-reduced-motion:reduce){ .inDust i,.inFloat,.inStrip,.inCard,.inWheel,.inBall,.inMega i,.inBigCoin,.inLever{animation-duration:12s} }
+/* ---------- immersion pass ---------- */
+.inScenes{perspective:1100px}
+.inSc{transform:translateY(14vh) scale(1.08) rotateX(-10deg)} .inSc.before{transform:translateY(-14vh) scale(.88) rotateX(12deg)}
+.inSc.cur{transform:translateY(var(--dy,0px)) scale(var(--ds,1))}
+.inBeams{position:absolute; left:50%; top:38%; width:170vmax; height:170vmax; margin:-85vmax 0 0 -85vmax; pointer-events:none; transform:rotate(calc(var(--sn,0)*38deg)) translate(calc((var(--mx,.5) - .5)*-40px),calc((var(--my,.5) - .5)*-40px)); transition:transform 1.5s cubic-bezier(.2,.8,.2,1); -webkit-mask:radial-gradient(circle,#000 0,transparent 36%); mask:radial-gradient(circle,#000 0,transparent 36%)}
+.inBeams i{position:absolute; inset:0; background:repeating-conic-gradient(rgba(255,214,120,.2) 0 5deg,transparent 5deg 20deg); animation:inSpinB 70s linear infinite; opacity:.55}
+@keyframes inSpinB{to{transform:rotate(360deg)}}
+.inGlow{position:absolute; inset:0; pointer-events:none; background:radial-gradient(300px circle at calc(var(--mx,.5)*100%) calc(var(--my,.5)*100%),rgba(255,224,140,.17),transparent 70%); transition:background .15s}
+.inDust i.cn{background:radial-gradient(circle at 34% 28%,#fff7c8,#dba52e 60%,#7c4e0c); width:calc(11px*var(--s)); height:calc(11px*var(--s)); animation-name:inUpC}
+@keyframes inUpC{0%{transform:translateY(0) rotateY(0); opacity:0} 15%{opacity:.9} 100%{transform:translateY(-110vh) translateX(-30px) rotateY(900deg); opacity:0}}
+.inTilt{transform:perspective(900px) rotateY(calc((var(--mx,.5) - .5)*16deg)) rotateX(calc((.5 - var(--my,.5))*12deg)); transition:transform .3s ease-out; transform-style:preserve-3d}
+/* letter-by-letter titles */
+.inTxt h2.inSplit{color:#ffdf8a; text-shadow:0 0 22px rgba(255,190,70,.55),0 3px 0 rgba(90,50,0,.6); background:none; -webkit-text-fill-color:#ffdf8a; filter:none}
+.inSplit .w{display:inline-block; white-space:nowrap} .inSplit i{display:inline-block; font-style:inherit; opacity:0; transform:translateY(.7em) rotate(8deg) scale(.6); filter:blur(8px); transition:opacity .2s,transform .2s,filter .2s}
+.inSc.cur .inSplit i{opacity:1; transform:none; filter:none; transition:opacity .6s calc(.35s + var(--k)*.035s),transform .8s calc(.35s + var(--k)*.035s) cubic-bezier(.2,1.5,.3,1),filter .6s calc(.35s + var(--k)*.035s)}
+.inTxt h1{background-image:linear-gradient(105deg,transparent 42%,rgba(255,255,255,.95) 50%,transparent 58%),linear-gradient(#fff6c8,#f0c04e 55%,#a8731a); background-size:260% 100%,100% 100%; background-repeat:no-repeat; animation:inShine 3.6s 1.2s ease-in-out infinite}
+@keyframes inShine{0%{background-position:130% 0,0 0} 55%,100%{background-position:-60% 0,0 0}}
+.inSc.cur h1[data-a]{animation:inShine 3.6s 1.2s ease-in-out infinite}
+/* count-up pill */
+.inStat{display:flex; align-items:baseline; gap:10px; padding:6px 16px; border-radius:99px; background:rgba(0,0,0,.35); box-shadow:inset 0 0 0 1.5px rgba(255,214,120,.4),0 0 24px rgba(255,190,70,.2)}
+.inStat b{font:900 28px/1 var(--display,Georgia,serif); font-variant-numeric:tabular-nums; color:#ffe7a1; text-shadow:0 0 14px rgba(255,200,90,.8)} .inStat span{font:700 10px/1.2 var(--ui,system-ui,sans-serif); letter-spacing:.18em; text-transform:uppercase; color:#e2bb62}
+/* scene change: light sweep, kick of the whole stage */
+.inSweep{position:absolute; inset:-20% -40%; z-index:7; pointer-events:none; opacity:0; background:linear-gradient(100deg,transparent 40%,rgba(255,236,170,.0) 44%,rgba(255,236,170,.55) 50%,rgba(255,236,170,0) 56%,transparent 60%); transform:translateX(-100%)}
+.inSweep.go{animation:inSw .9s cubic-bezier(.4,0,.2,1)} .inSweep.go.rev{animation-direction:reverse}
+@keyframes inSw{0%{opacity:1; transform:translateX(-100%)} 100%{opacity:1; transform:translateX(100%)}}
+#intro.kick .inScenes{animation:inKick .7s cubic-bezier(.2,1.4,.3,1)} @keyframes inKick{0%{transform:scale(1.03)} 100%{transform:none}}
+/* hero extras */
+.inHalo{position:absolute; left:50%; top:50%; width:150%; aspect-ratio:1; margin:-75% 0 0 -75%; border-radius:50%; background:radial-gradient(circle,rgba(255,200,90,.35),transparent 60%); animation:inHalo 3.4s ease-in-out infinite; pointer-events:none}
+@keyframes inHalo{50%{transform:scale(1.18); opacity:.7}}
+.inOrbit{position:absolute; inset:-6%; border-radius:50%; border:1.5px dashed rgba(255,214,120,.4); animation:inRot 24s linear infinite} .inOrbit i{position:absolute; width:12px; height:12px; border-radius:50%; background:#ffd777; box-shadow:0 0 14px #ffc447; left:50%; top:-6px} .inOrbit i:nth-child(2){left:auto; right:-6px; top:50%} .inOrbit i:nth-child(3){left:20%; top:88%}
+/* reels: win state */
+.inReel.mv .inStrip{filter:blur(2px)} .inStrip.rl{animation:none; filter:none}
+.inSlots.hit,.inCab.hit{animation:inHitBox .45s ease-in-out infinite alternate} @keyframes inHitBox{from{box-shadow:0 0 0 2px #2c1d05,0 0 30px rgba(255,200,90,.5),0 14px 30px rgba(0,0,0,.6)} to{box-shadow:0 0 0 2px #fff0b0,0 0 70px 14px rgba(255,220,100,.95),0 14px 30px rgba(0,0,0,.6)}}
+.inSlots.hit .inPayline,.inCab.hit .inPayline{background:#ffe27a; box-shadow:0 0 16px #ffe27a; animation:inLed .2s steps(2) infinite}
+.inWinTag{position:absolute; left:50%; top:50%; z-index:6; transform:translate(-50%,-50%) scale(0); padding:6px 14px; border-radius:10px; font:900 22px/1 var(--display,Georgia,serif); letter-spacing:.08em; color:#fff3b8; background:rgba(20,4,8,.85); border:2px solid #ffd777; box-shadow:0 0 30px rgba(255,200,90,.9); white-space:nowrap; transition:transform .45s cubic-bezier(.2,1.8,.4,1)}
+.inSlots.hit .inWinTag,.inCab.hit .inWinTag{transform:translate(-50%,-50%) scale(1)}
+.inCabWin{position:relative}
+.inLever.pull{animation:inPullL 1s ease-in-out} .inLever{animation:none}
+@keyframes inPullL{0%{transform:rotateX(0)} 30%{transform:rotateX(75deg)} 45%{transform:rotateX(72deg)} 80%{transform:rotateX(-6deg)} 100%{transform:rotateX(0)}}
+/* tables: chips */
+.inChips{position:absolute; left:-30px; bottom:0; width:34px; height:60px} .inChips i{position:absolute; left:0; width:34px; height:10px; border-radius:50%; background:repeating-conic-gradient(#c4232c 0 30deg,#fff 30deg 60deg); box-shadow:0 2px 0 #7a0f16,0 0 0 1.5px #fff inset; bottom:calc(var(--n,0)*8px); opacity:0; animation:inChip 3.4s infinite}
+.inChips i:nth-child(1){--n:0; animation-delay:.2s} .inChips i:nth-child(2){--n:1; animation-delay:.35s} .inChips i:nth-child(3){--n:2; animation-delay:.5s} .inChips i:nth-child(4){--n:3; animation-delay:.65s}
+@keyframes inChip{0%{opacity:0; transform:translateY(-90px)} 10%{opacity:1; transform:translateY(0)} 14%{transform:translateY(-6px)} 18%,88%{opacity:1; transform:none} 100%{opacity:0}}
+.inLane u{position:absolute; left:0; top:13px; height:3px; width:30px; border-radius:2px; background:linear-gradient(90deg,transparent,var(--c)); opacity:.7; animation:inRun ease-in-out infinite}
+/* mega beam */
+.inMegaBeam{position:absolute; inset:0; pointer-events:none; background:linear-gradient(100deg,transparent 40%,rgba(255,255,255,.5) 50%,transparent 60%); mix-blend-mode:overlay; animation:inMB 3s ease-in-out infinite} @keyframes inMB{0%{transform:translateX(-120%)} 60%,100%{transform:translateX(120%)}}
+.inMega{position:relative; overflow:hidden}
+.inMega{animation:inMegaP 4s ease-in-out infinite} @keyframes inMegaP{50%{transform:scale(1.05)}}
+/* cta */
+.inRays{position:absolute; width:150%; aspect-ratio:1; left:50%; top:50%; margin:-75% 0 0 -75%; z-index:-1; background:repeating-conic-gradient(rgba(255,214,120,.22) 0 6deg,transparent 6deg 16deg); animation:inRot 30s linear infinite; -webkit-mask:radial-gradient(circle,#000 0,transparent 60%); mask:radial-gradient(circle,#000 0,transparent 60%)}
+.inVis:has(.inBigCoin){position:relative}
+.inRing{position:absolute; left:50%; top:50%; width:20px; height:20px; margin:-10px; border-radius:50%; border:6px solid #fff0b0; box-shadow:0 0 40px #ffc447,inset 0 0 40px #ffc447; z-index:9; animation:inRingA .9s cubic-bezier(.2,.8,.3,1) forwards}
+@keyframes inRingA{to{transform:scale(90); opacity:0}}
+@media (prefers-reduced-motion:reduce){ .inTilt{transform:none} .inBeams i,.inOrbit,.inRays{animation-duration:120s} }

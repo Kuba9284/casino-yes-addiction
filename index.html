@@ -1306,6 +1306,22 @@ body.clOn .pspark{z-index:141} body.clOn .cticker{z-index:142} body.clOn .clip{z
 #clWin,.clReels{box-sizing:border-box}
 #clLever{left:calc(100% - 4px)}
 #clSlot .csL{white-space:nowrap; font-size:8px; letter-spacing:.2em}
+/* ---------- every lobby game is a square tile, three rows of two ---------- */
+.games{width:min(440px,100%,max(250px,calc((100dvh - 335px)/1.5)))}
+.gtile,.gtile.gwide{grid-column:auto!important; aspect-ratio:1!important; display:grid!important; justify-items:center; align-content:center; text-align:center!important; gap:3px; padding:8px 8px 10px!important; flex-direction:column}
+.gtile.gwide .gart{margin:0; height:clamp(44px,12vw,64px)} .gtile.gwide .gart svg{width:auto!important; height:100%!important; max-width:100%}
+.gtile.gwide .gtxt{display:grid; gap:3px; justify-items:center; min-width:0}
+.gtile.gwide .gtxt span{display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; font-size:11px; line-height:1.25}
+.gtile.gwide .gtxt b{font-size:clamp(18px,5vw,24px)}
+@media (max-height:700px){ .gtile.gwide .gtxt span{display:none} .gtile{aspect-ratio:1!important} }
+#welcome{overflow-y:auto; align-content:safe center}
+
+#clLever.drag .clRod{transform:rotateX(var(--lp,0deg)); transition:none}
+#clLever .clRod{transition:transform .18s ease-out}
+#clLever{z-index:4}
+.gtile,.gtile.gwide{overflow:hidden; min-height:0}
+.gtile.gwide .gart,.gtile .gart{height:clamp(36px,10vw,56px)}
+.gtile.gwide .gtxt span{-webkit-line-clamp:2}
 /* ---------- INTRO ---------- */
 #intro{position:fixed; inset:0; z-index:300; overflow:hidden; touch-action:none; overscroll-behavior:none; color:#f6eccb; background:#050304; user-select:none; -webkit-user-select:none; font-family:var(--body,system-ui,sans-serif); transition:opacity .9s ease,transform .9s cubic-bezier(.6,0,.9,.4),filter .9s}
 body.introOn{overflow:hidden}
@@ -1409,6 +1425,60 @@ body.introOn{overflow:hidden}
 @media (min-width:820px){ .inSc{flex-direction:row; gap:6vw; padding-left:12vw; padding-right:12vw; text-align:left} .inTxt{justify-items:start} .inVis{width:auto; flex:0 0 auto} .inHero{width:300px} }
 @media (max-height:640px){ .inVis{min-height:0; transform:scale(.8)} .inSc{gap:8px} }
 @media (prefers-reduced-motion:reduce){ .inDust i,.inFloat,.inStrip,.inCard,.inWheel,.inBall,.inMega i,.inBigCoin,.inLever{animation-duration:12s} }
+/* ---------- immersion pass ---------- */
+.inScenes{perspective:1100px}
+.inSc{transform:translateY(14vh) scale(1.08) rotateX(-10deg)} .inSc.before{transform:translateY(-14vh) scale(.88) rotateX(12deg)}
+.inSc.cur{transform:translateY(var(--dy,0px)) scale(var(--ds,1))}
+.inBeams{position:absolute; left:50%; top:38%; width:170vmax; height:170vmax; margin:-85vmax 0 0 -85vmax; pointer-events:none; transform:rotate(calc(var(--sn,0)*38deg)) translate(calc((var(--mx,.5) - .5)*-40px),calc((var(--my,.5) - .5)*-40px)); transition:transform 1.5s cubic-bezier(.2,.8,.2,1); -webkit-mask:radial-gradient(circle,#000 0,transparent 36%); mask:radial-gradient(circle,#000 0,transparent 36%)}
+.inBeams i{position:absolute; inset:0; background:repeating-conic-gradient(rgba(255,214,120,.2) 0 5deg,transparent 5deg 20deg); animation:inSpinB 70s linear infinite; opacity:.55}
+@keyframes inSpinB{to{transform:rotate(360deg)}}
+.inGlow{position:absolute; inset:0; pointer-events:none; background:radial-gradient(300px circle at calc(var(--mx,.5)*100%) calc(var(--my,.5)*100%),rgba(255,224,140,.17),transparent 70%); transition:background .15s}
+.inDust i.cn{background:radial-gradient(circle at 34% 28%,#fff7c8,#dba52e 60%,#7c4e0c); width:calc(11px*var(--s)); height:calc(11px*var(--s)); animation-name:inUpC}
+@keyframes inUpC{0%{transform:translateY(0) rotateY(0); opacity:0} 15%{opacity:.9} 100%{transform:translateY(-110vh) translateX(-30px) rotateY(900deg); opacity:0}}
+.inTilt{transform:perspective(900px) rotateY(calc((var(--mx,.5) - .5)*16deg)) rotateX(calc((.5 - var(--my,.5))*12deg)); transition:transform .3s ease-out; transform-style:preserve-3d}
+/* letter-by-letter titles */
+.inTxt h2.inSplit{color:#ffdf8a; text-shadow:0 0 22px rgba(255,190,70,.55),0 3px 0 rgba(90,50,0,.6); background:none; -webkit-text-fill-color:#ffdf8a; filter:none}
+.inSplit .w{display:inline-block; white-space:nowrap} .inSplit i{display:inline-block; font-style:inherit; opacity:0; transform:translateY(.7em) rotate(8deg) scale(.6); filter:blur(8px); transition:opacity .2s,transform .2s,filter .2s}
+.inSc.cur .inSplit i{opacity:1; transform:none; filter:none; transition:opacity .6s calc(.35s + var(--k)*.035s),transform .8s calc(.35s + var(--k)*.035s) cubic-bezier(.2,1.5,.3,1),filter .6s calc(.35s + var(--k)*.035s)}
+.inTxt h1{background-image:linear-gradient(105deg,transparent 42%,rgba(255,255,255,.95) 50%,transparent 58%),linear-gradient(#fff6c8,#f0c04e 55%,#a8731a); background-size:260% 100%,100% 100%; background-repeat:no-repeat; animation:inShine 3.6s 1.2s ease-in-out infinite}
+@keyframes inShine{0%{background-position:130% 0,0 0} 55%,100%{background-position:-60% 0,0 0}}
+.inSc.cur h1[data-a]{animation:inShine 3.6s 1.2s ease-in-out infinite}
+/* count-up pill */
+.inStat{display:flex; align-items:baseline; gap:10px; padding:6px 16px; border-radius:99px; background:rgba(0,0,0,.35); box-shadow:inset 0 0 0 1.5px rgba(255,214,120,.4),0 0 24px rgba(255,190,70,.2)}
+.inStat b{font:900 28px/1 var(--display,Georgia,serif); font-variant-numeric:tabular-nums; color:#ffe7a1; text-shadow:0 0 14px rgba(255,200,90,.8)} .inStat span{font:700 10px/1.2 var(--ui,system-ui,sans-serif); letter-spacing:.18em; text-transform:uppercase; color:#e2bb62}
+/* scene change: light sweep, kick of the whole stage */
+.inSweep{position:absolute; inset:-20% -40%; z-index:7; pointer-events:none; opacity:0; background:linear-gradient(100deg,transparent 40%,rgba(255,236,170,.0) 44%,rgba(255,236,170,.55) 50%,rgba(255,236,170,0) 56%,transparent 60%); transform:translateX(-100%)}
+.inSweep.go{animation:inSw .9s cubic-bezier(.4,0,.2,1)} .inSweep.go.rev{animation-direction:reverse}
+@keyframes inSw{0%{opacity:1; transform:translateX(-100%)} 100%{opacity:1; transform:translateX(100%)}}
+#intro.kick .inScenes{animation:inKick .7s cubic-bezier(.2,1.4,.3,1)} @keyframes inKick{0%{transform:scale(1.03)} 100%{transform:none}}
+/* hero extras */
+.inHalo{position:absolute; left:50%; top:50%; width:150%; aspect-ratio:1; margin:-75% 0 0 -75%; border-radius:50%; background:radial-gradient(circle,rgba(255,200,90,.35),transparent 60%); animation:inHalo 3.4s ease-in-out infinite; pointer-events:none}
+@keyframes inHalo{50%{transform:scale(1.18); opacity:.7}}
+.inOrbit{position:absolute; inset:-6%; border-radius:50%; border:1.5px dashed rgba(255,214,120,.4); animation:inRot 24s linear infinite} .inOrbit i{position:absolute; width:12px; height:12px; border-radius:50%; background:#ffd777; box-shadow:0 0 14px #ffc447; left:50%; top:-6px} .inOrbit i:nth-child(2){left:auto; right:-6px; top:50%} .inOrbit i:nth-child(3){left:20%; top:88%}
+/* reels: win state */
+.inReel.mv .inStrip{filter:blur(2px)} .inStrip.rl{animation:none; filter:none}
+.inSlots.hit,.inCab.hit{animation:inHitBox .45s ease-in-out infinite alternate} @keyframes inHitBox{from{box-shadow:0 0 0 2px #2c1d05,0 0 30px rgba(255,200,90,.5),0 14px 30px rgba(0,0,0,.6)} to{box-shadow:0 0 0 2px #fff0b0,0 0 70px 14px rgba(255,220,100,.95),0 14px 30px rgba(0,0,0,.6)}}
+.inSlots.hit .inPayline,.inCab.hit .inPayline{background:#ffe27a; box-shadow:0 0 16px #ffe27a; animation:inLed .2s steps(2) infinite}
+.inWinTag{position:absolute; left:50%; top:50%; z-index:6; transform:translate(-50%,-50%) scale(0); padding:6px 14px; border-radius:10px; font:900 22px/1 var(--display,Georgia,serif); letter-spacing:.08em; color:#fff3b8; background:rgba(20,4,8,.85); border:2px solid #ffd777; box-shadow:0 0 30px rgba(255,200,90,.9); white-space:nowrap; transition:transform .45s cubic-bezier(.2,1.8,.4,1)}
+.inSlots.hit .inWinTag,.inCab.hit .inWinTag{transform:translate(-50%,-50%) scale(1)}
+.inCabWin{position:relative}
+.inLever.pull{animation:inPullL 1s ease-in-out} .inLever{animation:none}
+@keyframes inPullL{0%{transform:rotateX(0)} 30%{transform:rotateX(75deg)} 45%{transform:rotateX(72deg)} 80%{transform:rotateX(-6deg)} 100%{transform:rotateX(0)}}
+/* tables: chips */
+.inChips{position:absolute; left:-30px; bottom:0; width:34px; height:60px} .inChips i{position:absolute; left:0; width:34px; height:10px; border-radius:50%; background:repeating-conic-gradient(#c4232c 0 30deg,#fff 30deg 60deg); box-shadow:0 2px 0 #7a0f16,0 0 0 1.5px #fff inset; bottom:calc(var(--n,0)*8px); opacity:0; animation:inChip 3.4s infinite}
+.inChips i:nth-child(1){--n:0; animation-delay:.2s} .inChips i:nth-child(2){--n:1; animation-delay:.35s} .inChips i:nth-child(3){--n:2; animation-delay:.5s} .inChips i:nth-child(4){--n:3; animation-delay:.65s}
+@keyframes inChip{0%{opacity:0; transform:translateY(-90px)} 10%{opacity:1; transform:translateY(0)} 14%{transform:translateY(-6px)} 18%,88%{opacity:1; transform:none} 100%{opacity:0}}
+.inLane u{position:absolute; left:0; top:13px; height:3px; width:30px; border-radius:2px; background:linear-gradient(90deg,transparent,var(--c)); opacity:.7; animation:inRun ease-in-out infinite}
+/* mega beam */
+.inMegaBeam{position:absolute; inset:0; pointer-events:none; background:linear-gradient(100deg,transparent 40%,rgba(255,255,255,.5) 50%,transparent 60%); mix-blend-mode:overlay; animation:inMB 3s ease-in-out infinite} @keyframes inMB{0%{transform:translateX(-120%)} 60%,100%{transform:translateX(120%)}}
+.inMega{position:relative; overflow:hidden}
+.inMega{animation:inMegaP 4s ease-in-out infinite} @keyframes inMegaP{50%{transform:scale(1.05)}}
+/* cta */
+.inRays{position:absolute; width:150%; aspect-ratio:1; left:50%; top:50%; margin:-75% 0 0 -75%; z-index:-1; background:repeating-conic-gradient(rgba(255,214,120,.22) 0 6deg,transparent 6deg 16deg); animation:inRot 30s linear infinite; -webkit-mask:radial-gradient(circle,#000 0,transparent 60%); mask:radial-gradient(circle,#000 0,transparent 60%)}
+.inVis:has(.inBigCoin){position:relative}
+.inRing{position:absolute; left:50%; top:50%; width:20px; height:20px; margin:-10px; border-radius:50%; border:6px solid #fff0b0; box-shadow:0 0 40px #ffc447,inset 0 0 40px #ffc447; z-index:9; animation:inRingA .9s cubic-bezier(.2,.8,.3,1) forwards}
+@keyframes inRingA{to{transform:scale(90); opacity:0}}
+@media (prefers-reduced-motion:reduce){ .inTilt{transform:none} .inBeams i,.inOrbit,.inRays{animation-duration:120s} }
 
 </style>
 
@@ -4013,11 +4083,12 @@ function clMount(){ if(cl.built) return; cl.built=true; const w=document.createE
   w.innerHTML=`<div id="classic" hidden><div class="clBg"></div><div class="clRays"></div>
    <header class="clH"><div class="clT"><b>CLASSIC 777</b><small>ONE ARM BANDIT</small></div><div class="clS"><span id="clPulls">0</span><small>pulls</small></div><div class="clS"><span id="clWon">$0</span><small>won</small></div><button class="ibtn" id="clExit" type="button" aria-label="Leave">&#x2715;</button></header>
    <div class="clMain"><div class="clRig"><div id="clCab"><div class="clBulbs t"></div><div class="clBulbs b"></div>
+     <div id="clLever" role="button" aria-label="Pull the lever"><div class="clMount"></div><div class="clRod"><div class="clBall"></div></div></div>
      <div id="clSlot" aria-hidden="true"><span class="csL">Insert coin</span><div class="csPlate"><i class="csLed"></i><div class="csBezel"><div class="csSlit"></div></div><b class="csEng">1 coin = 1 pull</b></div><span class="csL r">Insert coin</span><div class="csCoin"></div></div>
      <div id="clWin"><div class="clReels">${[0,1,2].map(i=>`<div class="clReel" data-i="${i}"><div class="clStrip"></div></div>`).join('')}</div><div class="clLine"></div><i class="clArr l"></i><i class="clArr r"></i><div class="clGlass"></div><div class="clAmt" id="clAmt"></div></div>
      <div id="clTray" aria-hidden="true"><div class="ctDish"><div class="ctChute"></div></div></div>
    </div>
-   <div id="clLever" role="button" aria-label="Pull the lever"><div class="clMount"></div><div class="clRod"><div class="clBall"></div></div></div></div></div>
+   </div></div>
    <div class="clPay" id="clPay"></div>
    <div class="mgMsg" id="clMsg">Pick a coin and pull the lever</div>
    <footer class="clF"><div class="mgBal"><small>Balance</small><b class="gbal" id="clBalB"></b></div><div class="clCoins" id="clCoins"></div><button class="chip gold" id="clPull" type="button">PULL</button></footer></div>`;
@@ -4026,7 +4097,7 @@ function clMount(){ if(cl.built) return; cl.built=true; const w=document.createE
   $$('.clReel').forEach((el,i)=>{ const st=$('.clStrip',el), rows=[clRnd(),clRnd(),clRnd()]; st.innerHTML=rows.map(clSym).map(s=>`<div class="clCell">${s}</div>`).join(''); cl.reels[i]={el,st,cur:rows}; });
   $('#clExit').onclick=()=>{ wake(); clClose(); }; $('#clPull').onclick=()=>{ wake(); clPull(); };
   const lv=$('#clLever'); let dy0=null; lv.onpointerdown=e=>{ dy0=e.clientY; try{ lv.setPointerCapture(e.pointerId); }catch(_){} };
-  lv.onpointermove=e=>{ if(dy0!=null&&e.clientY-dy0>38){ dy0=null; wake(); clPull(); } }; lv.onpointerup=lv.onpointercancel=()=>{ if(dy0!=null){ dy0=null; wake(); clPull(); } };
+  lv.onpointermove=e=>{ if(dy0==null||cl.busy) return; const d=Math.max(0,e.clientY-dy0); lv.style.setProperty('--lp',Math.min(70,d*1.8)+'deg'); lv.classList.add('drag'); if(d>38){ dy0=null; lv.classList.remove('drag'); lv.style.removeProperty('--lp'); wake(); clPull(); } }; lv.onpointerup=lv.onpointercancel=()=>{ lv.classList.remove('drag'); lv.style.removeProperty('--lp'); if(dy0!=null){ const was=dy0; dy0=null; wake(); clPull(); } };
   clCoinChips(); }
 function clCoinChips(){ const u=clU(), box=$('#clCoins'); box.innerHTML=''; CL_COINS.forEach((v,i)=>{ const b=document.createElement('button'); b.type='button'; b.className='clChip'+(u.d===i?' on':'')+(state.bal<v?' dim':''); b.innerHTML=`<i></i><span>${plFmtM(v/1000,true)}</span>`; b.onclick=()=>{ if(cl.busy){ Snd.err(); return; } wake(); Snd.click(); u.d=i; save(); clCoinChips(); }; box.appendChild(b); }); const p=$('#clPull'); if(p) p.dataset.cost=fmt(CL_COINS[u.d]); }
 function clPaint(){ const u=clU(); $('#clPulls').textContent=u.pulls.toLocaleString('en-US'); $('#clWon').textContent=clC(cl.won); clCoinChips(); const p=$('#clPull'); p.disabled=cl.busy; p.innerHTML='PULL<small>'+fmt(CL_COINS[u.d])+'</small>'; const g=$('#gClStat'); if(g) g.textContent=u.pulls?u.pulls.toLocaleString('en-US')+' pulls played':'$250,000 a pull'; }
@@ -4060,7 +4131,7 @@ async function clPull(){ if(cl.busy) return; const u=clU(), cost=CL_COINS[u.d];
     await sleep({win:2200,nice:3200,big:5000,super:6800,mega:8200,jackpot:10500}[tier]); $('#clAmt').className='clAmt'; $('#clWin').classList.remove('hit');
   } else { $('#clMsg').textContent='No luck. Pull again'; await sleep(500); }
   cl.busy=false; save(); clPaint(); renderHUD(); if(!cl.active) return; if(!pay) $('#clMsg').textContent='Pull the lever'; else $('#clMsg').textContent='Pull again?'; }
-{ const g=$('.games'); if(g&&!$('#gCl')){ const a=document.createElement('button'); a.className='gtile gwide'; a.id='gCl'; a.innerHTML='<div class="gart"><svg viewBox="0 0 120 70" width="120" height="70"><rect x="2" y="2" width="116" height="66" rx="10" fill="#2a0a12" stroke="#e2bb62" stroke-width="3"/><g transform="translate(8 12) scale(.34)">'+['SEVEN','SEVEN','SEVEN'].map((s,i)=>`<use href="#s-${s}" x="${i*105}" width="100" height="100"/>`).join('')+'</g></svg></div><div class="gtxt"><b>Classic 777</b><span>One arm bandit. Three reels, a real lever, a coin per pull. Brutally expensive, absurdly generous</span><em id="gClStat"></em></div>'; g.appendChild(a); a.onclick=()=>{ if(!window.__olGate(()=>clOpen())) return; clOpen(); }; clPaint&&0; setTimeout(()=>{ const u=clU(); const e=$('#gClStat'); if(e) e.textContent=u.pulls?u.pulls.toLocaleString('en-US')+' pulls played':'$250,000 a pull'; },0); } }
+{ const g=$('.games'); if(g&&!$('#gCl')){ const a=document.createElement('button'); a.className='gtile gwide'; a.id='gCl'; a.innerHTML='<div class="gart"><svg viewBox="0 0 120 70" width="120" height="70"><rect x="2" y="2" width="116" height="66" rx="10" fill="#2a0a12" stroke="#e2bb62" stroke-width="3"/><g transform="translate(8 12) scale(.34)">'+['SEVEN','SEVEN','SEVEN'].map((s,i)=>`<use href="#s-${s}" x="${i*105}" width="100" height="100"/>`).join('')+'</g></svg></div><div class="gtxt"><b>Classic 777</b><span>One arm bandit. A real lever, a coin per pull. Brutally expensive, absurdly generous</span><em id="gClStat"></em></div>'; g.appendChild(a); a.onclick=()=>{ if(!window.__olGate(()=>clOpen())) return; clOpen(); }; clPaint&&0; setTimeout(()=>{ const u=clU(); const e=$('#gClStat'); if(e) e.textContent=u.pulls?u.pulls.toLocaleString('en-US')+' pulls played':'$250,000 a pull'; },0); } }
 window.CLK={eval:clEval,open:clOpen,pull:clPull,state:cl,rnd:clRnd};
 /* ============================== INTRO (scroll-driven landing) ============================== */
 /* A full-screen story shown before the welcome screen. The wheel / swipe / arrow keys do not scroll, they change the scene.
@@ -4068,58 +4139,86 @@ window.CLK={eval:clEval,open:clOpen,pull:clPull,state:cl,rnd:clRnd};
 (function introInit(){
   const skip=(navigator.webdriver&&location.hash!=='#intro')||location.hash==='#nointro'; if(skip||document.getElementById('intro')) return;
   const sym=n=>`<svg viewBox="0 0 100 100" aria-hidden="true"><use href="#s-${n}"/></svg>`;
-  const SYMS=['SEVEN','DIAMOND','BELL','BAR','LEMON','CHERRY','PLUM'];
-  const strip=(o)=>{ const a=[]; for(let i=0;i<7;i++) a.push(SYMS[(i*3+o)%7]); return a.concat(a).map(s=>`<b>${sym(s)}</b>`).join(''); };
+  const SYMS=['SEVEN','DIAMOND','BELL','BAR','LEMON','CHERRY','PLUM'], rnd=a=>a[Math.floor(Math.random()*a.length)];
+  const cell=s=>`<b>${sym(s)}</b>`;
+  const strip=(o)=>{ const a=[]; for(let i=0;i<7;i++) a.push(SYMS[(i*3+o)%7]); return a.concat(a).map(cell).join(''); };
   const wheelBg=(()=>{ const red=new Set([1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36]); const seg=360/37; let g=['#0b7a3a 0 '+seg+'deg']; for(let i=1;i<37;i++) g.push((red.has(i)?'#c4232c':'#14100c')+' '+(i*seg)+'deg '+((i+1)*seg)+'deg'); return 'conic-gradient('+g.join(',')+')'; })();
-  const lanes=[['#ff8a5c',3.6],['#7bd0ff',3.1],['#c79cff',3.9],['#ffd45e',3.3]].map((l,i)=>`<div class="inLane"><i style="--c:${l[0]};animation-duration:${l[1]}s;animation-delay:-${i*.7}s">&#x1F408;</i></div>`).join('');
-  const cells=Array.from({length:520},(_,i)=>`<i style="--d:${(Math.random()*3).toFixed(2)}s;--h:${[48,48,48,330,200,12,285,160][Math.floor(Math.random()*8)]}"></i>`).join('');
+  const lanes=[['#ff8a5c',3.6],['#7bd0ff',3.1],['#c79cff',3.9],['#ffd45e',3.3]].map((l,i)=>`<div class="inLane"><i style="--c:${l[0]};animation-duration:${l[1]}s;animation-delay:-${i*.7}s">&#x1F408;</i><u style="--c:${l[0]};animation-duration:${l[1]}s;animation-delay:-${i*.7}s"></u></div>`).join('');
+  const cells=Array.from({length:520},(_,i)=>{ const c=i%20, r=Math.floor(i/20); return `<i style="--d:${((c+r)*.07).toFixed(2)}s;--h:${[48,48,48,330,200,12,285,160][Math.floor(Math.random()*8)]}"></i>`; }).join('');
+  const split=t=>{ let k=0; return t.split(' ').map(w=>`<span class="w">${[...w].map(ch=>`<i style="--k:${k++}">${ch}</i>`).join('')}</span>`).join(' '); };
   const SC=[
    {t:'Play-money casino',h:'99G1C',p:'Slots, tables, cats, plinko and a few machines that should not exist. Every dollar is pretend. The thrill is not.',hero:1,
-    v:`<div class="inHero"><div class="inFloat a">${sym('SEVEN')}</div><div class="inFloat b">${sym('DIAMOND')}</div><div class="inFloat c">${sym('SEVEN')}</div><div class="inFloat d">${sym('BELL')}</div><div class="inFloat e">${sym('CHERRY')}</div><div class="inCoin"></div></div>`},
-   {t:'Slots',h:'Five reels. Twenty lines.',p:'Wilds, scatters, free spins, a lucky wheel and a five tier progressive jackpot. Every spin starts with a coin in the slot and a big win ends in a tray full of them.',
-    v:`<div class="inSlots">${[0,1,2,3,4].map(i=>`<div class="inReel"><div class="inStrip" style="animation-duration:${1.1+i*.28}s">${strip(i*2)}</div></div>`).join('')}<div class="inPayline"></div></div>`},
-   {t:'Blackjack and roulette',h:'Take a seat',p:'Blackjack with splits, doubles, insurance and surrender. European roulette with the full table, a real wheel and a ball you can watch settle.',
-    v:`<div class="inTables"><div class="inCards"><div class="inCard c1"><b>A</b><span>&spades;</span></div><div class="inCard c2 red"><b>K</b><span>&hearts;</span></div><div class="inBadge">21</div></div><div class="inWheel" style="background:${wheelBg}"><i class="inBall"></i><u></u></div></div>`},
-   {t:'Cats and plinko',h:'Back a cat. Drop a ball.',p:'Pick your cat and watch the race unfold. Or let a ball fall through the pegs and hope it lands on the big multipliers.',
+    v:`<div class="inHero"><div class="inHalo"></div><div class="inOrbit"><i></i><i></i><i></i></div><div class="inFloat a">${sym('SEVEN')}</div><div class="inFloat b">${sym('DIAMOND')}</div><div class="inFloat c">${sym('SEVEN')}</div><div class="inFloat d">${sym('BELL')}</div><div class="inFloat e">${sym('CHERRY')}</div><div class="inCoin"></div></div>`},
+   {t:'Slots',h:'Five reels. Twenty lines.',p:'Wilds, scatters, free spins, a lucky wheel and a five tier progressive jackpot. Every spin starts with a coin in the slot and a big win ends in a tray full of them.',stat:[20,'','paylines on every spin'],
+    v:`<div class="inSlots" id="inS1">${[0,1,2,3,4].map(()=>`<div class="inReel"><div class="inStrip rl"></div></div>`).join('')}<div class="inPayline"></div><div class="inWinTag">BIG WIN</div></div>`},
+   {t:'Blackjack and roulette',h:'Take a seat',p:'Blackjack with splits, doubles, insurance and surrender. European roulette with the full table, a real wheel and a ball you can watch settle.',stat:[37,'','pockets on the wheel'],
+    v:`<div class="inTables"><div class="inCards"><div class="inCard c1"><b>A</b><span>&spades;</span></div><div class="inCard c2 red"><b>K</b><span>&hearts;</span></div><div class="inBadge">21</div><div class="inChips"><i></i><i></i><i></i><i></i></div></div><div class="inWheel" style="background:${wheelBg}"><i class="inBall"></i><u></u></div></div>`},
+   {t:'Cats and plinko',h:'Back a cat. Drop a ball.',p:'Pick your cat and watch the race unfold. Or let a ball fall through the pegs and hope it lands on the big multipliers.',stat:[6,'','cats on the track'],
     v:`<div class="inTables"><div class="inTrack">${lanes}<div class="inFinish"></div></div><div class="inPlinko" id="inPl"></div></div>`},
-   {t:'Classic 777',h:'Pull the lever',p:'One coin, one pull, three reels. It costs a fortune and pays like one: three sevens return 7,777 times your coin.',
-    v:`<div class="inCab"><div class="inCabWin">${[0,1,2].map(i=>`<div class="inReel s"><div class="inStrip" style="animation-duration:${.9+i*.22}s">${strip(i*3+1)}</div></div>`).join('')}</div><div class="inLever"><i></i></div><div class="inSlotPlate"></div></div>`},
-   {t:'The mega machine',h:'520 symbols per spin',p:'A twenty reel by twenty six row monster, handed out as a gift. Chains pay from the first reel and a single spin can change everything.',
-    v:`<div class="inMega">${cells}</div>`},
+   {t:'Classic 777',h:'Pull the lever',p:'One coin, one pull, three reels. It costs a fortune and pays like one: three sevens return 7,777 times your coin.',stat:[7777,'x','paid for three sevens'],
+    v:`<div class="inCab" id="inS4"><div class="inCabWin">${[0,1,2].map(()=>`<div class="inReel s"><div class="inStrip rl"></div></div>`).join('')}<div class="inPayline"></div></div><div class="inLever"><i></i></div><div class="inSlotPlate"></div><div class="inWinTag">JACKPOT</div></div>`},
+   {t:'The mega machine',h:'520 symbols per spin',p:'A twenty reel by twenty six row monster, handed out as a gift. Chains pay from the first reel and a single spin can change everything.',stat:[520,'','symbols in play'],
+    v:`<div class="inMega">${cells}<div class="inMegaBeam"></div></div>`},
    {t:'Ready?',h:'The house is open',p:'Everything is play money and the bankroll is generous. Climb the leaderboard, chase the jackpots, and never pay a cent.',cta:1,
-    v:`<div class="inBigCoin"><b>$</b></div>`}
+    v:`<div class="inBigCoin"><b>$</b></div><div class="inRays"></div>`}
   ];
-  const ov=document.createElement('div'); ov.id='intro'; ov.setAttribute('role','dialog'); ov.setAttribute('aria-label','Welcome to 99G1C');
-  ov.innerHTML=`<div class="inBg"></div><div class="inDust">${Array.from({length:22},(_,i)=>`<i style="left:${(i*37)%100}%;animation-duration:${6+(i%7)*1.7}s;animation-delay:-${(i*1.3)%9}s;--s:${.4+(i%5)*.25}"></i>`).join('')}</div>
+  const touch=matchMedia('(pointer:coarse)').matches;
+  const ov=document.createElement('div'); ov.id='intro'; ov.setAttribute('role','dialog'); ov.setAttribute('aria-label','Welcome to 99G1C'); ov.dataset.s=0; ov.style.setProperty('--sn',0);
+  ov.innerHTML=`<div class="inBg"></div><div class="inBeams"><i></i></div><div class="inGlow"></div><div class="inDust">${Array.from({length:26},(_,i)=>`<i class="${i%5===0?'cn':''}" style="left:${(i*37)%100}%;animation-duration:${6+(i%7)*1.7}s;animation-delay:-${(i*1.3)%9}s;--s:${.4+(i%5)*.25}"></i>`).join('')}</div>
    <header class="inH"><div class="inLogo">99G1C</div><button type="button" class="inEnter" id="inEnterTop">Enter the casino <span>&rarr;</span></button></header>
-   <div class="inScenes">${SC.map((s,i)=>`<section class="inSc${i===0?' cur':' after'}" data-i="${i}"><div class="inVis" data-a style="--i:0">${s.v}</div><div class="inTxt"><small data-a style="--i:1">${String(i+1).padStart(2,'0')} / ${String(SC.length).padStart(2,'0')} &middot; ${s.t}</small>${s.hero?`<h1 data-a style="--i:2">${s.h}</h1>`:`<h2 data-a style="--i:2">${s.h}</h2>`}<p data-a style="--i:3">${s.p}</p>${s.cta?`<button type="button" class="inEnter big" data-a style="--i:4" id="inEnterBig">Enter the casino <span>&rarr;</span></button>`:''}</div></section>`).join('')}</div>
+   <div class="inScenes">${SC.map((s,i)=>`<section class="inSc${i===0?' cur':' after'}" data-i="${i}"><div class="inVis" data-a style="--i:0"><div class="inTilt">${s.v}</div></div><div class="inTxt"><small data-a style="--i:1">${String(i+1).padStart(2,'0')} / ${String(SC.length).padStart(2,'0')} &middot; ${s.t}</small>${s.hero?`<h1 data-a style="--i:2">${s.h}</h1>`:`<h2 class="inSplit">${split(s.h)}</h2>`}${s.stat?`<div class="inStat" data-a style="--i:3"><b data-n="${s.stat[0]}" data-x="${s.stat[1]}">0</b><span>${s.stat[2]}</span></div>`:''}<p data-a style="--i:4">${s.p}</p>${s.cta?`<button type="button" class="inEnter big" data-a style="--i:5" id="inEnterBig">Enter the casino <span>&rarr;</span></button>`:''}</div></section>`).join('')}</div>
    <nav class="inDots" aria-label="Scenes">${SC.map((s,i)=>`<button type="button" data-i="${i}" aria-label="${s.t}" class="${i===0?'on':''}"></button>`).join('')}</nav>
-   <div class="inHint" id="inHint"><span>Scroll</span><i></i></div><div class="inProg"><b id="inProg"></b></div>`;
+   <div class="inSweep"></div><div class="inHint" id="inHint"><span>${touch?'Swipe':'Scroll'}</span><i></i></div><div class="inProg"><b id="inProg"></b></div>`;
   document.body.appendChild(ov); document.body.classList.add('introOn');
-  /* plinko: pegs + dropping balls */
   const pl=ov.querySelector('#inPl'); { let h=''; for(let r=0;r<7;r++){ for(let c=0;c<=r+1;c++) h+=`<i class="pg" style="left:${50+(c-(r+1)/2)*15}%;top:${12+r*11.5}%"></i>`; } pl.innerHTML=h; }
-  const scenes=[...ov.querySelectorAll('.inSc')], dots=[...ov.querySelectorAll('.inDots button')], N=scenes.length; let cur=0, unlock=0, ended=false;
-  const snd=f=>{ try{ if(typeof Snd!=='undefined'&&!ended) Snd[f](); }catch(_){} };
+  const scenes=[...ov.querySelectorAll('.inSc')], dots=[...ov.querySelectorAll('.inDots button')], N=scenes.length, sweep=ov.querySelector('.inSweep');
+  let cur=0, unlock=0, ended=false; const tok=new Array(N).fill(0), timers=new Set();
+  const later=(f,ms)=>{ const t=setTimeout(()=>{ timers.delete(t); if(!ended) f(); },ms); timers.add(t); return t; };
+  const snd=(f,...a)=>{ try{ if(typeof Snd!=='undefined'&&!ended) Snd[f](...a); }catch(_){} };
+  const burst=(x,y,n,spread)=>{ for(let i=0;i<n;i++){ const c=document.createElement('i'); c.className='inSpark'; c.style.cssText=`left:${x}%;top:${y}%;--x:${(Math.random()-.5)*spread}vw;--y:${-Math.random()*spread*.9-6}vh;animation-delay:${i*18}ms`; ov.appendChild(c); setTimeout(()=>c.remove(),1400); } };
+  /* count-up numbers */
+  function countUp(sc){ const b=sc.querySelector('.inStat b'); if(!b) return; const n=+b.dataset.n, x=b.dataset.x||'', t0=performance.now()+500, D=1500; cancelAnimationFrame(b._r); b.textContent='0'+x; const f=()=>{ const k=Math.max(0,Math.min(1,(performance.now()-t0)/D)); b.textContent=Math.round(n*(1-Math.pow(1-k,4))).toLocaleString('en-US')+x; if(k<1&&!ended) b._r=requestAnimationFrame(f); }; b._r=requestAnimationFrame(f); }
+  /* reel loops: spin, land on the final symbols with a slight overshoot, flash, repeat */
+  function reelLoop(idx,root,finals,gap,winCb,pre){ const my=++tok[idx]; const reels=[...root.querySelectorAll('.inStrip.rl')]; const alive=()=>tok[idx]===my&&cur===idx&&!ended;
+    const round=()=>{ if(!alive()) return; root.classList.remove('hit'); pre&&pre();
+      reels.forEach((st,i)=>{ const L=16+i*5, list=[]; for(let k=0;k<L;k++) list.push(rnd(SYMS)); list.push(rnd(SYMS),finals[i],rnd(SYMS)); st.innerHTML=list.map(cell).join(''); const end=-(list.length-3)/list.length*100; const rm=st.closest('.inReel'); rm.classList.add('mv');
+        const a=st.animate([{transform:'translateY(0)'},{transform:`translateY(${end-2.2}%)`,offset:.93},{transform:`translateY(${end}%)`}],{duration:1500+i*430,easing:'cubic-bezier(.3,.05,.25,1)',fill:'forwards',delay:i*60}); setTimeout(()=>rm.classList.remove('mv'),1200+i*430);
+        setTimeout(()=>{ if(alive()) snd('tone',140,.12,'sine',.18); },1560+i*430+60); });
+      const T=1500+(reels.length-1)*430+120; later(()=>{ if(!alive()) return; root.classList.add('hit'); winCb&&winCb(); },T); later(round,T+gap); };
+    round(); }
+  function startScene(i){ const sc=scenes[i]; countUp(sc);
+    if(i===1) reelLoop(1,ov.querySelector('#inS1'),['SEVEN','SEVEN','SEVEN','SEVEN','SEVEN'],2300,()=>{ burst(50,48,16,70); snd('chaching',true); try{ Hap.go([20,40]); }catch(_){} });
+    if(i===4){ const lv=ov.querySelector('.inLever'); reelLoop(4,ov.querySelector('#inS4'),['SEVEN','SEVEN','SEVEN'],2500,()=>{ burst(50,48,22,90); snd('chaching',true); try{ Hap.go([24,40,24]); }catch(_){} },()=>{ lv.classList.remove('pull'); void lv.offsetWidth; lv.classList.add('pull'); snd('tone',90,.25,'sawtooth',.12); }); }
+    if(i===6){ burst(50,45,30,120); [523,659,784,1047,1319].forEach((f,k)=>setTimeout(()=>snd('tone',f,.35,'triangle',.05),k*90)); }
+  }
   function ball(){ if(cur!==3||ended||document.hidden) return; const b=document.createElement('i'); b.className='pb'; pl.appendChild(b); let x=50, k=[{left:'50%',top:'-4%'}]; for(let r=0;r<7;r++){ x+=(Math.random()<.5?-1:1)*7.5; x=Math.max(14,Math.min(86,x)); k.push({left:x+'%',top:(12+r*11.5+6)+'%'}); } k.push({left:x+'%',top:'104%'}); const a=b.animate(k.map((f,i)=>Object.assign(f,{offset:i/(k.length-1)})),{duration:2300,easing:'linear'}); a.onfinish=()=>b.remove(); }
   const tm=setInterval(ball,650);
-  function go(n,fromUser){ n=Math.max(0,Math.min(N-1,n)); if(n===cur||ended) return; cur=n; scenes.forEach((s,i)=>{ s.classList.toggle('cur',i===n); s.classList.toggle('before',i<n); s.classList.toggle('after',i>n); s.style.removeProperty('--dy'); }); dots.forEach((d,i)=>d.classList.toggle('on',i===n)); ov.querySelector('#inProg').style.transform='scaleX('+((n+1)/N)+')'; ov.classList.toggle('last',n===N-1); ov.dataset.s=n; snd('whoosh'); try{ Hap.go(12); }catch(_){} }
+  function go(n){ n=Math.max(0,Math.min(N-1,n)); if(n===cur||ended) return; const dir=n>cur?1:-1; tok[cur]++; cur=n; scenes.forEach((s,i)=>{ s.classList.toggle('cur',i===n); s.classList.toggle('before',i<n); s.classList.toggle('after',i>n); s.style.removeProperty('--dy'); });
+    dots.forEach((d,i)=>d.classList.toggle('on',i===n)); ov.querySelector('#inProg').style.transform='scaleX('+((n+1)/N)+')'; ov.classList.toggle('last',n===N-1); ov.dataset.s=n; ov.style.setProperty('--sn',n);
+    sweep.className='inSweep'; void sweep.offsetWidth; sweep.className='inSweep go'+(dir>0?'':' rev'); ov.classList.remove('kick'); void ov.offsetWidth; ov.classList.add('kick');
+    burst(50,50,8,50); snd('whoosh'); snd('tone',520+n*80,.16,'sine',.045); snd('tone',780+n*120,.28,'triangle',.028); try{ Hap.go(12); }catch(_){}
+    later(()=>startScene(n),420); }
   ov.querySelector('#inProg').style.transform='scaleX('+(1/N)+')';
-  const step=d=>{ const now=performance.now(); if(now<unlock) return; unlock=now+900; go(cur+d,true); };
-  ov.addEventListener('wheel',e=>{ e.preventDefault(); const now=performance.now(); if(now<unlock){ if(Math.abs(e.deltaY)>2) unlock=Math.max(unlock,now+140); return; } if(Math.abs(e.deltaY)<6) return; step(e.deltaY>0?1:-1); unlock=Math.max(unlock,now+900); },{passive:false});
-  let ty=null, dy=0; ov.addEventListener('touchstart',e=>{ if(e.target.closest('button')) return; ty=e.touches[0].clientY; dy=0; },{passive:true});
-  ov.addEventListener('touchmove',e=>{ if(ty==null) return; e.preventDefault(); dy=e.touches[0].clientY-ty; const s=scenes[cur]; s.classList.add('drag'); s.style.setProperty('--dy',Math.max(-70,Math.min(70,dy*.35))+'px'); },{passive:false});
-  const tEnd=()=>{ if(ty==null) return; const s=scenes[cur]; s.classList.remove('drag'); s.style.removeProperty('--dy'); const d=dy; ty=null; if(Math.abs(d)>38) step(d<0?1:-1); try{ if(typeof Snd!=='undefined') Snd.init(); }catch(_){} };
+  const step=d=>{ const now=performance.now(); if(now<unlock) return; unlock=now+950; go(cur+d); };
+  ov.addEventListener('wheel',e=>{ e.preventDefault(); const now=performance.now(); if(now<unlock){ if(Math.abs(e.deltaY)>2) unlock=Math.max(unlock,now+140); return; } if(Math.abs(e.deltaY)<6) return; step(e.deltaY>0?1:-1); unlock=Math.max(unlock,now+950); },{passive:false});
+  /* pointer parallax: the visual tilts, the beams and glow follow the finger or mouse */
+  let raf=0, px=.5, py=.5; const par=(x,y)=>{ px=x/innerWidth; py=y/innerHeight; if(!raf) raf=requestAnimationFrame(()=>{ raf=0; ov.style.setProperty('--mx',px.toFixed(3)); ov.style.setProperty('--my',py.toFixed(3)); }); };
+  ov.addEventListener('pointermove',e=>{ if(e.pointerType==='mouse') par(e.clientX,e.clientY); });
+  let ty=null, dy=0; ov.addEventListener('touchstart',e=>{ if(e.target.closest('button')) return; ty=e.touches[0].clientY; dy=0; par(e.touches[0].clientX,ty); try{ Snd.init(); }catch(_){} },{passive:true});
+  ov.addEventListener('touchmove',e=>{ if(ty==null) return; e.preventDefault(); dy=e.touches[0].clientY-ty; par(e.touches[0].clientX,e.touches[0].clientY); const s=scenes[cur]; s.classList.add('drag'); s.style.setProperty('--dy',Math.max(-80,Math.min(80,dy*.4))+'px'); s.style.setProperty('--ds',(1-Math.min(.06,Math.abs(dy)/2400)).toFixed(3)); },{passive:false});
+  const tEnd=()=>{ if(ty==null) return; const s=scenes[cur]; s.classList.remove('drag'); s.style.removeProperty('--dy'); s.style.removeProperty('--ds'); const d=dy; ty=null; par(innerWidth/2,innerHeight/2); if(Math.abs(d)>38) step(d<0?1:-1); };
   ov.addEventListener('touchend',tEnd); ov.addEventListener('touchcancel',tEnd);
-  let mdy=null; ov.addEventListener('mousedown',e=>{ if(e.target.closest('button')) return; mdy=e.clientY; }); window.addEventListener('mouseup',e=>{ if(mdy==null) return; const d=e.clientY-mdy; mdy=null; if(Math.abs(d)>50) step(d<0?1:-1); });
-  const key=e=>{ if(ended) return; if(['ArrowDown','PageDown',' ','ArrowRight'].includes(e.key)){ e.preventDefault(); step(1); } else if(['ArrowUp','PageUp','ArrowLeft'].includes(e.key)){ e.preventDefault(); step(-1); } else if(e.key==='Home') go(0); else if(e.key==='End') go(N-1); else if(e.key==='Enter'&&!e.target.closest('button')){ enter(); } };
+  let mdy=null; ov.addEventListener('mousedown',e=>{ if(e.target.closest('button')) return; mdy=e.clientY; try{ Snd.init(); }catch(_){} }); window.addEventListener('mouseup',e=>{ if(mdy==null) return; const d=e.clientY-mdy; mdy=null; if(Math.abs(d)>50) step(d<0?1:-1); });
+  const key=e=>{ if(ended) return; try{ Snd.init(); }catch(_){} if(['ArrowDown','PageDown',' ','ArrowRight'].includes(e.key)){ e.preventDefault(); step(1); } else if(['ArrowUp','PageUp','ArrowLeft'].includes(e.key)){ e.preventDefault(); step(-1); } else if(e.key==='Home') go(0); else if(e.key==='End') go(N-1); else if(e.key==='Enter'&&!e.target.closest('button')){ enter(); } };
   document.addEventListener('keydown',key);
-  dots.forEach(d=>d.onclick=()=>{ unlock=performance.now()+700; go(+d.dataset.i,true); });
-  function enter(){ if(ended) return; ended=true; clearInterval(tm); document.removeEventListener('keydown',key); try{ Snd.init(); Snd.click(); Snd.chaching&&Snd.chaching(false); Hap.go([18,30,18]); }catch(_){}
-    const r=ov.querySelector('.inEnter.big')?.getBoundingClientRect(); ov.classList.add('leaving');
-    for(let i=0;i<18;i++){ const c=document.createElement('i'); c.className='inSpark'; c.style.cssText='left:'+(50+(Math.random()-.5)*20)+'%;top:'+(50+(Math.random()-.5)*10)+'%;--x:'+((Math.random()-.5)*160)+'vw;--y:'+((Math.random()-.5)*120)+'vh;animation-delay:'+(i*12)+'ms'; ov.appendChild(c); }
-    setTimeout(()=>{ ov.remove(); document.body.classList.remove('introOn'); },950); }
+  dots.forEach(d=>d.onclick=()=>{ unlock=performance.now()+700; go(+d.dataset.i); });
+  function enter(){ if(ended) return; try{ Snd.init(); Snd.click(); Snd.chaching&&Snd.chaching(true); Snd.whoosh&&Snd.whoosh(); Hap.go([18,30,18]); }catch(_){}
+    ended=true; clearInterval(tm); timers.forEach(clearTimeout); document.removeEventListener('keydown',key); ov.classList.add('leaving');
+    const ring=document.createElement('div'); ring.className='inRing'; ov.appendChild(ring);
+    for(let i=0;i<28;i++){ const c=document.createElement('i'); c.className='inSpark'; c.style.cssText='left:'+(50+(Math.random()-.5)*20)+'%;top:'+(50+(Math.random()-.5)*10)+'%;--x:'+((Math.random()-.5)*160)+'vw;--y:'+((Math.random()-.5)*120)+'vh;animation-delay:'+(i*10)+'ms'; ov.appendChild(c); }
+    setTimeout(()=>{ ov.remove(); document.body.classList.remove('introOn'); },1050); }
   ov.querySelectorAll('.inEnter').forEach(b=>b.onclick=e=>{ e.stopPropagation(); enter(); });
-  window.__introEnter=enter;
+  window.__introEnter=enter; later(()=>startScene(0),500);
 })();
 
 /* ============================== ONLINE (experimental) ============================== */

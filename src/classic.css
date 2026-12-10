@@ -98,3 +98,19 @@ body.clOn .pspark{z-index:141} body.clOn .cticker{z-index:142} body.clOn .clip{z
 #clWin,.clReels{box-sizing:border-box}
 #clLever{left:calc(100% - 4px)}
 #clSlot .csL{white-space:nowrap; font-size:8px; letter-spacing:.2em}
+/* ---------- every lobby game is a square tile, three rows of two ---------- */
+.games{width:min(440px,100%,max(250px,calc((100dvh - 335px)/1.5)))}
+.gtile,.gtile.gwide{grid-column:auto!important; aspect-ratio:1!important; display:grid!important; justify-items:center; align-content:center; text-align:center!important; gap:3px; padding:8px 8px 10px!important; flex-direction:column}
+.gtile.gwide .gart{margin:0; height:clamp(44px,12vw,64px)} .gtile.gwide .gart svg{width:auto!important; height:100%!important; max-width:100%}
+.gtile.gwide .gtxt{display:grid; gap:3px; justify-items:center; min-width:0}
+.gtile.gwide .gtxt span{display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; font-size:11px; line-height:1.25}
+.gtile.gwide .gtxt b{font-size:clamp(18px,5vw,24px)}
+@media (max-height:700px){ .gtile.gwide .gtxt span{display:none} .gtile{aspect-ratio:1!important} }
+#welcome{overflow-y:auto; align-content:safe center}
+
+#clLever.drag .clRod{transform:rotateX(var(--lp,0deg)); transition:none}
+#clLever .clRod{transition:transform .18s ease-out}
+#clLever{z-index:4}
+.gtile,.gtile.gwide{overflow:hidden; min-height:0}
+.gtile.gwide .gart,.gtile .gart{height:clamp(36px,10vw,56px)}
+.gtile.gwide .gtxt span{-webkit-line-clamp:2}
