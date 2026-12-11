@@ -155,3 +155,62 @@ body.introOn{overflow:hidden}
 .inRing{position:absolute; left:50%; top:50%; width:20px; height:20px; margin:-10px; border-radius:50%; border:6px solid #fff0b0; box-shadow:0 0 40px #ffc447,inset 0 0 40px #ffc447; z-index:9; animation:inRingA .9s cubic-bezier(.2,.8,.3,1) forwards}
 @keyframes inRingA{to{transform:scale(90); opacity:0}}
 @media (prefers-reduced-motion:reduce){ .inTilt{transform:none} .inBeams i,.inOrbit,.inRays{animation-duration:120s} }
+/* ---------- second immersion pass: depth layers, marquee, wipes, new scenes ---------- */
+.inLayers{position:absolute; inset:0; pointer-events:none; overflow:hidden}
+.inLayers i{position:absolute; width:var(--sz); opacity:.14; filter:blur(var(--b)) saturate(1.2); transform:translate(calc((var(--mx,.5) - .5)*var(--z)*-1px),calc((var(--my,.5) - .5)*var(--z)*-1px)); transition:transform .5s ease-out}
+.inLayers i svg{display:block; width:100%; animation:inLy 9s ease-in-out infinite; animation-delay:inherit}
+@keyframes inLy{0%,100%{transform:translateY(0) rotate(-6deg)} 50%{transform:translateY(-18px) rotate(8deg)}}
+.inMarq{position:absolute; left:0; right:0; height:8px; z-index:6; pointer-events:none; background:radial-gradient(circle,#ffe9a8 0 2px,#ffb12a 2.6px,transparent 4px) 0 0/24px 8px repeat-x; filter:drop-shadow(0 0 4px #ffc447); animation:inBlink .9s steps(2) infinite}
+.inMarq::after{content:''; position:absolute; inset:0; background:inherit; background-position:12px 0; animation:inBlink .9s steps(2) infinite reverse}
+.inMarq.t{top:4px} .inMarq.b{bottom:2px}
+@keyframes inBlink{50%{opacity:.3}}
+.inWipe{position:absolute; inset:0; z-index:8; pointer-events:none; display:flex}
+.inWipe i{flex:1; transform:scaleY(0); transform-origin:50% 0; background:linear-gradient(#1b0610,#4d0710 50%,#1b0610); box-shadow:inset 0 0 0 1px rgba(255,214,120,.35),0 0 20px rgba(255,190,70,.4)}
+.inWipe.go i{animation:inWp .85s cubic-bezier(.6,0,.3,1) var(--d) both}
+@keyframes inWp{0%{transform:scaleY(0); transform-origin:50% 0} 42%{transform:scaleY(1); transform-origin:50% 0} 43%{transform:scaleY(1); transform-origin:50% 100%} 100%{transform:scaleY(0); transform-origin:50% 100%}}
+/* paragraphs reveal word by word */
+.inTxt p.inSplitP{margin:0; font:500 15px/1.55 var(--body,system-ui,sans-serif); color:#d9cfae}
+.inSplitP .pw{display:inline-block; opacity:0; transform:translateY(.6em); filter:blur(5px); transition:opacity .2s,transform .2s,filter .2s}
+.inSc.cur .inSplitP .pw{opacity:1; transform:none; filter:none; transition:opacity .5s calc(.6s + var(--k)*.022s),transform .6s calc(.6s + var(--k)*.022s) cubic-bezier(.2,1.2,.3,1),filter .5s calc(.6s + var(--k)*.022s)}
+/* tap ripple and pointer trail */
+.inRip{position:absolute; width:14px; height:14px; margin:-7px; border-radius:50%; border:2.5px solid #ffe27a; box-shadow:0 0 14px #ffc447; z-index:9; pointer-events:none; animation:inRipA .8s ease-out forwards}
+@keyframes inRipA{to{transform:scale(9); opacity:0}}
+.inTrail{position:absolute; width:7px; height:7px; margin:-3.5px; border-radius:50%; background:radial-gradient(circle,#fff6c4,#ffb12a); box-shadow:0 0 10px #ffc447; z-index:9; pointer-events:none; animation:inTrA .7s ease-out forwards}
+@keyframes inTrA{to{transform:translate(var(--x),var(--y)) scale(.1); opacity:0}}
+.inHint.nudge{animation:inNudge 1.1s ease-in-out infinite} .inHint.nudge span{color:#fff3b8; text-shadow:0 0 10px #ffc447}
+@keyframes inNudge{0%,100%{transform:translateY(0)} 50%{transform:translateY(-12px)}}
+/* lucky wheel + jackpots */
+.inLuck{display:flex; gap:16px; align-items:center; justify-content:center; flex-wrap:wrap}
+.inLw{position:relative; width:min(40vw,156px); aspect-ratio:1}
+.inLwDisc{position:absolute; inset:0; border-radius:50%; box-shadow:0 0 0 5px #6b4a10,0 0 0 8px #e2bb62,0 10px 28px rgba(0,0,0,.6); will-change:transform}
+.inLwDisc::after{content:''; position:absolute; inset:0; border-radius:50%; background:repeating-conic-gradient(rgba(0,0,0,.55) 0 1deg,transparent 1deg 30deg); -webkit-mask:radial-gradient(circle,transparent 30%,#000 31%); mask:radial-gradient(circle,transparent 30%,#000 31%)}
+.inLwHub{position:absolute; inset:34%; border-radius:50%; display:grid; place-items:center; font:900 11px/1 var(--ui,system-ui,sans-serif); letter-spacing:.1em; color:#2b1a02; background:radial-gradient(circle at 35% 30%,#fff3b8,#c8912a); box-shadow:0 0 0 3px #3b2a08,0 4px 10px rgba(0,0,0,.5); z-index:2}
+.inLwPtr{position:absolute; left:50%; top:-14px; margin-left:-9px; border:9px solid transparent; border-top:18px solid #ffe27a; filter:drop-shadow(0 2px 3px #000); z-index:3}
+.inLw.hit .inLwDisc{animation:inLwHit .35s ease-in-out 4 alternate} @keyframes inLwHit{to{box-shadow:0 0 0 5px #fff0b0,0 0 0 8px #ffe27a,0 0 60px 14px rgba(255,220,100,.95)}}
+.inJps{display:grid; gap:4px; min-width:150px}
+.inJp{display:flex; justify-content:space-between; gap:10px; align-items:baseline; padding:5px 10px; border-radius:8px; background:rgba(0,0,0,.4); box-shadow:inset 0 0 0 1px rgba(255,214,120,.28)}
+.inJp span{font:800 9px/1 var(--ui,system-ui,sans-serif); letter-spacing:.18em; color:#e2bb62} .inJp b{font:900 14px/1 var(--display,Georgia,serif); font-variant-numeric:tabular-nums; color:#ffe7a1}
+.inJp.j4{box-shadow:inset 0 0 0 1.5px #ffd777,0 0 18px rgba(255,200,90,.5); animation:inJpG 1.4s ease-in-out infinite alternate} .inJp.j4 b{font-size:16px; text-shadow:0 0 12px rgba(255,200,90,.9)}
+@keyframes inJpG{to{box-shadow:inset 0 0 0 1.5px #fff0b0,0 0 34px rgba(255,220,100,.9)}}
+/* coin slot rig */
+.inRig{position:relative; width:min(62vw,230px); height:min(36vh,250px)}
+.inRigSlot{position:absolute; left:50%; top:46px; width:140px; height:54px; margin-left:-70px; border-radius:14px; background:linear-gradient(#f7e7a8,#8b5f14); box-shadow:0 0 0 2px #2c1d05,0 8px 20px rgba(0,0,0,.6); display:grid; place-items:center}
+.inRigSlot div{width:84px; height:11px; border-radius:6px; background:#050301; box-shadow:inset 0 2px 4px #000,0 0 0 2px #fff0b0}
+.inRigSlot span{position:absolute; bottom:5px; font:800 8px/1 var(--ui,system-ui,sans-serif); letter-spacing:.24em; color:#4b3004}
+.inRigSlot i{position:absolute; left:10px; top:8px; width:8px; height:8px; border-radius:50%; background:#3a2a05} .inRig.ins .inRigSlot i{animation:inLedF .6s}
+.inRig.ins .inRigSlot{animation:inJig .35s} @keyframes inJig{0%,100%{transform:none} 30%{transform:translateY(3px) scale(.98)} 60%{transform:translateY(-1px)}}
+@keyframes inLedF{0%,100%{background:#3a2a05} 20%,80%{background:#7bffa8; box-shadow:0 0 14px #7bffa8}}
+.inDrop{position:absolute; left:50%; top:30px; width:34px; height:34px; border-radius:50%; background:radial-gradient(circle at 34% 28%,#fff7c8,#f8d870 22%,#dba52e 52%,#a26a14 84%); box-shadow:inset 0 0 0 2px #b8861f,inset 0 0 0 3.5px #fbe9a0,0 0 18px rgba(255,200,90,.7); z-index:3; transform:translate(-50%,-150px); opacity:0}
+.inRigTray{position:absolute; left:0; right:0; bottom:0; height:92px; border-radius:20px 20px 10px 10px; overflow:hidden; background:linear-gradient(#1a0a04,#050301); box-shadow:0 0 0 3px #b8861f,0 0 0 5px #2c1d05,inset 0 8px 14px rgba(0,0,0,.8)}
+.inTc{position:absolute; bottom:calc(var(--e)*14px + 2px); width:30px; height:30px; margin-left:-15px; border-radius:50%; background:radial-gradient(circle at 34% 28%,#fff7c8,#f8d870 22%,#dba52e 52%,#a26a14 84%); box-shadow:inset 0 0 0 2px #b8861f,inset 0 0 0 3.2px #fbe9a0,0 2px 4px rgba(0,0,0,.6); transform:rotate(var(--r)) scaleY(.62); animation:inTc .5s cubic-bezier(.3,1.5,.5,1) both}
+@keyframes inTc{from{transform:translateY(-90px) rotate(0) scaleY(1); opacity:0} 60%{opacity:1}}
+/* leaderboard */
+.inBoard{position:relative; width:min(84vw,330px); height:270px}
+.inRow{position:absolute; left:0; right:0; height:48px; display:flex; align-items:center; gap:10px; padding:0 12px; border-radius:12px; background:linear-gradient(90deg,rgba(0,0,0,.5),rgba(40,10,60,.45)); box-shadow:inset 0 0 0 1px rgba(255,214,120,.28); transition:top .7s cubic-bezier(.3,1.3,.4,1); font:700 14px/1 var(--ui,system-ui,sans-serif)}
+.inRow em{font:900 20px/1 var(--display,Georgia,serif); font-style:normal; color:#ffd777; width:18px; text-align:center}
+.inRow u{width:30px; height:30px; border-radius:50%; display:grid; place-items:center; text-decoration:none; font:900 14px/1 var(--ui,system-ui,sans-serif); color:#1a0a04; background:var(--c); box-shadow:0 0 12px var(--c)}
+.inRow span{flex:1; text-align:left; color:#f6eccb; overflow:hidden; text-overflow:ellipsis; white-space:nowrap} .inRow b{font:900 14px/1 var(--display,Georgia,serif); font-variant-numeric:tabular-nums; color:#a8e6b4}
+.inRow.bump{animation:inBump .8s} @keyframes inBump{30%{box-shadow:inset 0 0 0 1.5px #ffe27a,0 0 24px rgba(255,220,100,.8); transform:scale(1.04)}}
+.inRow:first-child{background:linear-gradient(90deg,rgba(90,60,5,.6),rgba(40,10,60,.45)); box-shadow:inset 0 0 0 1.5px #ffd777,0 0 20px rgba(255,200,90,.35)}
+@media (max-height:700px){ .inJps{display:none} .inBoard{height:220px;transform:scale(.8)} }
+@media (prefers-reduced-motion:reduce){ .inLayers i svg,.inMarq,.inWipe i{animation:none} }

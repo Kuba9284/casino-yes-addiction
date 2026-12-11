@@ -123,3 +123,5 @@ There is no test runner in the repository. Changes are verified with Playwright 
 Intro immersion: pointer/finger parallax (`--mx/--my` drive tilt, beams and a glow), letter-by-letter titles, count-up stat pills, a light sweep and a stage kick on every scene change, and looping reel scenes (slots and Classic 777) that spin, land on sevens and fire a win burst. The Classic lever is a child of `#clCab`, so it moves with every shake, and it follows the finger while dragged. All lobby tiles are forced square in `classic.css`.
 
 The coin payout show no longer draws its own running total (`tk` is detached): the win banner is the only counter on slots and Classic 777. Lobby tiles are enlarged in `classic.css` (full width up to 520px, bigger icons).
+
+Intro scenes are addressed by id (`I[id]`), so new scenes only need an entry in `SC` plus an optional branch in `startScene`. Interactions: `tap(x,y,inVis)` runs on a touch or mouse tap that did not move (ripple plus a scene-specific poke); `trail()` follows the pointer; `.inWipe` bars play on every scene change; an idle timer nudges the scroll hint after 6.5 s.
